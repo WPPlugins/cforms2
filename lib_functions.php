@@ -69,45 +69,7 @@ function download_cforms() {
 		exit();
 
 	} ### saving form settings
-
-	else if( isset($_REQUEST['downloadselectedcforms']) && isset($_POST['entries']) ) {
-
-		$sub_id = implode(',', $_POST['entries']);
-		$sql = "SELECT *, form_id FROM {$wpdb->cformsdata},{$wpdb->cformssubmissions} WHERE sub_id in ($sub_id) AND sub_id=id ORDER BY sub_id DESC, f_id ASC";
-		$entries = $wpdb->get_results($sql);
 	
-		$sub_id='';
-		foreach ($entries as $entry){
-	
-			if( $sub_id<>$entry->sub_id ){
-
-				if ( $sub_id<>'' ) 
-					$buffer = substr($buffer,0,-1) . $br;
-					
-				$sub_id = $entry->sub_id;
-
-				$format = ($_REQUEST['downloadformat']=="csv")?",":"\t";
-				
-				$buffer .= '"Form: ' . get_option('cforms'.$entry->form_id.'_fname'). '"'. $format .'"'. $entry->sub_date .'"' . $format;
-			}
-
-			$buffer .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
-	
-		}
-
-		header("Pragma: public");
-		header("Expires: 0");
-		header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-		header("Content-Type: application/force-download");
-		header("Content-Type: text/download");
-		header("Content-Type: text/csv");
-		header("Content-Disposition: attachment; filename=\"formdata." . $_REQUEST['downloadformat'] . "\"");
-		header("Content-Transfer-Encoding: binary");
-		header("Content-Length: " .(string)(strlen($buffer)) );
-		print $buffer;	
-		exit();
-	} ### tracked form submissions
-
 }
 
 ### Add cforms menu to admin

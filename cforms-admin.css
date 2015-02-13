@@ -1,4 +1,4 @@
-
+@import "js/css/fg.css";
 /****************************************************************
   GENERAL
 *****************************************************************/
@@ -82,90 +82,35 @@ Options Page: Styling
 /****************************************************************
 Options Page: Tracking
 *****************************************************************/
-#trackingdata,
-.sortheader,
-.dataheader,
-.selectrow,
-.datarow			{ list-style-type:none; clear:both; margin:0; padding:0; margin:0 auto; overflow:hidden; cursor:cell; width:730px;}
-
-#trackingdata		{ height:294px; overflow-y:auto; background:white; border:4px solid #DDD; }
-.datarow			{ margin:0; padding:0; width:710px; }
-
-.dataheader			{ font-size:12px; color:#333333; font-weight:bold; background:#E4F2FD; padding:0 10px; border-top:2px solid #e2e2e2; width:710px; }
-
-.sortheader 		{ border-bottom:2px solid #e2e2e2; padding-bottom:7px; background:#E4F2FD; }
-.sortheader a		{ text-decoration:none; border:none; }
-
-.datarow li,
-.sortheader li		{ display:block; float:left; padding:2px 0; margin:0 5px 0 0; font-size:11px; overflow:hidden; }
-li.col0				{ width:30px; font-size:9px; text-align:right; padding-top:3px; }
-li.col1				{ width:20px; }
-li.col2				{ width:180px; }
-li.col3				{ width:200px; }
-li.col4				{ width:130px; font-size:10px; }
-li.col5				{ width:80px; font-size:10px; }
-li.col6				{ width:30px; font-size:10px; }
-.selectrow input	{ position:relative; top:1px; margin-right:10px;}
-.selectrow label	{ font-size:10px; width:691px; display:block; margin:2px 0 2px 39px; }
-.selectrow li		{ padding:0; margin:0; }
-.dataheader li		{ text-align:center; }
-
-.dataheader .delete	{ float:right; }
-
-#allchktop,
-#allchkbottom,
-li.col1	input 		{ border:none; background:none; margin:0; padding:0; height:14px;}
-
-#allchktop,
-#allchkbottom		{ }
-
-#filterbutton 		{ margin: 5px 0 0 0; padding:0; border:0; height:100%;}
-#filter_form,
-#filter_email,
-#filter_ip,
-#filter_date1,
-#filter_date2		{ border:1px solid #e2e2e2; font-size:9px; margin: 8px 0 0 0; padding:1px 2px; background: url(images/fade-butt.png ); }
-
-#filter_form,
-#filter_ip,
-#filter_date1,
-#filter_date2		{ width:92%; }
-#filter_email		{ width:70%; }
-
-input.delete,
-input.downloadselectedcforms,
-input.showselected			{ font-size:10px; padding: 1px 5px; margin:10px 0; overflow:visible; }
-input.delete				{ background: url(images/fade-butt-red.png); }
-select.downloadformat		{ font-size:10px; width:6em; padding:1px; margin:10px 0;}
-select.downloadformat,
-input.downloadselectedcforms{ background: url( images/fade-butt-lightgreen.png );  }
-
-* html .col1 input		{ background:none!important; border:0!important;}/*ie hack*/
-* html .datarow input 	{ padding:0; margin:0;} /*ie hack*/
-
-.datarow 			{ display:inline-block; }
-.datarow:after 		{ content:"."; display:block; height:0; clear:both; visibility:hidden; }
-/* Hides from IE-mac \*/
-* html .datarow		{ height:20px; }
-.datarow			{ display:block; }
-/* End hide from IE-mac */
-
 /* show form entry */
-
-.showform			{ width:680px; margin:30px auto 5px; padding:5px 10px; border-bottom:2px solid #999999; font-variant:small-caps; }
-.showform span 		{ font-size:14px; font-weight:bold; margin-left:30px; }
-.showform em 		{ font-style:normal; font-size:10px; color:#888888; }
+.editable			{ background:#f0f0f0; }
+.jQeditField textarea { padding:2px 2px; border:0; font-size:11px; font-family:tahoma,arial; display:block; float:left; margin:0; }
+.jQeditField .divimg { padding:2px 4px 2px 0px; float:left; background:white; height:60px; margin:0; }
+#ctrlmessage		{ background:#E4F2FD; color:#2583AD; margin:2px auto 15px; padding:10px 10px; text-align:center; width:660px; display:none; }
+.showform			{ width:680px; margin:30px auto 5px; padding:0; padding-bottom:5px; border-bottom:2px solid #999999; font-variant:small-caps; background:#F5FAFA; display:block; }
+.dataheader			{ width:660px; padding:3px 10px; background:#E4F2FD; margin-bottom:5px; }
+.dataheader a,
+.dataheader span	{ display:block; float:left; }
+.dataheader span.b	{ font-size:14px; font-weight:bold; margin-left:30px; }
+.dataheader span.e	{ font-style:normal; font-size:10px; color:#888888; margin-left:20px; padding-top:3px; }
 .showformfield		{ width:680px; margin:0; font-size:11px; }
-.showformfield .R,
-.showformfield .L	{ float:left; width:330px; }
+.showformfield .R	{ float:left; width:370px; margin:1px 0pt; padding:0 2px;}
+.showformfield .L	{ float:left; width:270px; margin:1px 0pt; padding:0 2px;}
 .showformfield .L	{ text-align:right; padding-right:20px; }
 
-.tfieldset			{ font-size:16px; font-variant:small-caps; font-weight:bold; margin:5px 0 0 0; }
+a.xdatabutton 		{ background: url( images/x.gif ) no-repeat 0 0; font-size:1px; height:15px; width:15px; overflow:hidden; margin-top:1px; float:right;}
+a.xdatabutton:hover { background-position:0 -15px!important; }
 
+.tfieldset			{ font-size:16px; font-variant:small-caps; font-weight:bold; margin:5px 0 2px 0; }
+
+.dataheader,
 .showformfield 			{ display:inline-block; }
+.dataheader:after,
 .showformfield:after 	{ content:"."; display:block; height:0; clear:both; visibility:hidden; }
 /* Hides from IE-mac \*/
+* html .dataheader,
 * html .showformfield	{ height:1%; }
+.dataheader,
 .showformfield			{ display:block; }
 /* End hide from IE-mac */
 /****************************************************************

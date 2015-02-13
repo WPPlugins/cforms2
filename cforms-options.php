@@ -830,14 +830,14 @@ function insert_cfmodal(){
 	global $cforms_root,$noDISP;
 ?>
 	<div class="jqmWindow" id="cf_editbox">
-		<div class="cf_ed_header jqDrag">Input Field Settings</div>
+		<div class="cf_ed_header jqDrag"><?php _e('Input Field Settings','cforms'); ?></div>
 		<div class="cf_ed_main">
 			<div id="cf_target"></div>
 			<div class="controls"><a href="#" id="ok" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_ok.gif" alt="<?php _e('OK', 'cforms') ?>" title="<?php _e('OK', 'cforms') ?>"/></a><a href="#" id="cancel" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_cancel.gif" alt="<?php _e('Cancel', 'cforms') ?>" title="<?php _e('Cancel', 'cforms') ?>"/></a></div>
 		</div>
 	</div>
 	<div class="jqmWindow" id="cf_installbox">
-		<div class="cf_ed_header jqDrag">cforms out-of-the-box-form repository</div>
+		<div class="cf_ed_header jqDrag"><?php _e('cforms out-of-the-box-form repository','cforms'); ?></div>
 		<div class="cf_ed_main">
 			<form name="installpreset" method="POST">		
 				<div id="cf_installtarget"></div>

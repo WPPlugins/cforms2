@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-04-11 15:13+0200\n"
+"POT-Creation-Date: 2008-04-18 10:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -167,142 +167,96 @@ msgstr ""
 msgid "Sorry. The file you are looking for doesn't exist."
 msgstr ""
 
-#: cforms-database.php:79
-msgid "Entries successfully removed from the tables!"
-msgstr ""
-
-#: cforms-database.php:80
+#: cforms-database.php:38
 msgid ""
-"Note: If you erroneously deleted an entry, no worries, you should still have "
-"an email copy."
+"All your recorded form submissions are listed below. View individual entries "
+"or a whole bunch and download as XML, TAB or CSV formatted file. Attachments "
+"can be accessed in the details section (<strong>View records</strong>). When "
+"deleting entries, associated attachments will be removed, too! "
 msgstr ""
 
-#: cforms-database.php:120
-msgid "(some associated attachment/s were not found!)"
-msgstr ""
-
-#: cforms-database.php:122
-msgid "(associated attachment/s were not found!)"
-msgstr ""
-
-#: cforms-database.php:124
-msgid "(including all attachment/s)"
-msgstr ""
-
-#: cforms-database.php:130
-msgid "Entry successfully removed"
-msgstr ""
-
-#: cforms-database.php:168
-msgid "delete this entry"
-msgstr ""
-
-#: cforms-database.php:190
-msgid "Attached file:"
-msgstr ""
-
-#: cforms-database.php:192
-msgid "-"
-msgstr ""
-
-#: cforms-database.php:200
-msgid "Submitted via page"
-msgstr ""
-
-#: cforms-database.php:221
-msgid "Sorry, no form data found."
-msgstr ""
-
-#: cforms-database.php:244
-msgid "**all forms**"
-msgstr ""
-
-#: cforms-database.php:261
+#: cforms-database.php:40
 msgid ""
-"Keep track of all form submissions &amp; data entered, view individual "
-"entries or a whole bunch and download as TAB or CSV formatted file. "
-"Attachments can be accessed in the details section. When deleting entries, "
-"associated attachments will be removed, too! "
+"Details section: Fields with a grey background can be clicked on and edited!"
 msgstr ""
 
-#: cforms-database.php:263
-#, php-format
-msgid ""
-"Use the below filter fields <img src=\"%s\" alt=\"Filter\" title=\"Click to "
-"filter\"/> to narrow down the number of shown entries."
+#: cforms-database.php:53 cforms-database.php:65 cforms-options.php:216
+msgid "Form Name"
 msgstr ""
 
-#: cforms-database.php:274
-msgid "?"
+#: cforms-database.php:54 cforms-database.php:66
+msgid "e-mail Address"
 msgstr ""
 
-#: cforms-database.php:274
-msgid "Search"
+#: cforms-database.php:55 cforms-database.php:67
+msgid "Date"
 msgstr ""
 
-#: cforms-database.php:275 cforms-database.php:276 cforms-database.php:277
-#: cforms-database.php:278
-msgid "click to sort"
-msgstr ""
-
-#: cforms-database.php:275
-msgid "Form"
-msgstr ""
-
-#: cforms-database.php:276
-msgid "Who"
-msgstr ""
-
-#: cforms-database.php:277
-msgid "When"
-msgstr ""
-
-#: cforms-database.php:277
-msgid "from"
-msgstr ""
-
-#: cforms-database.php:277
-msgid "to"
-msgstr ""
-
-#: cforms-database.php:278
+#: cforms-database.php:56 cforms-database.php:68
 msgid "IP"
 msgstr ""
 
-#: cforms-database.php:284 cforms-database.php:317
-msgid "select/deselect all"
+#: cforms-database.php:59
+msgid "View records"
 msgstr ""
 
-#: cforms-database.php:303
-msgid "IP Lookup"
+#: cforms-database.php:60
+msgid "Delete records"
 msgstr ""
 
-#: cforms-database.php:304
-msgid "view"
+#: cforms-database.php:61
+msgid "Download records"
 msgstr ""
 
-#: cforms-database.php:323
-msgid "delete selected entries"
+#: cforms-database.php:73
+msgid "Form Submissions"
 msgstr ""
 
-#: cforms-database.php:324
-msgid "show selected entries"
+#: cforms-database.php:74
+msgid "Connection Error"
 msgstr ""
 
-#: cforms-database.php:325
-msgid "download selected entries"
+#: cforms-database.php:75
+msgid "Displaying {from} to {to} of {total} items"
 msgstr ""
 
-#: cforms-database.php:327
-msgid "CSV"
+#: cforms-database.php:76
+msgid "Processing, please wait ..."
 msgstr ""
 
-#: cforms-database.php:328
-msgid "TXT (tab delimited)"
+#: cforms-database.php:77
+msgid "No items"
 msgstr ""
 
-#: cforms-database.php:336
-msgid "No data available at this time."
+#: cforms-database.php:78
+msgid "Page {%1} of"
+msgstr ""
+
+#: cforms-database.php:98 cforms-database.php:107
+msgid "Please Confirm"
+msgstr ""
+
+#: cforms-database.php:101
+msgid "Are you sure you want to delete the record(s)?"
+msgstr ""
+
+#: cforms-database.php:102 cforms-database.php:119 cforms-options.php:844
+msgid "Install"
+msgstr ""
+
+#: cforms-database.php:102 cforms-database.php:119 cforms-options.php:836
+#: cforms-options.php:844
+msgid "OK"
+msgstr ""
+
+#: cforms-database.php:102 cforms-database.php:119 cforms-options.php:836
+#: cforms-options.php:844 editor.php:177 js\insertdialog.php:92
+#: js\insertdialog25.php:93
+msgid "Cancel"
+msgstr ""
+
+#: cforms-database.php:117
+msgid "Please pick a format!"
 msgstr ""
 
 #: cforms-global-settings.php:46
@@ -2591,10 +2545,6 @@ msgid ""
 "running quickly."
 msgstr ""
 
-#: cforms-options.php:216
-msgid "Form Name"
-msgstr ""
-
 #: cforms-options.php:217
 msgid ""
 "You may give each form an optional name to better identify incoming emails."
@@ -3349,41 +3299,40 @@ msgstr ""
 msgid "Suffix for email tracking"
 msgstr ""
 
-#: cforms-options.php:836 cforms-options.php:844
-msgid "OK"
+#: cforms-options.php:833
+msgid "Input Field Settings"
 msgstr ""
 
-#: cforms-options.php:836 cforms-options.php:844 editor.php:177
-#: js\insertdialog.php:92 js\insertdialog25.php:93
-msgid "Cancel"
+#: cforms-options.php:840
+msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms-options.php:844
-msgid "Install"
-msgstr ""
-
-#: cforms.php:448
+#: cforms.php:444
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:896 cforms.php:902
+#: cforms.php:892 cforms.php:898
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:907
+#: cforms.php:903
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:952
+#: cforms.php:948
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:952
+#: cforms.php:948
 msgid "Add form \""
 msgstr ""
 
-#: cforms.php:952
+#: cforms.php:948
 msgid "\""
+msgstr ""
+
+#: cforms.php:991
+msgid "Latest version available:"
 msgstr ""
 
 #: editor.php:23
@@ -3568,32 +3517,32 @@ msgstr ""
 msgid "No entries so far"
 msgstr ""
 
-#: lib_functions.php:120 lib_functions.php:123
+#: lib_functions.php:82 lib_functions.php:85
 msgid "cformsII"
 msgstr ""
 
-#: lib_functions.php:127
+#: lib_functions.php:89
 msgid "Global Settings"
 msgstr ""
 
-#: lib_functions.php:129
+#: lib_functions.php:91
 msgid "Tracking"
 msgstr ""
 
-#: lib_functions.php:130
+#: lib_functions.php:92
 msgid "Styling"
 msgstr ""
 
-#: lib_functions.php:131
+#: lib_functions.php:93
 msgid "Help!"
 msgstr ""
 
-#: lib_functions.php:192
+#: lib_functions.php:154
 #, php-format
 msgid "For more information and support, visit the %s support forum %s. "
 msgstr ""
 
-#: lib_functions.php:193
+#: lib_functions.php:155
 msgid ""
 "Translation provided by Oliver Seidel, for updates <a href=\"http://"
 "deliciousdays.com/cforms-plugin\">check here.</a>"
@@ -3807,6 +3756,62 @@ msgid ""
 "By accepting and choosing OK, you will <strong>replace</strong> all your "
 "existing input fields with this new preset! If you're unsure about this, "
 "make a backup copy of the form first."
+msgstr ""
+
+#: js\include\lib_database_deleteentries.php:80
+msgid "Entries successfully removed from the tracking tables!"
+msgstr ""
+
+#: js\include\lib_database_deleteentry.php:41
+msgid "(some associated attachment/s were not found!)"
+msgstr ""
+
+#: js\include\lib_database_deleteentry.php:43
+msgid "(associated attachment/s were not found!)"
+msgstr ""
+
+#: js\include\lib_database_deleteentry.php:45
+msgid "(including all attachment/s)"
+msgstr ""
+
+#: js\include\lib_database_deleteentry.php:51
+msgid "Entry successfully removed"
+msgstr ""
+
+#: js\include\lib_database_dlentries.php:93
+msgid "Form"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:58
+msgid "Form:"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:59
+msgid "delete this entry"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:81
+msgid "Attached file:"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:83
+msgid "-"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:91
+msgid "Submitted via page"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:95
+msgid "IP address"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:96
+msgid "IP Lookup"
+msgstr ""
+
+#: js\include\lib_database_getentries.php:115
+msgid "Sorry, data not found. Please refresh your data table."
 msgstr ""
 
 #: js\include\selectbox.php:9

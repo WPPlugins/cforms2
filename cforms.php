@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.2
+Version: 8.3
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,25 +12,21 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.2
+WHAT's NEW in cformsII - v8.3
 
-*) NOTE for v8.x:
-*) MAJOR CHANGES for ajax support; *cforms.js* doesn't have to be edited anymore
-*) (ok, there is maybe a 1% that you do have to) please do not replace new cforms.js 
-*) with your old, customized cforms.js!
-
-*) feature: new, more robust datepicker feature!
-*) bugfix: fixed T-A-F custom field display for post/pages for WP2.5
-*) bugfix: T-A-F custom field would not show for pages
-*) bugfix: fixed a rare but critical bug when using checkboxgroups|radiobuttons & datepicker
-*) bugfix: fixed escaped quotes in Fieldsets names in emails (text part)
-*) bugfix: one click updater was mistakenly disabled by "plugin name"
-*) other: fixed delete button on tracking (item) page
-*) other: if field is set to "auto clear", it will be also now cleared before 
-	submission if the default value is still present
+*) feature: Completely revised Tracking/Edit UI
+*) feature: Tracking: XML download
+*) feature: Tracking: Editable fields
+*) bugfix: fixed IIS issues with CAPTCHA RESET
+*) bugfix: datepicker default values (non-digit) would cause false start dates
+*) bugfix: "page" wasn't properly recorded in some cases for ajax submission
+*) bugfix: multiple upload fields: if the first field wasn't populated, none of the 
+	following attachments would be send in the email (but saved on the server)
+*) bugfix: if all submissions were deleted from tracking tables, the first new form 
+	submission would be partially broken
 
 */
-$localversion = '8.2';
+$localversion = '8.3';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -968,6 +964,38 @@ function get_cforms_submission_left($no='') {
 		return ($max-$entries->submitted);
 	else
 		return 0;
+}
+
+### PLUGIN VERSION CHECK ON PLUGINS PAGE
+add_action( 'after_plugin_row', 'cf_check_plugin_version' );
+function cf_check_plugin_version($plugin)
+{
+	global $plugindir,$localversion;
+
+ 	if( strpos($plugindir.'/cforms.php',$plugin)!==false )
+ 	{
+		$checkfile = "http://www.deliciousdays.com/download/cforms.chk";
+		
+		$vcheck = wp_remote_fopen($checkfile);
+
+		if($vcheck)
+		{
+			$version = $localversion;
+			
+			$status = explode('@', $vcheck);
+			$theVersion = $status[1];
+			$theMessage = $status[3];
+	
+			if( (version_compare(strval($theVersion), strval($version), '>') == 1) )
+			{
+				$msg = __("Latest version available:", "sforum").' <strong>'.$theVersion.'</strong> - '.$theMessage;
+				$msg.= ' - <a href="http://www.deliciousdays.com/cforms-plugin/">cforms by delicious:days</a>';
+				echo '<td colspan="5" class="plugin-update">'.$msg.'</td>';
+			} else {
+				return;
+			}
+		}
+	}
 }
 
 ### add actions

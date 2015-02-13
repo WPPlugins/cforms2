@@ -391,7 +391,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	
 	$attached='';
 	// possibly add attachment
-	if ( isset($_FILES['cf_uploadfile'.$no]) && $filedata[0]<>'' && !get_option('cforms'.$no.'_noattachments') ) {
+	if ( isset($_FILES['cf_uploadfile'.$no]) && !get_option('cforms'.$no.'_noattachments') ) {
 
 			// different header for attached files
 	 		//

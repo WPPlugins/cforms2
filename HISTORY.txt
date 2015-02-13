@@ -2,6 +2,19 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.3
+
+*) feature: Completely revised Tracking/Edit UI
+*) feature: Tracking: XML download
+*) feature: Tracking: Editable fields
+*) bugfix: fixed IIS issues with CAPTCHA RESET
+*) bugfix: datepicker default values (non-digit) would cause false start dates
+*) bugfix: "page" wasn't properly recorded in some cases for ajax submission
+*) bugfix: multiple upload fields: if the first field wasn't populated, none of the 
+	following attachments would be send in the email (but saved on the server)
+*) bugfix: if all submissions were deleted from tracking tables, the first new form 
+	submission would be partially broken
+
 WHAT's NEW in cformsII - v8.2
 
 *) NOTE for v8.x:
@@ -18,7 +31,6 @@ WHAT's NEW in cformsII - v8.2
 *) other: fixed delete button on tracking (item) page
 *) other: if field is set to "auto clear", it will be also now cleared before 
    submission if the default value is still present
-
 
 WHAT's NEW in cformsII - v8.1
 
@@ -38,7 +50,6 @@ WHAT's NEW in cformsII - v8.1
 *) other: improved and streamlined 'Install Form Preset' Dialog
 *) other: admin UI WP2.5'yfied
 
-
 WHAT's NEW in cformsII - v8.02
 
 ***
@@ -55,8 +66,10 @@ WHAT's NEW in cformsII - v8.02
 *) bugfix: Fixed compliance with other 'greedy' buttonsnap-using-plugins
 *) bugfix: Fixed quotes " in input field values (default value)
 
+
 WHAT's NEW in cformsII - v8.0   
 ***  WP 2.5 compatibility ***
+
 
 WHAT's NEW in cformsII - v7.53
 *) bugfix: SMTP support for username/pw was only workign in conjunction with SSL/TSL
