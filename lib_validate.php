@@ -264,14 +264,15 @@ if( isset($_FILES['cf_uploadfile'.$no]) && $all_valid){
 				} else {
 
 						// cool, got the file!
-
-				  		$uploadedfile = file($file['tmp_name'][$filefield]);
-			
-			            $fp = fopen($file['tmp_name'][$filefield], "rb"); //Open it
-			            $fdata = fread($fp, filesize($file['tmp_name'][$filefield])); //Read it
-			            $filedata[$filefield] = chunk_split(base64_encode($fdata)); //Chunk it up and encode it as base64 so it can emailed
-			            fclose($fp);
-	
+						if ( !get_option('cforms'.$no.'_noattachments') ) {
+					  		$uploadedfile = file($file['tmp_name'][$filefield]);
+				
+				            $fp = fopen($file['tmp_name'][$filefield], "rb"); //Open it
+				            $fdata = fread($fp, filesize($file['tmp_name'][$filefield])); //Read it
+				            $filedata[$filefield] = chunk_split(base64_encode($fdata)); //Chunk it up and encode it as base64 so it can emailed
+				            fclose($fp);
+						}
+						
 				} // file uploaded
 
         } // if !empty

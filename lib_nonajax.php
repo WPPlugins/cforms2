@@ -66,7 +66,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 							$space = str_repeat("-", $n );
 							
 						$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
-						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
+						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>' . "\n";
 						
 						if ( $field_stat[1] == 'fieldsetstart' ){
 							$track['$$$'.$i] = 'Fieldset'.$fieldsetnr;
@@ -171,7 +171,8 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
             $field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
             $to_one = $_POST[$current_field];
             
-            $offset = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
+			$tmp = explode('|set:', $field_name[1] );	// remove possible |set:true
+            $offset = (strpos($tmp[0],'|')===false) ? 1 : 2; // names come usually right after the label
             
             $value 	= $field_name[(int)$to_one+$offset];  // values start from 0 or after!
             $field_name = $field_name[0];
@@ -271,7 +272,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 		if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ){
 				$formdata .= stripslashes( $field_name ) . $value . "\n";
-				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
+				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>' . "\n";
 		}
 
 	} //for all fields
@@ -294,8 +295,8 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	if ( isset($_FILES['cf_uploadfile'.$no]) ) {
 		foreach( $_FILES['cf_uploadfile'.$no][tmp_name] as $tmpfile ) {
             //copy attachment to local server dir
-            if ( $tmpfile <> '')
-            	copy($tmpfile,$fileuploaddir.'/'.$subID.'-'.$file['name'][$filefield]);
+            if ( is_uploaded_file($tmpfile) )
+            	move_uploaded_file($tmpfile,$fileuploaddir.'/'.$subID.'-'.$file['name'][$filefield]);
         	$filefield++;
 		}	 
 	}

@@ -2,6 +2,19 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.6
+
+*) feature: added user definable default states for check-, radio boxes, drop downs etc.
+
+*) bugfix: fixed proper cforms tag insertion when using PHP4 (known PHP strrpos issue)
+*) bugfix: fixed funny "!" characters in long emails (when lines had gotten too long)
+*) bugfix: fixed better handling of very large upload files (when "no email attachments" are selected)
+*) other: added 'echo' to insert_custom_cform()
+*) other: minor adjustments to the file upload handling routine
+*) other: changed to use of $_SERVER['REQUEST_URI'] to accommodate IIS server peculiarities
+*) other: updated to use jQuery 1.2.6 
+*) other: check for PHPMailer class (to avoid loading conflicts)
+
 WHAT's NEW in cformsII - v8.5.2
 
 *) bugfix: line breaks in check box groups could cause field troubles (overwriting)

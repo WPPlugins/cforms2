@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-07-07 21:08+0200\n"
+"POT-Creation-Date: 2008-07-30 22:32+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -521,7 +521,7 @@ msgid ""
 "<strong>openssl</strong> support."
 msgstr ""
 
-#: cforms-global-settings.php:329 lib_options_err.php:71
+#: cforms-global-settings.php:329 lib_options_err.php:72
 msgid "Remove Message"
 msgstr ""
 
@@ -1767,18 +1767,19 @@ msgstr ""
 msgid ""
 "Modify this form to include all the necessary (new) input fields, make them "
 "required or not, add regexp, anti SPAM fields or even custom err messages. "
-"All up to you."
+"All up to you. Or better yet, start with the built-in preset: "
+"\"<strong>Advanced: WP comment...</strong>\" form."
 msgstr ""
 
 #: cforms-help.php:708
 msgid ""
 "Edit your WP Theme template for comments. Remove the current <strong><u>form "
-"tag</u></strong> and usually anything in-between (<code  style=\"color:red"
-"\">&lt;form action=&quot;...&lt;/form&gt;</code>). Instead replace with a "
-"PHP call to cforms: <code  style=\"color:red\">&lt;?php insert_cform(X); ?"
-"&gt;</code> with <strong>X</strong> being <u>omitted</u> if the form is your "
-"default form or starting at <strong>'2'</strong> (with single quotes!) for "
-"any subsequent form #."
+"tag</u></strong> entirely (<code  style=\"color:red\">&lt;form "
+"action=&quot;...&lt;/form&gt;</code>). Instead replace with a PHP call to "
+"cforms: <code  style=\"color:red\">&lt;?php insert_cform(X); ?&gt;</code> "
+"with <strong>X</strong> being <u>omitted</u> if the form is your default "
+"form or starting at <strong>'2'</strong> (with single quotes!) for any "
+"subsequent form #."
 msgstr ""
 
 #: cforms-help.php:709
@@ -3391,27 +3392,27 @@ msgstr ""
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:461
+#: cforms.php:472
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:982 cforms.php:988
+#: cforms.php:1015 cforms.php:1021
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:993
+#: cforms.php:1026
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:1038
+#: cforms.php:1071
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:1038
+#: cforms.php:1071
 msgid "Add form"
 msgstr ""
 
-#: cforms.php:1081
+#: cforms.php:1114
 msgid "Latest version available:"
 msgstr ""
 
@@ -3569,15 +3570,15 @@ msgstr ""
 msgid "Existing cforms tracking tables updated."
 msgstr ""
 
-#: lib_ajax.php:256 lib_nonajax.php:201
+#: lib_ajax.php:257 lib_nonajax.php:202
 msgid "Q&A"
 msgstr ""
 
-#: lib_ajax.php:549 lib_nonajax.php:550
+#: lib_ajax.php:550 lib_nonajax.php:551
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: lib_ajax.php:577 lib_nonajax.php:564
+#: lib_ajax.php:578 lib_nonajax.php:565
 msgid "Error occurred while sending the message: "
 msgstr ""
 
@@ -3640,14 +3641,14 @@ msgstr ""
 msgid "The form has been duplicated, you're now working on the copy."
 msgstr ""
 
-#: lib_options_err.php:21
+#: lib_options_err.php:22
 #, php-format
 msgid ""
 "please check the <a href=\"%s\" %s>success/failure message settings</a> and "
 ">>Show messages<< options below!"
 msgstr ""
 
-#: lib_options_err.php:27
+#: lib_options_err.php:28
 #, php-format
 msgid ""
 "please check the new <a href=\"%s\" %s>file upload/attachment</a> relevant "
@@ -3655,12 +3656,12 @@ msgid ""
 "upload field(s)."
 msgstr ""
 
-#: lib_options_err.php:34
+#: lib_options_err.php:35
 #, php-format
 msgid "please check the <a href=\"%s\" %s>email header settings</a> below!"
 msgstr ""
 
-#: lib_options_err.php:40
+#: lib_options_err.php:41
 #, php-format
 msgid ""
 "It seems that your ROOT directory for Wordpress is %s. <strong>cforms</"
@@ -3670,20 +3671,20 @@ msgid ""
 "changing the file, please emtpy your browser cache!)"
 msgstr ""
 
-#: lib_options_err.php:46
+#: lib_options_err.php:47
 msgid ""
 "You have enabled the <strong>Tell a Friend</strong> feature for this form, "
 "please make sure you follow the guidelines on the HELP! page "
 "<strong>otherwise your form may not show</strong>!"
 msgstr ""
 
-#: lib_options_err.php:56
+#: lib_options_err.php:57
 msgid ""
 "Please note that the <strong>fancy error</strong> feature has been enabled. "
 "You can turn it off in the <em>Redirection, Messages...</em> section below."
 msgstr ""
 
-#: lib_options_err.php:66
+#: lib_options_err.php:67
 msgid "It seems that you have recently upgraded cforms"
 msgstr ""
 
@@ -3795,17 +3796,23 @@ msgid "Field label left of the checkbox..."
 msgstr ""
 
 #: js\include\checkbox.php:8
-msgid "...or define a field label right of the checkbox"
+msgid "...or define a field label to the right of the checkbox"
 msgstr ""
 
-#: js\include\checkbox.php:11 js\include\checkboxgroup.php:18
-#: js\include\selectbox.php:17 js\include\textfield.php:14
-msgid "Input field title"
+#: js\include\checkbox.php:11 js\include\checkboxgroup.php:11
+#: js\include\selectbox.php:11
+msgid "Set default state"
 msgstr ""
 
-#: js\include\checkbox.php:14 js\include\checkboxgroup.php:21
-#: js\include\selectbox.php:20 js\include\textfield.php:17
-msgid "Custom error message"
+#: js\include\checkbox.php:14 js\include\checkboxgroup.php:19
+#: js\include\selectbox.php:18 js\include\textfield.php:14
+msgid "Input field title (displayed when mouse hovers over field)"
+msgstr ""
+
+#: js\include\checkbox.php:17 js\include\checkboxgroup.php:22
+#: js\include\selectbox.php:21 js\include\textfield.php:17
+msgid ""
+"Custom error message (make sure to enable custom, per field err messages!)"
 msgstr ""
 
 #: js\include\checkboxgroup.php:5 js\include\selectbox.php:5
@@ -3813,20 +3820,20 @@ msgstr ""
 msgid "Field label"
 msgstr ""
 
-#: js\include\checkboxgroup.php:9
-msgid "Check/radio box option"
+#: js\include\checkboxgroup.php:9 js\include\selectbox.php:9
+msgid "Check box/radio box option (displayed)"
 msgstr ""
 
 #: js\include\checkboxgroup.php:10 js\include\selectbox.php:10
-msgid "Optional value"
+msgid "Optional value (transmitted)"
 msgstr ""
 
-#: js\include\checkboxgroup.php:11
-msgid "Line break"
+#: js\include\checkboxgroup.php:12
+msgid "Carriage return / New Line"
 msgstr ""
 
 #: js\include\fieldsetstart.php:5
-msgid "Label of input field"
+msgid "Name of Fieldset ( only required for <em>New Fieldset</em> )"
 msgstr ""
 
 #: js\include\installpreset.php:7
@@ -3896,25 +3903,23 @@ msgstr ""
 msgid "Sorry, data not found. Please refresh your data table."
 msgstr ""
 
-#: js\include\selectbox.php:9
-msgid "Displayed option"
-msgstr ""
-
 #: js\include\textfield.php:8
 msgid "Default value"
 msgstr ""
 
 #: js\include\textfield.php:11
 #, php-format
-msgid "Regular expression (e.g. %s). See Help! for more examples."
+msgid ""
+"Regular expression for field validation (e.g. %s). See Help! for more "
+"examples."
 msgstr ""
 
 #: js\include\textonly.php:5
-msgid "Text"
+msgid "Text (HTML is supported)"
 msgstr ""
 
 #: js\include\textonly.php:8
-msgid "CSS class"
+msgid "CSS (assigns class to this form element)"
 msgstr ""
 
 #: js\include\textonly.php:11

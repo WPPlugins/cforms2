@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.5.2
+Version: 8.6
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,19 +12,24 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.5.2
+WHAT's NEW in cformsII - v8.6
 
-*) bugfix: line breaks in check box groups could cause field troubles (overwriting)
-*) feature: allowing other forms to "feed" into a (c)form and thus pre-populate cforms fields
-*) bugfix: fixed "custom err messages" when used with "custom IDs/Names"
-*) bugfix: fixed plugin_dir path logic to better support WPMU
-*) bugfix: tracking page: fixed getting all entries
-*) other: insert_cform() now prints directly the form (no echo needed)
+*) feature: added default states for check boxes, radio boxes, drop downs etc.
 
+*) bugfix: fixed proper cforms tag insertion when using PHP4 (known PHP strrpos issue)
+*) bugfix: fixed funny "!" characters in long emails (when lines had gotten too long)
+*) bugfix: fixed better handling of very large upload files (when "no email attachments" are selected)
+
+*) other: added 'echo' to insert_custom_cform
+*) other: some adjustments to the file upload handling routine
+*) other: changed to use of $_SERVER['REQUEST_URI'] to accommodate IIS server peculiarities
+*) other: check for PHPMailer class (to avoid loading conflicts)
+
+*) other: updated to use jQuery 1.2.6 
 *)
 
 */
-$localversion = '8.5.2';
+$localversion = '8.6';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -248,7 +253,13 @@ function cforms($args = '',$no = '') {
 		### special treatment for selectboxes  
 		if (  in_array($field_type,array('multiselectbox','selectbox','radiobuttons','send2author','checkbox','checkboxgroup','ccbox','emailtobox'))  ){
 
-			$options = explode('#', stripslashes(($obj[0])) );
+			$chkboxClicked = array();
+			if (  in_array($field_type,array('checkbox','ccbox')) && strpos($obj[0],'|set:')>1 ){
+				$chkboxClicked = explode('|set:', stripslashes($obj[0]) );
+				$obj[0] = $chkboxClicked[0];
+			}
+
+			$options = explode('#', stripslashes($obj[0]) );
             $field_name = $options[0];
             
 		}
@@ -521,6 +532,11 @@ function cforms($args = '',$no = '') {
 
 	   		case "ccbox":
 			case "checkbox":
+				if ( ! $field_value )
+					$preChecked = ( strpos($chkboxClicked[1],'true') !== false ) ? ' checked="checked"':'';
+				else
+					$preChecked = $field_value ? ' checked="checked"':'';			
+				
 				$err='';
 				if( !$all_valid && $validations[$i]<>1 )
 					$err = ' cf_errortxt';
@@ -539,7 +555,7 @@ function cforms($args = '',$no = '') {
 				}
 				### if | val provided, then use "X" 
 				$val = ($opt[1]<>'')?' value="'.$opt[1].'"':'';
-				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.($field_value?' checked="checked"':'').$val.$fieldTitle.'/>' . $after;
+				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.$val.$fieldTitle.$preChecked.'/>' . $after;
 
 				break;
 
@@ -553,13 +569,19 @@ function cforms($args = '',$no = '') {
 				foreach( $options as $option  ) {
 
 						### supporting names & values
-					    $opt = explode('|', $option,2);
+						$boxPreset = explode('|set:', $option );
+				    	$opt = explode('|', $boxPreset[0],2);
 						if ( $opt[1]=='' ) $opt[1] = $opt[0];
 
 	                    $checked = '';
-	                    if ( $opt[1]==stripslashes(($field_value[$j])) )  {
-	                        $checked = 'checked="checked"';
-	                        $j++;
+	                    if ( is_array($field_value) ){
+		                    if ( $opt[1]==stripslashes(($field_value[$j])) )  {
+		                        $checked = 'checked="checked"';
+		                        $j++;
+		                    }
+	                    }else{
+							if ( strpos($boxPreset[1],'true')!==false )
+						    $checked = ' checked="checked"';
 	                    }
 						
 						if ( $labelID<>'' ) $labelIDx = substr($labelID,0,-1) . $id . '"';
@@ -579,21 +601,26 @@ function cforms($args = '',$no = '') {
 				### $field .= $nttt . '<li><label ' . $labelID . ' for="'.$input_name.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
 				$field .= '<select' . $readonly.$disabled . ' multiple="multiple" name="'.$input_name.'[]" id="'.$input_id.'" class="cfselectmulti ' . $field_class . '"'.$fieldTitle.'>';
 				array_shift($options);
-				$second = false;
 				$j=0;
 				foreach( $options as $option  ) {
                     ### supporting names & values
-                    $opt = explode('|', $option,2);
+					$optPreset = explode('|set:', $option );
+				    $opt = explode('|', $optPreset[0],2);
                     if ( $opt[1]=='' ) $opt[1] = $opt[0];
                     
                     $checked = '';
-                    if ( $opt[1]==stripslashes(htmlspecialchars($field_value[$j])) )  {
-                        $checked = ' selected="selected"';
-                        $j++;
-                    }
+
+					if ( is_array($field_value) ){
+	                    if ( $opt[1]==stripslashes(htmlspecialchars($field_value[$j])) )  {
+	                        $checked = ' selected="selected"';
+	                        $j++;
+	                    }
+	                }else{
+						if ( strpos($optPreset[1],'true')!==false )
+						    $checked = ' selected="selected"';	                
+	                }
                         
                     $field.= $nttt . $tab . '<option value="'. str_replace('"','&quot;',$opt[1]) .'"'.$checked.'>'.$opt[0].'</option>';
-                    $second = true;
                     
 				}
 				$field.= $nttt . '</select>';
@@ -603,11 +630,13 @@ function cforms($args = '',$no = '') {
 			case "selectbox":
 				$field = '<select' . $readonly.$disabled . ' name="'.$input_name.'" id="'.$input_id.'" class="cformselect' . $field_class . '" '.$fieldTitle.'>';
 				array_shift($options); $jj=$j=0;
-				$second = false;
+
 				foreach( $options as $option  ) {
 
 					### supporting names & values
-				    $opt = explode('|', $option,2);		if ( $opt[1]=='' ) $opt[1] = $opt[0];
+					$optPreset = explode('|set:', $option );
+				    $opt = explode('|', $optPreset[0],2);
+					if ( $opt[1]=='' ) $opt[1] = $opt[0];
 
 						### email-to-box valid entry?
 				    if ( $field_type == 'emailtobox' && $opt[1]<>'-' )
@@ -615,15 +644,14 @@ function cforms($args = '',$no = '') {
 
 				    $checked = '';
 
-					if( $field_value == '' || $field_value == '-') {
-							if ( !$second )
+					if( $field_value == '' ) {
+							if ( strpos($optPreset[1],'true')!==false )
 							    $checked = ' selected="selected"';
 					}	else
 							if ( $opt[1]==$field_value || $jj==$field_value ) 
 								$checked = ' selected="selected"';
 					    
 					$field.= $nttt . $tab . '<option value="'.(($field_type=='emailtobox')?$jj:$opt[1]).'"'.$checked.'>'.$opt[0].'</option>';
-					$second = true;
 					
 				}
 				$field.= $nttt . '</select>';
@@ -636,17 +664,20 @@ function cforms($args = '',$no = '') {
 				array_shift($options);
 				$field .= $nttt . '<li'.$liID.' class="cf-box-title">' . (($field_name)) . '</li>' . 
 						  $nttt . '<li'.$liID_b.' class="cf-box-group">';
-				$second = false; $id=1;
+				$id=1;
 				foreach( $options as $option  ) {
 				    $checked = '';
 
 						### supporting names & values
-				    $opt = explode('|', $option,2);
+						$radioPreset = explode('|set:', $option );
+				    	$opt = explode('|', $radioPreset[0],2);
 						if ( $opt[1]=='' ) $opt[1] = $opt[0];
 
 						if( $field_value == '' ) {
-								if ( !$second )
+
+								if ( strpos($radioPreset[1],'true')!==false )
 								    $checked = ' checked="checked"';
+								    
 						}	else
 								if ( $opt[1]==$field_value ) $checked = ' checked="checked"';
 						
@@ -659,7 +690,6 @@ function cforms($args = '',$no = '') {
 								  '<input' . $readonly.$disabled . ' type="radio" id="'. $input_id .'-'. $id . '" name="'.$input_name.'" value="'.$opt[1].'"'.$checked.' class="cf-box-b'.(($second)?' cformradioplus':'').'"'.$fieldTitle.'/>'.
 								  '<label' . $labelIDx . ' for="'. $input_id .'-'. ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>";
 											
-						$second = true;
 					}
 				$field .= $nttt  . '</li>';
 				break;
@@ -795,6 +825,10 @@ function cforms_style() {
 	}
 }
 
+function findlast( $haystack,$needle,$offset=NULL ){
+    return strlen($haystack) - strpos( strrev($haystack) , strrev($needle) , $offset) - strlen($needle);
+}
+
 ### replace placeholder by generated code
 function cforms_insert( $content ) {
 	global $post; $newcontent='';
@@ -804,8 +838,8 @@ function cforms_insert( $content ) {
 
 		$p_offset= 0;
 		$part_content = substr( $content, 0, $a-$last );
-		$p_open  = strrpos($part_content,'<p>');
-		$p_close = strrpos($part_content,'</p>');
+		$p_open  = findlast($part_content,'<p>');
+		$p_close = findlast($part_content,'</p>');
 
 		### wrapped in <p> ?
 		$p_offset = ($p_close < $p_open || ($p_open!==false && $p_close===false) ) ? $p_open : $a;
@@ -848,8 +882,8 @@ function cforms_insert( $content ) {
 
 			### next wrapping <p> tags
 			$part_content = substr( $content, $last, $a-$last );
-			$p_open  = strrpos($part_content,'<p>');
-			$p_close = strrpos($part_content,'</p>');
+			$p_open  = findlast($part_content,'<p>');
+			$p_close = findlast($part_content,'</p>');
 
 			### wrapped in <p> ?
 			$p_offset = ($p_close < $p_open) ? $a-(strlen($part_content)-$p_open) : $a;
@@ -902,6 +936,7 @@ function insert_cform($no='') {
 function insert_custom_cform($fields='',$no='') { 
 	global $post;
 
+	$no = ($no=='0')?'':$no;  ### safety net
 	$no = check_form_name($no);
 	
 	if ( isset($_GET['pid']) )
@@ -912,7 +947,7 @@ function insert_custom_cform($fields='',$no='') {
 		$pid = $post->ID;
 		
 	if ( !$pid )
-		cforms($fields,$no.'+');
+		echo cforms($fields,$no.'+');
 	else
 		echo check_for_taf($no,$pid)?cforms($fields,$no.'+'):''; 
 }
@@ -933,13 +968,11 @@ function check_form_name($no) {
 
 ### check if t-f-a is set
 function check_for_taf($no,$pid) {
-	$tmp = get_post_custom($pid);
-	$taf = $tmp["tell-a-friend"][0];
-
 	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)<>'1')
 		return true;
-	else
-		return ( $taf=='1' )?true:false;
+
+	$tmp = get_post_custom($pid);	
+	return ( $tmp["tell-a-friend"][0] == '1' )?true:false;
 }
 
 ### public function: check if post is t-f-a enabled
@@ -1095,14 +1128,15 @@ if (function_exists('add_action')){
 	add_action('plugins_loaded', 'widget_cforms_init');
 
 	### get location?
+	$request_uri = $_SERVER['REQUEST_URI'];	
 	if ( !isset($_SERVER['REQUEST_URI']) || (strpos($_SERVER['SERVER_SOFTWARE'],'IIS')!==false && strpos($_SERVER['REQUEST_URI'],'wp-admin')===false) ){
 	    if(isset($_SERVER['SCRIPT_NAME']))
-	        $_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'];
+	        $request_uri = $_SERVER['SCRIPT_NAME'];
 	    else
-	        $_SERVER['REQUEST_URI'] = $_SERVER['PHP_SELF'];
+	        $request_uri = $_SERVER['PHP_SELF'];
 	}
-		
-	$admin   = ( strpos($_SERVER['REQUEST_URI'],'wp-admin')!==false )?true:false;
+
+	$admin   = ( strpos($request_uri,'wp-admin')!==false )?true:false;
 	$cfadmin = ( strpos($_SERVER['QUERY_STRING'],$plugindir.'/cforms')!==false )?true:false;
 
 	### dashboard

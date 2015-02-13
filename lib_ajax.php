@@ -116,7 +116,7 @@ function cforms_submitcomment($content) {
 								$space = str_repeat("-", $n );
 								
 							$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
-							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
+							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>' . "\n";
 							
 							if ( $field_stat[1] == 'fieldsetstart' ){
 								$track['$$$'.((int)$i+(int)$off)] = 'Fieldset'.$fieldsetnr;
@@ -152,7 +152,7 @@ function cforms_submitcomment($content) {
 							break;
 					}					
 					$formdata .= stripslashes( $field_stat[1] ). ': '. $space . $track[$field_stat[1]] . "\n";
-					$htmlformdata .= '<tr><td class=3D"data-td">' . $field_stat[1] . '</td><td>' . $track[$field_stat[1]] . '</td></tr>';
+					$htmlformdata .= '<tr><td class=3D"data-td">' . $field_stat[1] . '</td><td>' . $track[$field_stat[1]] . '</td></tr>' . "\n";
 	
 					$off++;
 					$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
@@ -232,7 +232,8 @@ function cforms_submitcomment($content) {
 				$field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
 				$to_one = $params ['field_' . $i];
 
-				$offset = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
+				$tmp = explode('|set:', $field_name[1] );	// remove possible |set:true
+				$offset = (strpos($tmp[0],'|')===false) ? 1 : 2; // names come usually right after the label
 
 
 				$value = $field_name[(int)$to_one+$offset];  // values start from 0 or after!
@@ -289,7 +290,7 @@ function cforms_submitcomment($content) {
 			// create formdata block for email
 			if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ) {
 				$formdata .= stripslashes( $field_name ). ': '. $space . $value . "\n";
-				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
+				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>' . "\n";
 			}
 					
 	} // for

@@ -99,8 +99,8 @@ Options Page: Tracking
 .showformfield .L	{ float:left; width:270px; margin:1px 0pt; padding:0 2px;}
 .showformfield .L	{ text-align:right; padding-right:20px; }
 
-a.xdatabutton 		{ background: url( images/x.gif ) no-repeat 0 0; font-size:1px; height:15px; width:15px; overflow:hidden; margin-top:1px; float:right;}
-a.xdatabutton:hover { background-position:0 -15px!important; }
+a.xdatabutton 		{ background: url( images/trash.gif ) no-repeat 0 0; font-size:1px; height:19px; width:19px; overflow:hidden; margin-top:0px; float:right;}
+a.xdatabutton:hover { background-position:0 -19px!important; }
 
 .tfieldset			{ font-size:16px; font-variant:small-caps; font-weight:bold; margin:5px 0 2px 0; }
 
@@ -577,6 +577,10 @@ div.jqDrag {cursor: move;}
 .jqmWindow input { background:#fde0ce; width:568px; border:1px solid #6a2300; font-size:11px; margin-left:0;}
 * html .jqmWindow input { width:565px; }
 *+html .jqmWindow input { width:565px; }
+
+.jqmWindow input.chkBox { width:16px; }
+
+
 .jqmWindow input:focus { background:#fff2ec; }
 .jqmWindow label { font-size:10px; margin-top:5px; display:block; }
 
@@ -584,12 +588,19 @@ div.jqDrag {cursor: move;}
 
 .jqmWindow .cf_edit_groups_header span,
 .jqmWindow #cf_edit_groups input { font-size:10px; display:block; width:222px; float:left; margin-right:5px; }
-.jqmWindow .cf_edit_groups_header span {width:231px;}
+.jqmWindow #cf_edit_groups input.inpOpt { width:198px; }
 
-.jqmWindow .cf_edit_groups_header span.cf_br { width: 60px; }
+.jqmWindow #cf_edit_groups input.cf_chked { width: 16px; margin-top:4px; margin-left:3px; }
+.jqmWindow #cf_edit_groups input.cf_br { width: 16px; margin-top:4px; margin-left:3px; }
 
-.jqmWindow #cf_edit_groups input.cf_br { width: 22px; margin-top:4px; }
+.jqmWindow .cf_edit_groups_header span.cf_option {width:231px;}
+.jqmWindow .cf_edit_groups_header span.cf_optVal {width:210px;}
+.jqmWindow .cf_edit_groups_header span.cf_chked {width:16px; height:16px; background:url(images/dlg_checked.gif) no-repeat; cursor: help; }
+.jqmWindow .cf_edit_groups_header span.cf_br {width:16px; height:16px; background:url(images/dlg_return.gif) no-repeat; cursor: help; }
+
+* html .jqmWindow .cf_edit_groups_header input.cf_chked,
 * html .jqmWindow #cf_edit_groups input.cf_br { margin:1px 0 0 2px; }
+*+html .jqmWindow .cf_edit_groups_header input.cf_chked,
 *+html .jqmWindow #cf_edit_groups input.cf_br { margin:1px 0 0 2px; }
 
 .jqmWindow #cf_edit_groups .cf_edit_group_new { clear:left; height:24px; }
