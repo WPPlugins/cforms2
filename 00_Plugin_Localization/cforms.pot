@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-05-24 21:41+0200\n"
+"POT-Creation-Date: 2008-06-10 17:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,12 +57,12 @@ msgid ""
 "default look and feel, no need to do anything here."
 msgstr ""
 
-#: cforms-css.php:98 cforms-css.php:215 cforms-global-settings.php:200
-#: cforms-global-settings.php:257 cforms-global-settings.php:269
-#: cforms-global-settings.php:317 cforms-global-settings.php:369
-#: cforms-global-settings.php:422 cforms-global-settings.php:435
-#: cforms-global-settings.php:544 cforms-global-settings.php:579
-#: cforms-global-settings.php:612 cforms-help.php:44 cforms-help.php:66
+#: cforms-css.php:98 cforms-css.php:215 cforms-global-settings.php:201
+#: cforms-global-settings.php:258 cforms-global-settings.php:270
+#: cforms-global-settings.php:318 cforms-global-settings.php:370
+#: cforms-global-settings.php:423 cforms-global-settings.php:436
+#: cforms-global-settings.php:548 cforms-global-settings.php:583
+#: cforms-global-settings.php:616 cforms-help.php:44 cforms-help.php:66
 #: cforms-help.php:83 cforms-help.php:114 cforms-help.php:144
 #: cforms-help.php:179 cforms-help.php:213 cforms-help.php:253
 #: cforms-help.php:293 cforms-help.php:329 cforms-help.php:370
@@ -95,7 +95,7 @@ msgstr ""
 msgid "custom css files"
 msgstr ""
 
-#: cforms-css.php:140 cforms-global-settings.php:649
+#: cforms-css.php:140 cforms-global-settings.php:653
 msgid "cform css files"
 msgstr ""
 
@@ -296,36 +296,36 @@ msgstr ""
 msgid "(only of course, if your form includes a file upload field)"
 msgstr ""
 
-#: cforms-global-settings.php:173
+#: cforms-global-settings.php:174
 #, php-format
 msgid "cforms tracking tables %s have been created."
 msgstr ""
 
-#: cforms-global-settings.php:182
+#: cforms-global-settings.php:183
 #, php-format
 msgid "Found existing cforms tracking tables with %s records!"
 msgstr ""
 
-#: cforms-global-settings.php:194
+#: cforms-global-settings.php:195
 msgid "All settings and configuration options on this page apply to all forms."
 msgstr ""
 
-#: cforms-global-settings.php:200 cforms-global-settings.php:257
-#: cforms-global-settings.php:269 cforms-global-settings.php:317
-#: cforms-global-settings.php:370 cforms-global-settings.php:422
-#: cforms-global-settings.php:435 cforms-global-settings.php:544
-#: cforms-global-settings.php:579 cforms-options.php:212
+#: cforms-global-settings.php:201 cforms-global-settings.php:258
+#: cforms-global-settings.php:270 cforms-global-settings.php:318
+#: cforms-global-settings.php:371 cforms-global-settings.php:423
+#: cforms-global-settings.php:436 cforms-global-settings.php:548
+#: cforms-global-settings.php:583 cforms-options.php:212
 #: cforms-options.php:401 cforms-options.php:448 cforms-options.php:553
 #: cforms-options.php:608 cforms-options.php:673 cforms-options.php:717
 #: cforms-options.php:757 cforms-options.php:795
 msgid "Update Settings &raquo;"
 msgstr ""
 
-#: cforms-global-settings.php:200 cforms-global-settings.php:257
-#: cforms-global-settings.php:269 cforms-global-settings.php:317
-#: cforms-global-settings.php:370 cforms-global-settings.php:422
-#: cforms-global-settings.php:435 cforms-global-settings.php:544
-#: cforms-global-settings.php:579 cforms-global-settings.php:612
+#: cforms-global-settings.php:201 cforms-global-settings.php:258
+#: cforms-global-settings.php:270 cforms-global-settings.php:318
+#: cforms-global-settings.php:371 cforms-global-settings.php:423
+#: cforms-global-settings.php:436 cforms-global-settings.php:548
+#: cforms-global-settings.php:583 cforms-global-settings.php:616
 #: cforms-help.php:44 cforms-help.php:66 cforms-help.php:83
 #: cforms-help.php:849 cforms-help.php:887 cforms-help.php:915
 #: cforms-help.php:1057 cforms-help.php:1276 cforms-help.php:1286
@@ -335,103 +335,103 @@ msgstr ""
 msgid "Expand/Collapse"
 msgstr ""
 
-#: cforms-global-settings.php:200
+#: cforms-global-settings.php:201
 msgid "WP Comment Feature Settings"
 msgstr ""
 
-#: cforms-global-settings.php:203
+#: cforms-global-settings.php:204
 msgid "Find below the additional settings for cforms WP comment feature."
 msgstr ""
 
-#: cforms-global-settings.php:205
+#: cforms-global-settings.php:206
 msgid "Comment Success Message"
 msgstr ""
 
-#: cforms-global-settings.php:212
+#: cforms-global-settings.php:213
 msgid "Ajax Settings"
 msgstr ""
 
-#: cforms-global-settings.php:216
+#: cforms-global-settings.php:217
 msgid "Wait time for new comments (in seconds)"
 msgstr ""
 
-#: cforms-global-settings.php:220
+#: cforms-global-settings.php:221
 msgid "Parent Comment Container"
 msgstr ""
 
-#: cforms-global-settings.php:221 cforms-global-settings.php:276
-#: cforms-global-settings.php:335 cforms-global-settings.php:551
-#: cforms-global-settings.php:586
+#: cforms-global-settings.php:222 cforms-global-settings.php:277
+#: cforms-global-settings.php:336 cforms-global-settings.php:555
+#: cforms-global-settings.php:590
 msgid "Note &raquo;"
 msgstr ""
 
-#: cforms-global-settings.php:222
+#: cforms-global-settings.php:223
 msgid ""
 "The HTML <strong>element ID</strong> of the parent element containing<br /"
 ">all comments, for example:"
 msgstr ""
 
-#: cforms-global-settings.php:232 cforms-global-settings.php:244
+#: cforms-global-settings.php:233 cforms-global-settings.php:245
 msgid "Comment in moderation"
 msgstr ""
 
-#: cforms-global-settings.php:237
+#: cforms-global-settings.php:238
 msgid "New comment HTML template"
 msgstr ""
 
-#: cforms-global-settings.php:239
+#: cforms-global-settings.php:240
 msgid "Supported Variables &raquo;"
 msgstr ""
 
-#: cforms-global-settings.php:245
+#: cforms-global-settings.php:246
 msgid "New comment ID"
 msgstr ""
 
-#: cforms-global-settings.php:246
+#: cforms-global-settings.php:247
 msgid "Comment Text"
 msgstr ""
 
-#: cforms-global-settings.php:247 cforms-help.php:681 cforms-help.php:956
+#: cforms-global-settings.php:248 cforms-help.php:681 cforms-help.php:956
 #: cforms-options.php:340
 msgid "Comment Author"
 msgstr ""
 
-#: cforms-global-settings.php:248
+#: cforms-global-settings.php:249
 msgid "The author's website"
 msgstr ""
 
-#: cforms-global-settings.php:249
+#: cforms-global-settings.php:250
 msgid "Current date."
 msgstr ""
 
-#: cforms-global-settings.php:250
+#: cforms-global-settings.php:251
 msgid "Current time."
 msgstr ""
 
-#: cforms-global-settings.php:257
+#: cforms-global-settings.php:258
 msgid "Enabling cforms for specific pages"
 msgstr ""
 
-#: cforms-global-settings.php:260
+#: cforms-global-settings.php:261
 msgid ""
 "Specific the ID(s) of <strong>pages or posts</strong> separated by comma on "
 "which you'd like to show cforms. The cforms header will only be included "
 "specifically on those pages, helping to maintain all other pages neat."
 msgstr ""
 
-#: cforms-global-settings.php:262
+#: cforms-global-settings.php:263
 msgid "Page/Post ID(s)"
 msgstr ""
 
-#: cforms-global-settings.php:263
+#: cforms-global-settings.php:264
 msgid "Leave empty to enable for your entire blog"
 msgstr ""
 
-#: cforms-global-settings.php:269
+#: cforms-global-settings.php:270
 msgid "Popup Date Picker"
 msgstr ""
 
-#: cforms-global-settings.php:272
+#: cforms-global-settings.php:273
 #, php-format
 msgid ""
 "If you'd like to offer a Javascript based date picker for more convenient "
@@ -440,143 +440,143 @@ msgid ""
 "for more info and <strong>date formats</strong>."
 msgstr ""
 
-#: cforms-global-settings.php:276
+#: cforms-global-settings.php:277
 msgid "Enable Javascript date picker"
 msgstr ""
 
-#: cforms-global-settings.php:277
+#: cforms-global-settings.php:278
 msgid ""
 "Note that turning on this feature will result in loading an additional "
 "Javascript file to support the date picker."
 msgstr ""
 
-#: cforms-global-settings.php:281
+#: cforms-global-settings.php:282
 msgid "Date Format"
 msgstr ""
 
-#: cforms-global-settings.php:285
+#: cforms-global-settings.php:286
 msgid "Days (Columns)"
 msgstr ""
 
-#: cforms-global-settings.php:289
+#: cforms-global-settings.php:290
 msgid "Months"
 msgstr ""
 
-#: cforms-global-settings.php:294 lib_activate.php:83
+#: cforms-global-settings.php:295 lib_activate.php:83
 msgid "Previous Year"
 msgstr ""
 
-#: cforms-global-settings.php:296 lib_activate.php:84
+#: cforms-global-settings.php:297 lib_activate.php:84
 msgid "Previous Month"
 msgstr ""
 
-#: cforms-global-settings.php:298 lib_activate.php:85
+#: cforms-global-settings.php:299 lib_activate.php:85
 msgid "Next Year"
 msgstr ""
 
-#: cforms-global-settings.php:300 lib_activate.php:86
+#: cforms-global-settings.php:301 lib_activate.php:86
 msgid "Next Month"
 msgstr ""
 
-#: cforms-global-settings.php:302 lib_activate.php:87
+#: cforms-global-settings.php:303 lib_activate.php:87
 msgid "Close"
 msgstr ""
 
-#: cforms-global-settings.php:304 lib_activate.php:88
+#: cforms-global-settings.php:305 lib_activate.php:88
 msgid "Choose Date"
 msgstr ""
 
-#: cforms-global-settings.php:308
+#: cforms-global-settings.php:309
 msgid "Week start day"
 msgstr ""
 
-#: cforms-global-settings.php:309
+#: cforms-global-settings.php:310
 msgid "0=Sunday, 1=Monday, etc."
 msgstr ""
 
-#: cforms-global-settings.php:317
+#: cforms-global-settings.php:318
 msgid "SMTP Server Settings"
 msgstr ""
 
-#: cforms-global-settings.php:317
+#: cforms-global-settings.php:318
 msgid "In a normal WP environment you do not need to configure these settings!"
 msgstr ""
 
-#: cforms-global-settings.php:320
+#: cforms-global-settings.php:321
 msgid ""
 "In case your web hosting provider doesn't support the <strong>native PHP mail"
 "()</strong> command feel free to configure <strong>cforms</strong> to "
 "utilize an external <strong>SMTP mail server</strong> to deliver the emails."
 msgstr ""
 
-#: cforms-global-settings.php:327 cforms-help.php:710 cforms-help.php:841
+#: cforms-global-settings.php:328 cforms-help.php:710 cforms-help.php:841
 #: cforms-help.php:1186
 msgid "Important:"
 msgstr ""
 
-#: cforms-global-settings.php:327
+#: cforms-global-settings.php:328
 msgid ""
 "If you require SSL / TLS make sure your webserver/PHP environment permits "
 "it! If in doubt, check with your web hosting company regarding "
 "<strong>openssl</strong> support."
 msgstr ""
 
-#: cforms-global-settings.php:328 lib_options_err.php:71
+#: cforms-global-settings.php:329 lib_options_err.php:71
 msgid "Remove Message"
 msgstr ""
 
-#: cforms-global-settings.php:335
+#: cforms-global-settings.php:336
 msgid "Enable an external SMTP server"
 msgstr ""
 
-#: cforms-global-settings.php:336
+#: cforms-global-settings.php:337
 msgid ""
 "To avoid additional sources of error, cformsII v6.4 and beyond includes the "
 "PHPmailer 2.0 scripts, now <strong>supporting</strong> both <strong>SSL</"
 "strong> and <strong>TLS</strong> for authentication."
 msgstr ""
 
-#: cforms-global-settings.php:340
+#: cforms-global-settings.php:341
 msgid "SMTP server address"
 msgstr ""
 
-#: cforms-global-settings.php:344
+#: cforms-global-settings.php:345
 msgid "Secure Connection"
 msgstr ""
 
-#: cforms-global-settings.php:346
+#: cforms-global-settings.php:347
 msgid "No"
 msgstr ""
 
-#: cforms-global-settings.php:347
+#: cforms-global-settings.php:348
 msgid "SSL (e.g. gmail)"
 msgstr ""
 
-#: cforms-global-settings.php:348
+#: cforms-global-settings.php:349
 msgid "TLS"
 msgstr ""
 
-#: cforms-global-settings.php:352
+#: cforms-global-settings.php:353
 msgid "Port"
 msgstr ""
 
-#: cforms-global-settings.php:353
+#: cforms-global-settings.php:354
 msgid "Usually 465 (e.g. gmail) or 587"
 msgstr ""
 
-#: cforms-global-settings.php:356
+#: cforms-global-settings.php:357
 msgid "Username"
 msgstr ""
 
-#: cforms-global-settings.php:360
+#: cforms-global-settings.php:361
 msgid "Password"
 msgstr ""
 
-#: cforms-global-settings.php:370
+#: cforms-global-settings.php:371
 msgid "Global File Upload Settings"
 msgstr ""
 
-#: cforms-global-settings.php:374 cforms-options.php:405
+#: cforms-global-settings.php:375 cforms-options.php:405
 #, php-format
 msgid ""
 "Configure and double-check these settings in case you are adding a "
@@ -584,67 +584,67 @@ msgid ""
 "s>Help!</a> for further information)."
 msgstr ""
 
-#: cforms-global-settings.php:375
+#: cforms-global-settings.php:376
 #, php-format
 msgid ""
 "Form specific settings (directory path etc.) have been moved to <a href=\"%s"
 "\" %s>here</a>."
 msgstr ""
 
-#: cforms-global-settings.php:378
+#: cforms-global-settings.php:379
 msgid ""
 "Also, note that by adding a <em>File Upload Box</em> to your form, the Ajax "
 "(if enabled) submission method will (automatically) <strong>gracefully "
 "degrade</strong> to the standard method, due to general HTML limitations."
 msgstr ""
 
-#: cforms-global-settings.php:380
+#: cforms-global-settings.php:381
 msgid "Specify error messages shown in case something goes awry:"
 msgstr ""
 
-#: cforms-global-settings.php:383
+#: cforms-global-settings.php:384
 msgid "File type not allowed"
 msgstr ""
 
-#: cforms-global-settings.php:390
+#: cforms-global-settings.php:391
 msgid "Generic (unknown) error"
 msgstr ""
 
-#: cforms-global-settings.php:397
+#: cforms-global-settings.php:398
 msgid "File is empty"
 msgstr ""
 
-#: cforms-global-settings.php:404
+#: cforms-global-settings.php:405
 msgid "File size too big"
 msgstr ""
 
-#: cforms-global-settings.php:411
+#: cforms-global-settings.php:412
 msgid "Error during upload"
 msgstr ""
 
-#: cforms-global-settings.php:422
+#: cforms-global-settings.php:423
 msgid "WP Editor Button support"
 msgstr ""
 
-#: cforms-global-settings.php:425
+#: cforms-global-settings.php:426
 msgid ""
 "If you would like to use editor buttons to insert your cforms please enable "
 "them below."
 msgstr ""
 
-#: cforms-global-settings.php:429
+#: cforms-global-settings.php:430
 msgid "Enable TinyMCE"
 msgstr ""
 
-#: cforms-global-settings.php:429
+#: cforms-global-settings.php:430
 msgid "&amp; Code editor buttons"
 msgstr ""
 
-#: cforms-global-settings.php:435
+#: cforms-global-settings.php:436
 msgid "CAPTCHA Image Settings"
 msgstr ""
 
-#: cforms-global-settings.php:438
+#: cforms-global-settings.php:439
 msgid ""
 "Below you can find a few switches and options to change the default look of "
 "the captcha image. Feel free to upload your own backgrounds and fonts to the "
@@ -652,75 +652,79 @@ msgid ""
 "captchafonts/</em>)."
 msgstr ""
 
-#: cforms-global-settings.php:466
+#: cforms-global-settings.php:467
 msgid "Preview Image"
 msgstr ""
 
-#: cforms-global-settings.php:468
+#: cforms-global-settings.php:469
 msgid "Captcha Preview"
 msgstr ""
 
-#: cforms-global-settings.php:486
+#: cforms-global-settings.php:487
 msgid "Width"
 msgstr ""
 
-#: cforms-global-settings.php:489
+#: cforms-global-settings.php:490
 msgid "Height"
 msgstr ""
 
-#: cforms-global-settings.php:492
+#: cforms-global-settings.php:493
 msgid "Border Color"
 msgstr ""
 
-#: cforms-global-settings.php:497
+#: cforms-global-settings.php:498
 msgid "Background Image"
 msgstr ""
 
-#: cforms-global-settings.php:504
+#: cforms-global-settings.php:505
 msgid "Font Type"
 msgstr ""
 
-#: cforms-global-settings.php:509
+#: cforms-global-settings.php:510
 msgid "Min Size"
 msgstr ""
 
-#: cforms-global-settings.php:512
+#: cforms-global-settings.php:513
 msgid "Max Size"
 msgstr ""
 
-#: cforms-global-settings.php:515
+#: cforms-global-settings.php:516
 msgid "Min Angle"
 msgstr ""
 
-#: cforms-global-settings.php:518
+#: cforms-global-settings.php:519
 msgid "Max Angle"
 msgstr ""
 
-#: cforms-global-settings.php:521
+#: cforms-global-settings.php:522
 msgid "Color"
 msgstr ""
 
-#: cforms-global-settings.php:528
+#: cforms-global-settings.php:529
 msgid "Number of shown characters"
 msgstr ""
 
-#: cforms-global-settings.php:529
+#: cforms-global-settings.php:530
 msgid "Minimum"
 msgstr ""
 
-#: cforms-global-settings.php:532
+#: cforms-global-settings.php:533
 msgid "Maximum"
 msgstr ""
 
-#: cforms-global-settings.php:535
-msgid "Allowed Characters"
+#: cforms-global-settings.php:536
+msgid "Allowed characters"
 msgstr ""
 
-#: cforms-global-settings.php:544
+#: cforms-global-settings.php:540
+msgid "User response is treated case insensitive"
+msgstr ""
+
+#: cforms-global-settings.php:548
 msgid "Visitor Verification Settings (Q&amp;A)"
 msgstr ""
 
-#: cforms-global-settings.php:547
+#: cforms-global-settings.php:551
 msgid ""
 "Getting a lot of <strong>SPAM</strong>? Use these Q&amp;A's to counteract "
 "spam and ensure it's a human submitting the form. To use in your form, add "
@@ -728,13 +732,13 @@ msgid ""
 "preferably in its own FIELDSET!"
 msgstr ""
 
-#: cforms-global-settings.php:553
+#: cforms-global-settings.php:557
 msgid ""
 "The below error/failure message is also used for <strong>captcha</strong> "
 "verification!"
 msgstr ""
 
-#: cforms-global-settings.php:554
+#: cforms-global-settings.php:558
 #, php-format
 msgid ""
 "Depending on your personal preferences and level of SPAM security you intend "
@@ -742,26 +746,26 @@ msgid ""
 "a>!"
 msgstr ""
 
-#: cforms-global-settings.php:559
+#: cforms-global-settings.php:563
 msgid "<strong>Failure message</strong><br />(for a wrong answer)"
 msgstr ""
 
-#: cforms-global-settings.php:568
+#: cforms-global-settings.php:572
 msgid "<strong>Questions &amp; Answers</strong><br />format: Q=A"
 msgstr ""
 
-#: cforms-global-settings.php:579
+#: cforms-global-settings.php:583
 msgid "Database Input Tracking"
 msgstr ""
 
-#: cforms-global-settings.php:582
+#: cforms-global-settings.php:586
 msgid ""
 "If you like to track your form submissions also via the database, please "
 "enable this feature below. If required, this will create two new tables and "
 "you'll see a new sub tab \"<strong>Tracking</strong>\" under the cforms menu."
 msgstr ""
 
-#: cforms-global-settings.php:587
+#: cforms-global-settings.php:591
 #, php-format
 msgid ""
 "If you've enabled the <a href=\"%s\" %s>auto confirmation message</a> "
@@ -770,74 +774,74 @@ msgid ""
 "form tracking ID by using the variable <code>{ID}</code>."
 msgstr ""
 
-#: cforms-global-settings.php:592
+#: cforms-global-settings.php:596
 msgid "Will create two new tables in your WP database."
 msgstr ""
 
-#: cforms-global-settings.php:592
+#: cforms-global-settings.php:596
 msgid "Enable Database Tracking"
 msgstr ""
 
-#: cforms-global-settings.php:597
+#: cforms-global-settings.php:601
 msgid "Make sure to enable your forms individually as well!"
 msgstr ""
 
-#: cforms-global-settings.php:597
+#: cforms-global-settings.php:601
 msgid "Show last form submissions on dashboard."
 msgstr ""
 
-#: cforms-global-settings.php:602
+#: cforms-global-settings.php:606
 msgid ""
 "<strong>Wipe out</strong> all collected cforms submission data and drop "
 "tables."
 msgstr ""
 
-#: cforms-global-settings.php:603
+#: cforms-global-settings.php:607
 msgid "Be careful with this one!"
 msgstr ""
 
-#: cforms-global-settings.php:603
+#: cforms-global-settings.php:607
 msgid "Delete cforms Tracking Tables"
 msgstr ""
 
-#: cforms-global-settings.php:603
+#: cforms-global-settings.php:607
 msgid "Do you really want to erase all collected data?"
 msgstr ""
 
-#: cforms-global-settings.php:612
+#: cforms-global-settings.php:616
 msgid "Uninstalling / Removing cforms"
 msgstr ""
 
-#: cforms-global-settings.php:615
+#: cforms-global-settings.php:619
 msgid ""
 "Generally, deactivating this plugin does <strong>not</strong> erase any of "
 "its data, if you like to quit using cforms for good, please erase all data "
 "before deactivating the plugin."
 msgstr ""
 
-#: cforms-global-settings.php:617
+#: cforms-global-settings.php:621
 msgid ""
 "This erases <strong>all</strong> cforms data (form &amp; plugin settings). "
 "<strong>This is irrevocable!</strong> Be careful."
 msgstr ""
 
-#: cforms-global-settings.php:618
+#: cforms-global-settings.php:622
 msgid "Are you sure you want to do this?!"
 msgstr ""
 
-#: cforms-global-settings.php:618
+#: cforms-global-settings.php:622
 msgid "DELETE *ALL* CFORMS DATA"
 msgstr ""
 
-#: cforms-global-settings.php:618
+#: cforms-global-settings.php:622
 msgid "Do you really want to erase all of the plugin config data?"
 msgstr ""
 
-#: cforms-global-settings.php:639
+#: cforms-global-settings.php:643
 msgid "custom files"
 msgstr ""
 
-#: cforms-global-settings.php:661 js\include\installpreset.php:60
+#: cforms-global-settings.php:665 js\include\installpreset.php:60
 msgid "Not available"
 msgstr ""
 
@@ -3387,27 +3391,27 @@ msgstr ""
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:468
+#: cforms.php:460
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:955 cforms.php:961
+#: cforms.php:981 cforms.php:987
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:966
+#: cforms.php:992
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:1011
+#: cforms.php:1037
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:1011
+#: cforms.php:1037
 msgid "Add form"
 msgstr ""
 
-#: cforms.php:1054
+#: cforms.php:1080
 msgid "Latest version available:"
 msgstr ""
 
@@ -3569,11 +3573,11 @@ msgstr ""
 msgid "Q&A"
 msgstr ""
 
-#: lib_ajax.php:549 lib_nonajax.php:549
+#: lib_ajax.php:549 lib_nonajax.php:550
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: lib_ajax.php:577 lib_nonajax.php:563
+#: lib_ajax.php:577 lib_nonajax.php:564
 msgid "Error occurred while sending the message: "
 msgstr ""
 
@@ -3856,7 +3860,7 @@ msgstr ""
 msgid "Entry successfully removed"
 msgstr ""
 
-#: js\include\lib_database_dlentries.php:112
+#: js\include\lib_database_dlentries.php:116
 msgid "Form"
 msgstr ""
 

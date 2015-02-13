@@ -128,6 +128,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_upload_err4', $_REQUEST['cforms_upload_err4']);
 	update_option('cforms_upload_err5', $_REQUEST['cforms_upload_err5']);
 
+	$captcha['i'] = $_REQUEST['cforms_cap_i'];
 	$captcha['w'] = $_REQUEST['cforms_cap_w'];
 	$captcha['h'] = $_REQUEST['cforms_cap_h'];
 	$captcha['c'] = $_REQUEST['cforms_cap_c'];
@@ -532,8 +533,11 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 						<label for="cforms_cap_c2" class="second-l"><strong><?php _e('Maximum', 'cforms') ?></strong></label><input class="cap" type="text" id="cforms_cap_c2" name="cforms_cap_c2" value="<?php echo $c2; ?>"/>
 					</div>
 
-					<div class="optionsboxL"><label for="cforms_cap_ac"><strong><?php _e('Allowed Characters', 'cforms') ?></strong></label></div>
+					<div class="optionsboxL"><label for="cforms_cap_ac"><strong><?php _e('Allowed characters', 'cforms') ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_cap_ac" name="cforms_cap_ac" value="<?php echo $ac; ?>"/></div>
+
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_cap_i" name="cforms_cap_i" value="i" <?php if($captcha['i']=='i') echo "checked=\"checked\""; ?>/><label for="cforms_cap_i"><?php _e('User response is treated case insensitive', 'cforms') ?></label></div>
 				</div>
 		
 			</div>
@@ -640,7 +644,7 @@ function cf_get_files($dir,$currentfile,$ext){
 			
 		if ($handle = opendir($presetsdir)) {
 		    while (false !== ($file = readdir($handle))) {
-		        if (strpos($file,$ext) && $file != "." && $file != ".." && filesize($presetsdir.'/'.$file) > 0)
+		        if (eregi('\.'.$ext.'$',$file) && $file != "." && $file != ".." && filesize($presetsdir.'/'.$file) > 0)
 					$list .= '<option value="../../cforms-custom/'.$file.'"'.(('../../cforms-custom/'.$file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
 		    }
 		    closedir($handle);
@@ -652,7 +656,7 @@ function cf_get_files($dir,$currentfile,$ext){
 	$presetsdir		= $fullplugindir.'/'.$dir.'/';
 	if ($handle = opendir($presetsdir)) {
 	    while (false !== ($file = readdir($handle))) {
-	        if (strpos($file,$ext) && $file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
+	        if (eregi('\.'.$ext.'$',$file) && $file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
 				$list .= '<option value="'.$file.'"'.(($file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
 	    }
 	    closedir($handle);

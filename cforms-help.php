@@ -799,7 +799,7 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br />
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Special Example:<br />comparing two input fields', 'cforms'); ?></td><td class="bright">
-					<code><?php _e('please repeat email', 'cforms'); ?>||cf2_field2</code></td>
+					<code><?php _e('please repeat email', 'cforms'); ?>||cf2_field_2</code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -839,7 +839,7 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br />
 			<tr>
 				<td class="ball" colspan="2">
 					<?php echo '<strong>'.__('Important:','cforms').'</strong>';?><br />
-					<?php _e('<strong>If you would like to compare two input fields (e.g. email verification):</strong> simply use the regexp field (see special example above, to point to the <u>HTML element ID</u> of the field you want to compare the current one to. To find the <u>HTML element ID</u> you would have to look into the html source code of the form (e.g.', 'cforms'); ?> <code>cf2_field2</code>).
+					<?php _e('<strong>If you would like to compare two input fields (e.g. email verification):</strong> simply use the regexp field (see special example above, to point to the <u>HTML element ID</u> of the field you want to compare the current one to. To find the <u>HTML element ID</u> you would have to look into the html source code of the form (e.g.', 'cforms'); ?> <code>cf2_field_2</code>).
 				</td>
 			</tr>			
 		</table>

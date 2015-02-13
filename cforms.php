@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.5
+Version: 8.5.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,29 +12,21 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.5
+WHAT's NEW in cformsII - v8.5.1
 
-*) feature: better custom-files support (CSS, CAPTCHA) to outwit the short comings of 
-	the WP auto update feature that removes/overwrites custom files
-	*ALL custom files** should go into "/plugins/cforms-custom"
-*) feature: added/changed default way of referencing forms, now: <!--cforms name="XYZ"-->
-	for better transparency and persistence (when deleting forms)
-*) feature: WP comment feature: extra admin notification option available now
-*) bugfix: tracking: fixed filter by form name
-*) bugfix: radio option ID != label "for=", now they match up
-*) bugfix: fixed 'waiting' message while submitting (escaped characters & styling)
-*) bugfix: fixed RoleManager support for the new & enhanced tracking page
-*) bugfix: fixed HTML tags in checkbox group display text (wizard dialog)
-*) bugfix: fixed HTML tags in checkbox group display text (in form email)
-*) other: enhanced sanitizing of custom IDs for input fields
-*) other: added {Referer} & {PostID}
-*) other: enhanced XML download format
-*) other: replaced all deprecated get_settings()
-*) feature: added the possiblity to change the FROM: address to fake the user's
-	this is not recommended, but a widely asked for 'feature', use at your own risk
+*) feature: user CAPTCHA response can now be treated case insensitive
+*) bugfix: tracking page: "download all" fixed
+*) bugfix: tracking page: filtered results count fixed
+*) bugfix: fixed some annoying MSXML IE specific errors...
+*) bugfix: custom files had to be all lowercase, now case insensitive
+*) bugfix: custom CSS file would not be pre-selected in Styling/drop-down
+*) other: added a patch to manage Wordpress annoying wp_autop 'feature' and thus
+	fix xHTML validation (this should really be WP's task ;-)
+
+*)
 
 */
-$localversion = '8.5';
+$localversion = '8.5.1';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -711,8 +703,14 @@ function cforms($args = '',$no = '') {
 	if ( $verification )
 		$content .= $nttt .'<input type="hidden" name="cforms_a'.$no.'" id="cforms_a'.$no.'" value="' . md5(rawurlencode(strtolower($q[1]))) . '"/>';
 
-	if ( $captcha )
-		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5($_SESSION['turing_string_'.$no]) . '"/>';
+	if ( $captcha ){
+		$captcha = get_option('cforms_captcha_def');
+		if ( $captcha['i']=='i' )
+			$tu = strtolower($_SESSION['turing_string_'.$no]);
+		else
+			$tu = $_SESSION['turing_string_'.$no];
+		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5($tu) . '" alt="'.$captcha['i'].'"/>';
+	}
 
 	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).substr(get_option('cforms'.$no.'_showpos'),4,1).$custom_error;
 
@@ -800,7 +798,16 @@ function cforms_style() {
 function cforms_insert( $content ) {
 	global $post; $newcontent='';
 	
+	$last=0;
 	if ( ($a=strpos($content,'<!--cforms'))!==false ) {  ### only if form tag is present!
+
+		$p_offset= 0;
+		$part_content = substr( $content, 0, $a-$last );
+		$p_open  = strrpos($part_content,'<p>');
+		$p_close = strrpos($part_content,'</p>');
+
+		### wrapped in <p> ?
+		$p_offset = ($p_close < $p_open || ($p_open!==false && $p_close===false) ) ? $p_open : $a;
 
 		$forms = get_option('cforms_formcount');
 
@@ -810,8 +817,8 @@ function cforms_insert( $content ) {
 			$fns[sanitize_title_with_dashes(get_option('cforms'.$no.'_fname'))] = $i+1;
 		}
 		
-		$last=0;
 		while( $a !== false ){
+					
 			$b = strpos($content,'-->',$a);
 
 			$Fid = substr($content,$a+10,($b-$a-10));
@@ -819,15 +826,33 @@ function cforms_insert( $content ) {
 			if ( ($fQ=strpos($Fid,'"'))!==false )
 				$Fname = sanitize_title_with_dashes(substr( $Fid, $fQ+1, strpos($Fid,'"',$fQ+1)-$fQ-1 ));
 
-			$newcontent .= substr($content,$last,$a-$last);
+			$newcontent .= substr($content,$last,$p_offset-$last);
 
 			if( $Fname !== '' )
 				$newcontent .= cforms('',$fns[$Fname]);
 			else
 				$newcontent .= cforms('',$Fid);
+
+			
+			$p_open_after  = strpos($content,'<p>',$b);
+			$p_close_after = strpos($content,'</p>',$b);
+
+			### wrapped in <p> ?
+			$b = ($p_close_after < $p_open_after || ($p_close_after!==false && $p_open_after===false)) ? $p_close_after+1 : $b;  //add'l +3 covered by $last = $b+3; !! :-)
+
 			
 			$a = strpos($content,'<!--cforms',$b);
 			$last = $b+3;
+
+
+			### next wrapping <p> tags
+			$part_content = substr( $content, $last, $a-$last );
+			$p_open  = strrpos($part_content,'<p>');
+			$p_close = strrpos($part_content,'</p>');
+
+			### wrapped in <p> ?
+			$p_offset = ($p_close < $p_open) ? $a-(strlen($part_content)-$p_open) : $a;
+
 		}
 		$newcontent .= substr($content,$last); 
 
@@ -856,6 +881,7 @@ function build_fstat($fields) {
 function insert_cform($no='') {	
 	global $post;
 
+	$no = ($no=='0')?'':$no;  ### safety net
 	$no = check_form_name($no);
 
 	if ( isset($_GET['pid']) )

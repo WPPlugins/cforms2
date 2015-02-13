@@ -51,7 +51,7 @@ function rc() {
 	$Code = '';
 	for($i=0; $i<$length; $i++) 
 		$Code .= substr($src, mt_rand(0, $srclen), 1);
-	
+
 	return $Code;
 }
 

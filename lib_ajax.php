@@ -473,7 +473,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 					$headers2 = "From: ". $frommail . $eol;
 					$headers2.= "Reply-To: " . $replyto . $eol;
 					
-					if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
+					if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
 						$headers2.= "CC: " . $replyto . $eol;
 					
 					$headers2.= "MIME-Version: 1.0"  .$eol;

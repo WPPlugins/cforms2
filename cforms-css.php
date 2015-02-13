@@ -131,8 +131,8 @@ if(!empty($_POST['save_css'])){
 													}												
 													sort($allcustomCSS);
 													foreach ( $allcustomCSS as $f ) {
-														if( $f==$style )
-														    	echo '<option style="background:#fbd0d3" selected="selected">'.$f.'</option>'."\n";
+														if( strpos($style,$f)!==false )
+														    	echo '<option style="background:#fbd0d3" selected="selected" value="../../cforms-custom/'.$f.'">'.$f.'</option>'."\n";
 														else
 																echo '<option value="../../cforms-custom/'.$f.'">'.$f.'</option>';																		
 													}
@@ -151,7 +151,7 @@ if(!empty($_POST['save_css'])){
 												sort($allCSS);
 												foreach ( $allCSS as $f ) {
 													if( $f==$style )
-													    	echo '<option style="background:#fbd0d3" selected="selected">'.$f.'</option>'."\n";
+													    	echo '<option style="background:#fbd0d3" selected="selected" value="'.$f.'">'.$f.'</option>'."\n";
 													else
 															echo '<option value="'.$f.'">'.$f.'</option>';																		
 												}

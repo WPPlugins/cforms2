@@ -155,9 +155,18 @@ for($i = 1; $i <= $field_count; $i++) {
 		}
 		else if( $field_type == 'captcha' ){  // captcha verification
 		
+				$captcha = get_option('cforms_captcha_def'); 
         		$validations[$i+$off] = 1;
 
-				if ( $_SESSION['turing_string_'.$no] <> $_REQUEST['cforms_captcha'.$no] ) {
+				$a = $_SESSION['turing_string_'.$no];
+				$b = $_REQUEST['cforms_captcha'.$no];
+				
+				if ($captcha['i'] == 'i' ){
+					$a = strtolower($a);
+					$b = strtolower($b);
+				}
+				
+				if ( $a <> $b ) {
 						$validations[$i+$off] = 0;
 						$err = !($err)?2:$err;
 				}

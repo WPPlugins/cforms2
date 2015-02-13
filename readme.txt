@@ -4,7 +4,7 @@ Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
 Tags: contact form, ajax, contact, form, input, comments, post, sidebar, spam, admin
 Requires at least: 2.0.2
 Tested up to: 2.6
-Stable tag: 8.5
+Stable tag: 8.5.1
 
 cforms II is the most customizable, flexible & powerful ajax supporting contact form plugin (& comment form)!
 
@@ -17,6 +17,9 @@ To *circumvent* the shortcoming of the core *WP auto update* feature in terms of
 `/plugins/cforms-custom`
 and move your CSS (including images!), font & background (CAPTCHA) files to it.
 
+**NOTE for v8.5.1 (wp_autop)**
+v8.5.1 comes with a fix that addresses the annoying Wordpress wp_autop 'feature' which can be responsible for breaking xHTML
+
 = WHAT'S NEW? =
 
 For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
@@ -26,7 +29,7 @@ For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/c
 * **Chinese, Simplified** \* Author: [Winnie Law (Liu Dongyan)](http://www.translateforyou.cn/cforms-translation/)
 * **Danish** \* Author: [Mads Christian Jensen](http://mads.eu/wp-plugins#cforms)
 * **Dutch** \* Author: [Anja](http://www.werkgroepen.net/wordpress25/vertaald-cforms-ii/)
-* **French** \* Author: [La maison de l&rsquo;informatiqu](http://serge-rauber.fr/27-traduction-de-cforms-v55)
+* **French** \* Author: [La maison de l&rsquo;informatiqu](http://wp.kalyxstudio.com/cforms-ll)
 * **German** \* Author: [Sven Wappler](http://www.wappler.eu/cforms/)
 * **Hungarian** \* Author: [Ungv&aacute;ri B&eacute;la](http://www.life-univ.net/ubh/2008/02/26/a-cforms-ii-plugin-magyar-nyelvu-fajljai.html)
 * **Italian** \* Author: [Gianni](http://gidibao.net/index.php/2008/03/27/cforms-ii-in-italiano/)

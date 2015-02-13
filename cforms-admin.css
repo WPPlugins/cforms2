@@ -222,6 +222,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cforms_errorINS,
 #cforms_jump,
 #cforms_smtp_onoff,
+#cforms_cap_i,
 #cforms_commentXnote		{ width:16px; margin-top:4px; background:none; border:none; }
 
 * html #cforms_popup1,
@@ -256,6 +257,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 * html #cforms_errorINS,
 * html #cforms_jump,
 * html #cforms_smtp_onoff,
+* html cforms_cap_i,
 * html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 *+html #cforms_popup1,
@@ -290,6 +292,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 *+html #cforms_errorINS,
 *+html #cforms_jump,
 *+html #cforms_smtp_onoff,
+*+html cforms_cap_i,
 *+html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 #cforms_smtp_port	{ width:3em; }
