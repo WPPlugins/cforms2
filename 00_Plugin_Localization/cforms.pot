@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-08-09 21:06+0200\n"
+"POT-Creation-Date: 2008-08-12 17:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3459,27 +3459,27 @@ msgstr ""
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:485
+#: cforms.php:477
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:1054 cforms.php:1060
+#: cforms.php:1046 cforms.php:1052
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:1065
+#: cforms.php:1057
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:1110
+#: cforms.php:1102
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:1110
+#: cforms.php:1102
 msgid "Add form"
 msgstr ""
 
-#: cforms.php:1153
+#: cforms.php:1145
 msgid "Latest version available:"
 msgstr ""
 
@@ -3637,15 +3637,15 @@ msgstr ""
 msgid "Existing cforms tracking tables updated."
 msgstr ""
 
-#: lib_ajax.php:280 lib_nonajax.php:202
+#: lib_ajax.php:281 lib_nonajax.php:203
 msgid "Q&A"
 msgstr ""
 
-#: lib_ajax.php:573 lib_nonajax.php:551
+#: lib_ajax.php:574 lib_nonajax.php:552
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: lib_ajax.php:601 lib_nonajax.php:565
+#: lib_ajax.php:602 lib_nonajax.php:566
 msgid "Error occurred while sending the message: "
 msgstr ""
 

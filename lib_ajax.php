@@ -125,7 +125,8 @@ function cforms_submitcomment($content) {
 
 			$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
 
-			$jump = in_array($field_type,array('captcha')) && is_user_logged_in();
+			$jump = in_array($field_stat[1],array('captcha','verification')) && is_user_logged_in();
+
 			// filter non input fields
 			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) || ($jump) ) {
 																				

@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.6.1
+Version: 8.6.2
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,26 +12,16 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.6.1
+WHAT's NEW in cformsII - v8.6.2
 
-*) feature: 'Comment Luv' fully supported by cforms' WP comment form feature
-*) feature: 'Subscribe To Comment' plugin fully supported by cforms' WP comment form feature
-*) feature: 'WP Ajax Edit Comments' plugin fully supported by cforms' WP comment form feature
-*) feature: CAPTCHA not shown when users are logged in
-*) feature: WP comment form feature supports gravatars (see HTML template for new comments -> HELP)
-*) bugfix: turning WP's "wp_autop" filter off, could cause form rendering issues 
-*) bugfix: fixed jumpin check box when check box is 'required' and toggled
-*) bugfix: when CAPTCHA was set to case insensitive, reloading proper captcha was iffy in some cases
-*) other: supports WP2.6 "wp-load" / alternative wp-config.php option
-*) other: added "wp-load" support to buttonsnap class
-*) other: enhanced rendering of cforms comments (for WP post/page comments)
-	see new comment template on global settings for new options and best pratice setup
-*) other: some general house keeping
+*) feature: Q&A now also not displayed for logged in users
+*) bugfix: email bug: broken HTML message when user was logged in while submitting a form
+*) bugfix: comment feature, ajax submission: 'wait a moment...' wasn't replaced by success message
 
 *)
 
 */
-$localversion = '8.6.1';
+$localversion = '8.6.2';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -337,6 +327,8 @@ function cforms($args = '',$no = '') {
 				$input_id = $input_name = 'subscribe';
 				break;
 			case 'verification':
+				if( is_user_logged_in() )
+					continue(2);
 				$input_id = $input_name = 'cforms_q'.$no;
 				break;
 			case 'captcha':

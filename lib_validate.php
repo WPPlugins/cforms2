@@ -47,7 +47,7 @@ for($i = 1; $i <= $field_count; $i++) {
 		}
 		
 		### captcha not for logged in users
-		if( in_array($field_type,array('captcha')) && is_user_logged_in() )
+		if( in_array($field_type,array('captcha','verification')) && is_user_logged_in() )
 			continue;
 
 		### if subscribe not shown, skip

@@ -2,6 +2,12 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.6.2
+
+*) feature: Q&A now also not displayed for logged in users
+*) bugfix: email bug: broken HTML message when user was logged in while submitting a form
+*) bugfix: comment feature, ajax submission: 'wait a moment...' wasn't replaced by success message
+
 WHAT's NEW in cformsII - v8.6.1
 
 *) feature: 'Comment Luv' fully supported by cforms' WP comment form feature
