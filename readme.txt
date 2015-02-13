@@ -1,30 +1,24 @@
-=== cforms ===
+=== cforms - contact form ===
 Contributors: olivers
 Donate link: http://www.deliciousdays.com/
-Tags: ajax, email, secure, visitor, input, order, form, contact
+Tags: ajax, email, secure, visitor, input, order, form, contact, spam, post
 Requires at least: 1.6+
 Tested up to: 2.2
-Stable tag: 4.5
+Stable tag: 4.6
 
-cforms is a highly customizable, flexible and powerful contact form plugin, 
-covering a variety of features from attachments to multi form management!
+cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of features from attachments to multi form management.
 
 == Description ==
 
-= Please Note, May 10th  =
-When updating from any version prior to v4.5, please make backup copies of your 
-own customized theme files (.css). The form structure and CSS has changed,
-in favour of much cleaner and more robust code base.
-
-If you'd like to customize the default **cforms** CSS theme and are not a CSS expert,
-you may find [this document](http://www.deliciousdays.com/download/cforms-css-guide.pdf) helpful!	
+= May 27th =
+**Please Note:** v4.7 to be released soon will fix the Opera (9+) issues !
 
 = Description =
-cforms is a highly customizable, flexible and powerful contact form plugin, 
-covering a variety of use cases and features from attachments to multi form 
-management, you can even have multiple forms on the same page!
+cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
 = Plugin Features =
+* New: Customizable auto confirmation message & form email
+* New: Page redirection on successful form submission
 * Creates robust XHTML form code (no floats)
 * Full localization support (currently: English, German, Spanish)
 * Built-in CSS editor & theme chooser
@@ -63,13 +57,11 @@ management, you can even have multiple forms on the same page!
 * Validates
 
 = Localization =
-cforms has been revised to fully support WP localization. If you'd like to contribute a language translation, please get in touch.
-If you have suggestions or would like to point out typos etc, please contact the actual author (see list below) of the respective localization.
+cforms has been revised to fully support WP localization. If you'd like to contribute a language translation, please get in touch. If you have suggestions or would like to point out typos etc, please contact the actual author (see list below) of the respective localization.
 
 * Currently, cforms includes the following language packs (besides English):
 	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
 	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
-	* **Italian** \* Author: webbite.it (pending)
 
 == Installation ==
 
@@ -81,19 +73,19 @@ If you have suggestions or would like to point out typos etc, please contact the
 4. *Optionally check cforms.css for indvidual styling of your forms*
 
 = Usage =
-Of course you could just use the cforms button in either TinyMCE or the std editor to insert your forms,
-or disregard the possibility and do it manually.
+Of course you could just use the cforms button in either TinyMCE or the std editor to insert your forms, or disregard the possibility and do it manually.
+
+**Layout & CSS**
+If you'd like to customize the default **cforms** CSS theme and are not a CSS expert, you may find [this document](http://www.deliciousdays.com/download/cforms-css-guide.pdf) helpful.
 
 ---
 
 = Inserting a form in a posts or page =
-To do so, please insert `<!--cforms-->` for the first form and/or `<!--cformsX-->` for your other forms in the code view/edit
-mode to include them in either your **pages** or **posts**.
+To do so, please insert `<!--cforms-->` for the first form and/or `<!--cformsX-->` for your other forms in the code view/edit mode to include them in either your **pages** or **posts**.
 
 
 = Inserting a form via the PHP function call =
-Alternatively, you can specifically insert a form (into the sidebar, footer etc. ) per the PHP function call `insert_cform();`
-for the default (first) form and/or `insert_cform('X');` for any other, subsequent form.
+Alternatively, you can specifically insert a form (into the sidebar, footer etc. ) per the PHP function call `insert_cform();` for the default (first) form and/or `insert_cform('X');` for any other, subsequent form.
 
 _**Note**: "**X**" represents the number of the form, starting with **2**, 3,4 ..and so forth._
 
@@ -165,13 +157,11 @@ See the "**Other Notes**" section for another example.
 
 == Frequently Asked Questions ==
 
-Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum)
-for up-to-date [FAQs](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) 
-and more help.
+Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum) for up-to-date [FAQs](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) and more help.
 
 == Screenshots ==
 
-[Please visit the cforms plugin page for screenshots & samples](http://www.deliciousdays.com/cforms-plugin)
+[Please visit the cforms plugin page for screenshots & sample](http://www.deliciousdays.com/cforms-plugin)
 
 == A more advanced dynamic form example ==
 

@@ -26,7 +26,7 @@ abbr,
 span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
 
 .tabletxt 	{ padding-top:5px; }
-.ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 7px 41px; }
+.ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 10px 41px; }
 
 code.codehighlight 	{ background:#D8FFCC; }
 
@@ -133,6 +133,8 @@ input.go			{ font-size:10px; height:22px; }
 .optionsbox textarea	{ width:280px; height:80px; }
 .optionsbox textarea.errmsgbox { height:45px; }
 
+#cforms_header		{ height:90px; }
+
 .updtsetting			{ text-align:right; padding:0; margin:-25px 0 0 0;}
 
 #cforms_popup1,
@@ -145,7 +147,8 @@ input.go			{ font-size:10px; height:22px; }
 #cforms_database 		{ width:16px; margin-top:4px; background:none; }
 
 #cforms_showposa,
-#cforms_showposb		{ width:16px; margin-top:4px; background:none; }
+#cforms_showposb,
+#cforms_redirect		{ width:16px; margin-top:4px; background:none; }
 
 * html .cforms_ajax ,
 * html #cforms_confirm,
@@ -198,7 +201,7 @@ BUTTONS
 .delbutton:active,
 .chgbuttonhi:active		{ background: #f4f4f4; border: 1px solid #ccc; border-left-color: #999; border-top-color: #999; }
 
-.addfieldbox			{ width:880px; margin:0 auto; text-align:right;}
+.addfieldbox			{ width:900px; margin:0 auto; text-align:right;}
 
 .addfield 				{ font-size:10px; font-weight: bold; }
 .stylebutton			{ width:158px; }
@@ -232,7 +235,7 @@ otherwise, do what you like :)
 
 .dbx-group {
 	clear:both;
-	width:880px;
+	width:900px;
 	padding:0 10px 10px 10px;
 	}
 
@@ -243,8 +246,8 @@ otherwise, do what you like :)
 #cformswarning { color:red; text-align:center; padding:0 200px; margin:30px 0;}
 
 /* table header */
-.tableheader	{margin:5px auto; padding-left:32px; width:880px;}
-.field1th 		{width:35px;}
+.tableheader	{margin:5px auto; padding-left:32px; width:900px;}
+.field1th 		{width:25px;}
 .field2th 		{width:280px;}
 .field3th 		{width:190px;}
 .field4th,
@@ -262,7 +265,7 @@ otherwise, do what you like :)
 
 /* all fields container */
  
-#cformsfieldsbox		{ margin:0 auto; width:880px; position:relative; clear:both; }
+#cformsfieldsbox		{ margin:0 auto; width:900px; position:relative; clear:both; }
 #cformsfieldsbox 		{ display:inline-block; }
 #cformsfieldsbox:after 	{ content:"."; display:block; height:0; clear:both; visibility:hidden; }
 /* Hides from IE-mac \*/
@@ -281,8 +284,8 @@ otherwise, do what you like :)
 .rowalt 			{ background:#f8f8f8; }
 .dbx-cforms li 		{ margin:2px 5px 2px 0; color: #666666; float:left; }
 
-.dbx-cforms .fieldno 		{ width:35px; padding-top:5px; text-align:center; font-size:11px; }
-* html .dbx-cforms .fieldno { width:25px; padding-top:2px; text-align:center; font-size:11px; }
+.dbx-cforms .fieldno 		{ width:25px; padding-top:5px; text-align:center; font-size:11px; }
+* html .dbx-cforms .fieldno { padding-top:2px;  }
 
 .dbx-cforms .fieldname 		{ width:280px; }
 .dbx-cforms .fieldtype	 	{ width:190px; }
@@ -300,7 +303,7 @@ input.xbutton 				{ padding:0; height:15px; width:16px; top:2px; position:relati
 * html input.xbutton 		{ top:-1px; } /* ie render bug */
 
 .dbx-cforms .chkfld 		{ position:relative; top:3px; }
-* html .dbx-cforms .chkfld	{ border:0; top:0; background:none; }
+* html .dbx-cforms .chkfld	{ border:0; top:0; background:none; margin-left:5px;}
 
 
 /* handles */

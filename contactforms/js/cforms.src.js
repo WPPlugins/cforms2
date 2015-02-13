@@ -388,7 +388,7 @@ function cforms_submitcomment(no) {
 							if ( objColl[i].name.match(/\[\]/) ){
 								group='';
 								
-								while ( !(objColl[i].tagName.toLowerCase()!='span' && objColl[i].nextSibling==null) && i < j ){
+								while ( !(objColl[i].tagName.toLowerCase()!='span' && objColl[i].nextSibling==null) && !(objColl[i].textContent && objColl[i].textContent.match(/\n/)) && i < j ){
 
 									if ( objColl[i].type == 'checkbox' && objColl[i].name.match(/\[\]/) && objColl[i].checked ) {
 										group = group + objColl[i].value + ',';
@@ -428,6 +428,10 @@ function cforms_submitcomment(no) {
 
 
 function cforms_setsuccessmessage(message) {
+
+		if ( !message.match(/<root>/) )
+			location.href = message;
+
 		var no = message.charAt(0);
 		var pop = message.charAt(1); // check with return val from php call!
 
