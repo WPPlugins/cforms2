@@ -6,22 +6,22 @@ load_plugin_textdomain('cforms');
 
 @session_start();
 
-$plugindir   = basename(dirname(__FILE__));
-$cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
+$plugindir   = dirname(plugin_basename(__FILE__));
+$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
-### new global settings container, will eventually be the only one!
-$cformsSettings = get_option('cforms_settings');
-### SMPT sever configured?
+
+// SMPT sever configured?
 $smtpsettings=explode('$#$',get_option('cforms_smtp'));
 
 ### Check Whether User Can Manage Database
 if(!current_user_can('manage_cforms')) {
 	die(__('Access Denied','cforms'));
 }
+
 
 
 // if all data has been erased quit
@@ -73,25 +73,14 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 	</div>
 	<?php
 
-} else if( isset($_REQUEST['cforms_rsskeysnew']) ) {
-
-	### new RSS key computed
-	$cformsSettings['cforms_rsskeyall'] = md5(rand());
-	update_option('cforms_settings',$cformsSettings);
-
 }
+
 
 
 // Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || 
 	isset($_REQUEST['Submit4']) || isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) ||
 	isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) || isset($_REQUEST['Submit9']) ) {
-
-###	update new settings container
-	$cformsSettings['cforms_show_quicktag_js'] = $_REQUEST['cforms_show_quicktag_js']?true:false;
-	$cformsSettings['cforms_rssall'] = $_REQUEST['cforms_rss']?true:false;
-	$cformsSettings['cforms_rssall_count'] = $_REQUEST['cforms_rsscount'];
-	update_option('cforms_settings',$cformsSettings);
 
 //	update_option('cforms_linklove', $_REQUEST['cforms_linklove']?'1':'0');
 	update_option('cforms_show_quicktag', 	$_REQUEST['cforms_show_quicktag']?'1':'0');
@@ -121,7 +110,6 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_commentParent',	$_REQUEST['cforms_commentParent']);
 	update_option('cforms_commentHTML',		$_REQUEST['cforms_commentHTML']);
 	update_option('cforms_commentInMod',	$_REQUEST['cforms_commentInMod']);
-	update_option('cforms_avatar',			$_REQUEST['cforms_avatar']);
 
 	$smtpsettings[0]=$_REQUEST['cforms_smtp_onoff']?'1':'0';
 	$smtpsettings[1]=$_REQUEST['cforms_smtp_host'];
@@ -140,15 +128,12 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_upload_err4', $_REQUEST['cforms_upload_err4']);
 	update_option('cforms_upload_err5', $_REQUEST['cforms_upload_err5']);
 
-	$captcha['i'] = $_REQUEST['cforms_cap_i'];
 	$captcha['w'] = $_REQUEST['cforms_cap_w'];
 	$captcha['h'] = $_REQUEST['cforms_cap_h'];
 	$captcha['c'] = $_REQUEST['cforms_cap_c'];
 	$captcha['l'] = $_REQUEST['cforms_cap_l'];
 	$captcha['bg']= $_REQUEST['cforms_cap_b'];
 	$captcha['f'] = $_REQUEST['cforms_cap_f'];
-	$captcha['fo']= $_REQUEST['cforms_cap_fo'];
-	$captcha['foqa']= $_REQUEST['cforms_cap_foqa'];
 	$captcha['f1']= $_REQUEST['cforms_cap_f1'];
 	$captcha['f2']= $_REQUEST['cforms_cap_f2'];
 	$captcha['a1']= $_REQUEST['cforms_cap_a1'];
@@ -223,9 +208,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					</div>
 				</div>
 			
-				<div class="optionsboxSEP"></div>
-
-				<div class="optionsbox" style="margin-bottom:5px;">					
+				<div class="optionsbox" style="margin-top:10px;margin-bottom:5px;">					
 					<div class="optionsboxL"></div><div class="optionsboxR"><strong><?php _e('Ajax Settings', 'cforms'); ?></strong></div>
 				</div>
 
@@ -235,12 +218,12 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				</div>
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_commentParent"><strong><?php _e('Parent Comment Container', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="text" id="cforms_commentParent" name="cforms_commentParent" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_commentParent') )); ?>"/><br /><a class="infobutton" href="#" name="it8"><?php _e('Note &raquo;', 'cforms'); ?></a></div>
+					<div class="optionsboxR"><input type="text" id="cforms_commentParent" name="cforms_commentParent" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_commentParent') )); ?>"/><a class="infobutton" href="#" name="it8"><?php _e('Note &raquo;', 'cforms'); ?></a></div>
 					<p class="infotxt ex" id="it8"><?php _e('The HTML <strong>element ID</strong> of the parent element containing<br />all comments, for example:', 'cforms'); ?><br />
 						<code>
-						[...]&lt;/h2&gt;<br />
-						&lt;ol id="<u style="color:#f37891">mycommentlist</u>"&gt;<br />
-						&nbsp;&nbsp;&lt;li id="comment-126"&gt;[...]<br />
+						&lt;/h2&gt;<br />
+						&lt;ol id="<u style="color:#f37891">commentlist</u>"&gt;<br />
+						&nbsp;&nbsp;&lt;li id="comment-126"&gt;<br />
 						</code>
 					</p>
 				</div>
@@ -252,8 +235,8 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_commentHTML"><strong><?php _e('New comment HTML template', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR" style="margin-bottom:10px;">
-						<div id="r17" class="rbox"><textarea rows="80px" cols="200px" name="cforms_commentHTML" id="cforms_commentHTML"><?php echo stripslashes(htmlspecialchars(get_option('cforms_commentHTML'))); ?></textarea><div id="rh17"></div></div><a class="infobutton" href="#" name="it9"><?php _e('Supported Variables &raquo;', 'cforms'); ?></a>&nbsp;&nbsp;&nbsp;<a class="infobutton" href="#" name="it9b"><?php _e('Default Template &raquo;', 'cforms'); ?></a>
+					<div class="optionsboxR">
+						<div id="r17" class="rbox"><textarea rows="80px" cols="200px" name="cforms_commentHTML" id="cforms_commentHTML"><?php echo stripslashes(htmlspecialchars(get_option('cforms_commentHTML'))); ?></textarea><div id="rh17"></div></div><a class="infobutton" href="#" name="it9"><?php _e('Supported Variables &raquo;', 'cforms'); ?></a>
 						<br />
 					</div>
 					<div class="infotxt ex" id="it9">
@@ -265,42 +248,16 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 							<tr><td class="bleft">{url}</td><td class="bright"><?php _e('The author\'s website', 'cforms'); ?></td></tr>
 							<tr><td class="bleft">{date}</td><td class="bright"><?php _e('Current date.', 'cforms'); ?></td></tr>
 							<tr><td class="bleft">{time}</td><td class="bright"><?php _e('Current time.', 'cforms'); ?></td></tr>
-							<tr><td class="bleft">{avatar}</td><td class="bright"><?php _e('User avatar.', 'cforms'); ?></td></tr>
-						</table>
-					</div>
-					<div class="infotxt ex" id="it9b">
-<code>
-&lt;li class="alt" id="comment-{id}"&gt;<br />
-{avatar}<br />
-&lt;cite&gt;&lt;a href="{url}" rel="external nofollow"&gt;{author}&lt;/a&gt;&lt;/cite&gt; Says:<br />
-{moderation}<br />
-&lt;br/&gt;<br />
-&lt;small class="commentmetadata"&gt;<br />
-&lt;a href="#comment-{id}"&gt;{date}, {time}&lt;/a&gt;<br />
-&lt;/small&gt;<br />
-&lt;p&gt;{usercomment}&lt;/p&gt;<br />
-&lt;/li&gt;<br />
-</code>
-					</div>
+						</table></div>
 				</div>
-
-				<div class="optionsbox" style="margin-top:10px;margin-bottom:5px;">					
-					<div class="optionsboxL"></div><div class="optionsboxR"><strong><?php _e('Avatar Settings', 'cforms'); ?></strong></div>
-				</div>
-
-				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_avatar"><strong><?php _e('Size (in pixel)', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="text" id="cforms_avatar" name="cforms_avatar" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_avatar') )); ?>"/></div>
-				</div>
-				
 			</div>
 		</fieldset>
 
 		<fieldset id="inandexclude" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Include cforms header data only on specific pages', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Enabling cforms for specific pages', 'cforms') ?></p>
 
 			<div id="o27">
-				<p><?php _e('Specify the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will only be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
+				<p><?php _e('Specific the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will only be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_include"><strong><?php _e('Page/Post ID(s)', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_include" name="cforms_include" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_include') )); ?>"/><br /><?php _e('Leave empty to enable for your entire blog', 'cforms') ?></div>
@@ -418,11 +375,10 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					<?php echo sprintf(__('Form specific settings (directory path etc.) have been moved to <a href="%s" %s>here</a>.', 'cforms'),'?page='.$plugindir.'/cforms-options.php#fileupload','onclick="setshow(0)"'); ?>
 				</p>
 	
-				<p class="ex">
-					<?php _e('Also, note that by adding a <em>File Upload Box</em> to your form, the Ajax (if enabled) submission method will (automatically) <strong>gracefully degrade</strong> to the standard method, due to general HTML limitations.', 'cforms') ?> 
-					<?php _e('Below, error messages shown in case something goes awry:', 'cforms') ?>
-				</p>
-		
+				<p class="ex"><?php _e('Also, note that by adding a <em>File Upload Box</em> to your form, the Ajax (if enabled) submission method will (automatically) <strong>gracefully degrade</strong> to the standard method, due to general HTML limitations.', 'cforms') ?></p>
+	
+				<p style="padding-top:15px;"><?php _e('Specify error messages shown in case something goes awry:', 'cforms') ?></p>
+	
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_upload_err5"><strong><?php _e('File type not allowed', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR">
@@ -470,12 +426,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 		
 				<div class="optionsbox">
 					<div class="optionsboxL"><img src="<?php echo $cforms_root; ?>/images/button.gif" alt=""/></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_show_quicktag" name="cforms_show_quicktag" <?php if(get_option('cforms_show_quicktag')=="1") echo "checked=\"checked\""; ?>/> <label for="cforms_show_quicktag"><strong><?php _e('Enable TinyMCE', 'cforms') ?></strong> <?php _e('&amp; Code editor buttons', 'cforms') ?></label></div>
-				</div>
-
-				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_show_quicktag_js"><strong><?php _e('Fix TinyMCE error', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_show_quicktag_js" name="cforms_show_quicktag_js" <?php if( $cformsSettings['cforms_show_quicktag_js']==true) echo "checked=\"checked\""; ?>/> <?php _e('Select in case you experience a TinyMCE editor error caused by other plugins.', 'cforms') ?></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_show_quicktag" name="cforms_show_quicktag" <?php if(get_option('cforms_show_quicktag')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_show_quicktag"><strong><?php _e('Enable TinyMCE', 'cforms') ?></strong> <?php _e('&amp; Code editor buttons', 'cforms') ?></label></div>
 				</div>
 			</div>
 		</fieldset>
@@ -484,7 +435,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit7" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#captcha';"/><a id="b26" class="blindminus" onfocus="this.blur()" onclick="toggleui(26);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('CAPTCHA Image Settings', 'cforms') ?></p>
 
 			<div id="o26">						   
-				<p><?php _e('Below you can find a few switches and options to change the default look of the captcha image. Feel free to upload your own backgrounds and fonts to the respective directories (<code>cforms/captchabg/</code> &amp; <code>cforms/captchafonts/</code> or your custom folder: <code>/plugins/cforms-custom/</code> ).', 'cforms') ?></p>
+				<p><?php _e('Below you can find a few switches and options to change the default look of the captcha image. Feel free to upload your own backgrounds and fonts to the respective directories (<em>cforms/captchabg/</em> &amp; <em>cforms/captchafonts/</em>).', 'cforms') ?></p>
 	
 				<?php 
 					$captcha = get_option('cforms_captcha_def'); 
@@ -506,8 +457,8 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 					$img = "ts=test&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
 					
-					$fonts = '<select name="cforms_cap_f" id="cforms_cap_f">'.cf_get_files('captchafonts',$f,'ttf').'</select>';
-					$backgrounds = '<select name="cforms_cap_b" id="cforms_cap_b">'.cf_get_files('captchabg',$bg,'gif').'</select>';
+					$fonts = '<select name="cforms_cap_f" id="cforms_cap_f">'.cf_get_files('captchafonts',$f).'</select>';
+					$backgrounds = '<select name="cforms_cap_b" id="cforms_cap_b">'.cf_get_files('captchabg',$bg).'</select>';
 
 				?>
 
@@ -529,13 +480,8 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					</div>
 				</div>
 				</div>
-
-				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_cap_fo"><strong><?php _e('Force display', 'cforms') ?></strong></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_cap_fo" name="cforms_cap_fo" value="1" <?php if($captcha['fo']) echo "checked=\"checked\""; ?>/><label for="cforms_cap_fo"><?php _e('Force CAPTCHA display for logged in users', 'cforms') ?></label></div>
-				</div>
 				
-				<div class="optionsbox" style="margin-top:10px;">
+				<div class="optionsbox">
 
 					<div class="optionsboxL"><label for="cforms_cap_w"><strong><?php _e('Width', 'cforms') ?></strong></label></div>
 					<div class="optionsboxR">
@@ -586,13 +532,10 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 						<label for="cforms_cap_c2" class="second-l"><strong><?php _e('Maximum', 'cforms') ?></strong></label><input class="cap" type="text" id="cforms_cap_c2" name="cforms_cap_c2" value="<?php echo $c2; ?>"/>
 					</div>
 
-					<div class="optionsboxL"><label for="cforms_cap_ac"><strong><?php _e('Allowed characters', 'cforms') ?></strong></label></div>
+					<div class="optionsboxL"><label for="cforms_cap_ac"><strong><?php _e('Allowed Characters', 'cforms') ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_cap_ac" name="cforms_cap_ac" value="<?php echo $ac; ?>"/></div>
-
-					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_cap_i" name="cforms_cap_i" value="i" <?php if($captcha['i']=='i') echo "checked=\"checked\""; ?>/><label for="cforms_cap_i"><?php _e('User response is treated case insensitive', 'cforms') ?></label></div>
 				</div>
-						
+		
 			</div>
 		</fieldset>
 
@@ -604,11 +547,6 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				<p><?php _e('Getting a lot of <strong>SPAM</strong>? Use these Q&amp;A\'s to counteract spam and ensure it\'s a human submitting the form. To use in your form, add the corresponding input field "<code>Visitor verification</code>" preferably in its own FIELDSET!', 'cforms') ?></p>
 		
 				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_cap_foqa"><strong><?php _e('Force display', 'cforms') ?></strong></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_cap_foqa" name="cforms_cap_foqa" value="1" <?php if($captcha['foqa']) echo "checked=\"checked\""; ?>/><label for="cforms_cap_foqa"><?php _e('Force Q&A display for logged in users', 'cforms') ?></label></div>
-				</div>
-
-				<div class="optionsbox" style="margin-top:10px;">
 					<div class="optionsboxL"></div>
 					<div class="optionsboxR"><a class="infobutton" href="#" name="it12"><?php _e('Note &raquo;', 'cforms'); ?></a></div>
 						<p class="infotxt ex" id="it12">
@@ -641,7 +579,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#tracking';"/><a id="b14" class="blindminus" onfocus="this.blur()" onclick="toggleui(14);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Database Input Tracking', 'cforms') ?></p>
 
 			<div id="o14">
-				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, two new tables will be created and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
+				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, this will create two new tables and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
 		
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
@@ -650,35 +588,14 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				</div>
 		
 				<div class="optionsbox" style="margin-top:10px;">
-					<div class="optionsboxL"><label for="cforms_database"><strong><?php _e('Enable Database Tracking', 'cforms') ?></strong></label></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_database" name="cforms_database" <?php if(get_option('cforms_database')=="1") echo "checked=\"checked\""; ?>/> <?php _e('Will create two new tables in your WP database.', 'cforms') ?></div>
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_database" name="cforms_database" <?php if(get_option('cforms_database')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_database"><span class="abbr" title="<?php _e('Will create two new tables in your WP database.', 'cforms') ?>"><strong><?php _e('Enable Database Tracking', 'cforms') ?></strong></span></label></div>
 				</div>
 
 				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_showdashboard"><strong><?php _e('Show on dashboard', 'cforms') ?></strong></label></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/> <?php _e('Make sure to enable your forms individually as well!', 'cforms') ?></div>
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><span class="abbr" title="<?php _e('Make sure to enable your forms individually as well!', 'cforms') ?>"><strong><?php _e('Show last form submissions on dashboard.', 'cforms') ?></strong></span></label></div>
 				</div>
-
-				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_rss"><strong><?php _e('Enable global RSS', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_rss" name="cforms_rss" <?php if( $cformsSettings['cforms_rssall'] ) echo "checked=\"checked\""; ?>/> <?php _e('Enables an RSS feed to track all new submissions across all forms.', 'cforms'); ?></div>
-				</div>
-
-				<?php if( current_user_can('track_cforms') && $cformsSettings['cforms_rssall'] ) : ?>
-				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_rsscount"><strong><?php _e('RSS entries', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input name="cforms_rsscount" id="cforms_rsscount" value="<?php echo $cformsSettings['cforms_rssall_count'];  ?>" /></div>
-				</div>
-				<div class="optionsbox">
-					<div class="optionsboxL" style="margin-top:4px;"><label for="cforms_rsskey"><strong><?php _e('RSS Feed Security Key', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR">
-						<input name="cforms_rsskeyall" id="cforms_rsskey" value="<?php echo $cformsSettings['cforms_rsskeyall'];  ?>" />
-						<input type="submit" name="cforms_rsskeysnew" id="cforms_rsskeysnew" value="<?php _e('Reset RSS Key', 'cforms');  ?>" class="allbuttons"  onclick="javascript:document.mainform.action='#tracking';"/>
-						<br /><?php _e('The complete RSS URL &raquo;', 'cforms'); echo '<br />'.get_option('siteurl').'?cformsRSS='.urlencode('-1$#$').$cformsSettings['cforms_rsskeyall']; ?> 
-					</div>
-				</div>
-				<?php endif; ?>
-
 				
 				<?php if ( $wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions ) :?>
 				<div class="optionsbox" style="margin-top:25px;">
@@ -710,36 +627,22 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 </div>
 
 <?php
-function cf_get_files($dir,$currentfile,$ext){
-
-	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__));
-	$presetsdir		= $fullplugindir.'/../cforms-custom';
+function cf_get_files($dir,$currentfile){
+	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__));
+	$presetsdir		= $fullplugindir.'/'.$dir.'/';
 	$list 			= '';
 	$allfiles		= array();
-
-	if ( file_exists($presetsdir) ){
-
-		$list .= '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** ' .__('custom files','cforms'). ' ***&nbsp;&nbsp;</option>';
-			
-		if ($handle = opendir($presetsdir)) {
-		    while (false !== ($file = readdir($handle))) {
-		        if (eregi('\.'.$ext.'$',$file) && $file != "." && $file != ".." && filesize($presetsdir.'/'.$file) > 0)
-					$list .= '<option value="../../cforms-custom/'.$file.'"'.(('../../cforms-custom/'.$file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
-		    }
-		    closedir($handle);
-		}
 	
-		$list .= '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** ' .__('cform css files','cforms'). ' ***&nbsp;&nbsp;</option>';
-	}
-	
-	$presetsdir		= $fullplugindir.'/'.$dir.'/';
 	if ($handle = opendir($presetsdir)) {
 	    while (false !== ($file = readdir($handle))) {
-	        if (eregi('\.'.$ext.'$',$file) && $file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
-				$list .= '<option value="'.$file.'"'.(($file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
+	        if ($file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
+				array_push($allfiles,$file);
 	    }
 	    closedir($handle);
 	}
+	sort($allfiles);
+	foreach( $allfiles as $file )
+		$list .= '<option value="'.$file.'"'.(($file==$currentfile)?' selected="selected"':'').'>' .$file. '</option>';
 		
     return ($list=='')?'<li>'.__('Not available','cforms').'</li>':$list;
 }

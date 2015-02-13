@@ -35,7 +35,7 @@ function cforms_dashboard() {
 				$content.= "<li>".get_option('cforms'.$entry->form_id.'_fname')." [<a href='admin.php?page=".$plugindir."/cforms-database.php#e$entry->id'>$entry->email</a>] @ $entry->sub_date</li>";
 	}
 	else
-		$content.= "<li>".__('No entries yet','cforms')."</li>";
+		$content.= "<li>".__('No entries so far','cforms')."</li>";
 		
 	$content.= "</ul>";
 	

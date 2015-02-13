@@ -6,7 +6,7 @@
 
 $cflimit = '';
 
-$captchaopt = get_option('cforms_captcha_def');
+//echo "***<br><pre>";print_r($_POST);echo "</pre>";  //debug
 
 for($i = 1; $i <= $field_count; $i++) {
 
@@ -45,52 +45,34 @@ for($i = 1; $i <= $field_count; $i++) {
 				continue;
 			}
 		}
-		
-		### captcha not for logged in users
-		$jump = ($field_stat[1] == 'captcha') && is_user_logged_in() && $captchaopt['fo']<>'1';
-		$jump = $jump || ( ($field_stat[1] == 'verification') && is_user_logged_in() && $captchaopt['foqa']<>'1' );
-		if( $jump )	continue;
 
-		### if subscribe not shown, skip
-		$isSubscribed=='';
-		if ( class_exists('sg_subscribe') ){
-			global $sg_subscribe;
-			sg_subscribe_start();
-			$isSubscribed = $sg_subscribe->current_viewer_subscription_status();
-		}
-		if( in_array($field_type,array('subscribe')) && $isSubscribed<>'' )
-			continue;
-			
-		### comment luv
-		get_currentuserinfo();
-		global $user_level;
-		if( in_array($field_type,array('luv')) && $user_level==10 )
-			continue;
 
 		//input field names & label
 		$custom_names = (get_option('cforms'.$no.'_customnames')=='1')?true:false;
 		
 		if ( $custom_names ){
-			
 			preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-
-			if ( strpos($input_name[1],'[id:')!==false ){
-				$idPartA = strpos($input_name[1],'[id:');
-				$idPartB = strpos($input_name[1],']',$idPartA);
-				$current_field = $_REQUEST[ cf_sanitize_ids( substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4) ) ];
-				
-				$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
-			} else
-				$current_field = $_REQUEST[ cf_sanitize_ids($input_name[1]) ];
+			$current_field = $_REQUEST[ str_replace(' ','_',$input_name[1]) ];
+			if ( is_array($current_field) )
+				$current_field = $current_field;
+			else
+				$current_field = stripslashes($current_field);
 			
 		}
-		else
-			$current_field = $_REQUEST['cf'.$no.'_field_' . ((int)$i+(int)$off)];				
-		
-		if( in_array($field_type,array('luv','subscribe','comment','url','email','cauthor')) )  // WP comment field name exceptions
-			$current_field = $_REQUEST[$field_type];
+		else{
+			if( in_array($field_type,array('comment','url','email','cauthor')) )  // WP comment field name exceptions
+				$current_field = $_REQUEST[$field_type];
+			else
+				$current_field = $_REQUEST['cf'.$no.'_field_' . ((int)$i+(int)$off)];
+				
+			if ( is_array($current_field) )
+				$current_field = $current_field;
+			else
+				$current_field = stripslashes($current_field);
+		}
 
-		$current_field = is_array($current_field) ? $current_field : stripslashes($current_field);
+		
+//		echo "***".('cf'.$no.'_field_' . ((int)$i+(int)$off)).'***'.$current_field."***<br>";
 		
 		if( $field_emailcheck ) {  // email field
 		
@@ -163,14 +145,9 @@ for($i = 1; $i <= $field_count; $i++) {
 		}
 		else if( $field_type == 'captcha' ){  // captcha verification
 		
-				$captcha = get_option('cforms_captcha_def'); 
         		$validations[$i+$off] = 1;
 
-				$a = explode('+',$_COOKIE['turing_string_'.$no]);
-				$a = $a[1];
-				$b = md5( ($captcha['i'] == 'i')?strtolower($_REQUEST['cforms_captcha'.$no]):$_REQUEST['cforms_captcha'.$no]);
-								
-				if ( $a <> $b ) {
+				if ( $_SESSION['turing_string_'.$no] <> $_REQUEST['cforms_captcha'.$no] ) {
 						$validations[$i+$off] = 0;
 						$err = !($err)?2:$err;
 				}
@@ -268,15 +245,14 @@ if( isset($_FILES['cf_uploadfile'.$no]) && $all_valid){
 				} else {
 
 						// cool, got the file!
-						if ( !get_option('cforms'.$no.'_noattachments') ) {
-					  		$uploadedfile = file($file['tmp_name'][$filefield]);
-				
-				            $fp = fopen($file['tmp_name'][$filefield], "rb"); //Open it
-				            $fdata = fread($fp, filesize($file['tmp_name'][$filefield])); //Read it
-				            $filedata[$filefield] = chunk_split(base64_encode($fdata)); //Chunk it up and encode it as base64 so it can emailed
-				            fclose($fp);
-						}
-						
+
+				  		$uploadedfile = file($file['tmp_name'][$filefield]);
+			
+			            $fp = fopen($file['tmp_name'][$filefield], "rb"); //Open it
+			            $fdata = fread($fp, filesize($file['tmp_name'][$filefield])); //Read it
+			            $filedata[$filefield] = chunk_split(base64_encode($fdata)); //Chunk it up and encode it as base64 so it can emailed
+			            fclose($fp);
+	
 				} // file uploaded
 
         } // if !empty

@@ -1,15 +1,6 @@
 <?php
-		### new global settings container, will eventually be the only one!
-		$cformsSettings['cforms_rsskey'] = md5(rand());
-		$cformsSettings['cforms_rss'] = false;
-		$cformsSettings['cforms_rsskeyall'] = md5(rand());
-		$cformsSettings['cforms_rssall'] = false;
-		$cformsSettings['cforms_rss_count'] = 5;
-		$cformsSettings['cforms_rssall_count'] = 5;
-		add_option('cforms_settings',$cformsSettings);
-
 		/*file upload*/
-		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__)) . '/attachments');
+		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
 		add_option('cforms_upload_ext', 'txt,zip,doc,rtf,xls');
 		add_option('cforms_upload_size', '1024');
 		
@@ -48,10 +39,9 @@
 
 		add_option('cforms_commentsuccess', __('Thank you for leaving a comment.', 'cforms'));
 		add_option('cforms_commentWait', '15');
-		add_option('cforms_commentParent', 'mycommentlist');
+		add_option('cforms_commentParent', 'commentlist');
 		add_option('cforms_commentHTML', "<li id=\"comment-{id}\">{moderation}\n<p>{usercomment}</p>\n<p>\n<cite>Comment by <a href=\"{url}\" rel=\"external nofollow\">{author}</a> &mdash; {date} @ <a href=\"#comment-{id}\">{time}</a></cite>\n</p>\n</li>");
-		add_option('cforms_commentInMod', '<em>'.__('Your comment is awaiting moderation.', 'cforms').'</em>');
-		add_option('cforms_avatar', '32');
+		add_option('cforms_commentInMod', '<em>'.__('Your comment is awaiting moderation.'.'</em>', 'cforms'));
 
 		add_option('cforms_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
 		add_option('cforms_header_html', '<p style="font:1em arial; font-weight:bold;">' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '</p>' );		
@@ -63,7 +53,7 @@
 		add_option('cforms_submit_text', __('Submit', 'cforms'));
 		add_option('cforms_success', __('Thank you for your comment!', 'cforms'));
 		add_option('cforms_failure', __('Please fill in all the required fields.', 'cforms'));
-		add_option('cforms_limittxt', '<strong>'.__('No more submissions accepted at this time.', 'cforms').'</strong>');
+		add_option('cforms_limittxt', '<strong>'.__('No more submissions accepted at this time.'.'</strong>', 'cforms'));
 		add_option('cforms_codeerr', __('Please double-check your verification code.', 'cforms'));
 		add_option('cforms_working', __('One moment please...', 'cforms'));
 		add_option('cforms_popup', 'nn');

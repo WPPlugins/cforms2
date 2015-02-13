@@ -4,7 +4,7 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 
 	global $smtpsettings, $phpmailer;
 
-	if ( file_exists(dirname(__FILE__) . '/class.phpmailer.php') && !class_exists('PHPMailer') ) {
+	if ( file_exists(dirname(__FILE__) . '/class.phpmailer.php') ) {
 		require_once(dirname(__FILE__) . '/class.phpmailer.php');
 		require_once(dirname(__FILE__) . '/class.smtp.php');
 	}

@@ -15,12 +15,6 @@
 	}
 	update_option('cforms_formcount', (string)($FORMCOUNT));
 	
-	### new settings container
-	$cformsSettings['cforms'.$FORMCOUNT.'_rsskey'] = $cformsSettings['cforms'.$no.'_rsskey'];
-	$cformsSettings['cforms'.$FORMCOUNT.'_rss'] = $cformsSettings['cforms'.$no.'_rss'];
-	$cformsSettings['cforms'.$FORMCOUNT.'_rss_count'] = $cformsSettings['cforms'.$no.'_rss_count'];
-	update_option('cforms_settings',$cformsSettings);
-
 	add_option('cforms'.$FORMCOUNT.'_count_fields', get_option('cforms'.$no.'_count_fields'));
 	
 	for ( $j=1; $j<=get_option('cforms'.$no.'_count_fields'); $j++)  //delete all extra fields!

@@ -31,7 +31,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 		$track = array();
 		$trackinstance = array();
-		
+
   		$to_one = "-1";
 		$ccme = false;
 		$field_email = '';
@@ -45,24 +45,18 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		
 		$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
 
-		$captchaopt = get_option('cforms_captcha_def');
-
 		for($i = 1; $i <= $field_count; $i++) {
 
 			if ( !$custom ) 
 				$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
 			else
 				$field_stat = explode('$#$', $customfields[$i-1]);
-		
-			// filter non input fields
-			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly','captcha','verification')) ) {
 
-				if ( $field_stat[1] == 'captcha' && !(is_user_logged_in() || $captchaopt['fo']<>'1') )
-					break;
-				if ( $field_stat[1] == 'verification' && !(is_user_logged_in() && $captchaopt['foqa']<>'1') )
-					break;
-								
-					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
+
+			// filter non input fields
+			while ( $field_stat[1] == 'fieldsetstart' || $field_stat[1] == 'fieldsetend' || $field_stat[1] == 'textonly' ) {
+
+					if ( $field_stat[1] <> 'textonly' ){ // include and make only fieldsets pretty!
 
 						//just for email looks
 						$space='-'; 
@@ -72,12 +66,11 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 							$space = str_repeat("-", $n );
 							
 						$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
-						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>' . "\n";
+						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
 						
-						if ( $field_stat[1] == 'fieldsetstart' ){
-							$track['$$$'.$i] = 'Fieldset'.$fieldsetnr;
+						if ( $field_stat[1] == 'fieldsetstart' )
 							$track['Fieldset'.$fieldsetnr++] = $field_stat[0];
-						}
+						
 					}
 					
 					//get next in line...
@@ -97,21 +90,8 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 
 			if ( $custom_names ){
-
 				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-
-				if ( strpos($input_name[1],'[id:')!==false ){
-					$idPartA = strpos($input_name[1],'[id:');
-					$idPartB = strpos($input_name[1],']',$idPartA);
-					$customTrackingID = substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4);
-					$current_field = cf_sanitize_ids( $customTrackingID );
-					
-					$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
-				} else{
-					$current_field = cf_sanitize_ids($input_name[1]);
-					$customTrackingID='';
-				}
-
+				$current_field = str_replace(' ','_',$input_name[1]);
 			}
 			else
 				$current_field = 'cf'.$no.'_field_' . $i;
@@ -168,7 +148,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			  $field_name = ($field_name[1]=='')?$field_name[0]:$field_name[1];
 				// if ccbox
 			  if ($field_type == "ccbox" && isset($_POST[$current_field]) )
-			      $ccme = $field_name;
+			      $ccme = true;
 			}
 
 
@@ -177,8 +157,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
             $field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
             $to_one = $_POST[$current_field];
             
-			$tmp = explode('|set:', $field_name[1] );	// remove possible |set:true
-            $offset = (strpos($tmp[0],'|')===false) ? 1 : 2; // names come usually right after the label
+            $offset = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
             
             $value 	= $field_name[(int)$to_one+$offset];  // values start from 0 or after!
             $field_name = $field_name[0];
@@ -250,11 +229,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 				$trackinstance[$trackname]=2;
 			$inc = '___'.($trackinstance[$trackname]++);
 		}
-		
-		$track['$$$'.$i] = $trackname.$inc;
 		$track[$trackname.$inc] = $value;
-		if( $customTrackingID<>'' )
-			$track['$$$'.$customTrackingID] = $trackname.$inc;
 
 		//for all equal except textareas!
 		$htmlvalue = str_replace("=","=3D",$value);
@@ -278,7 +253,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 		if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ){
 				$formdata .= stripslashes( $field_name ) . $value . "\n";
-				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>' . "\n";
+				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
 		}
 
 	} //for all fields
@@ -290,7 +265,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	// FIRST into the database is required!
 	//
 	
-	$subID = ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' && !$send2author )?'noid':write_tracking_record($no,$field_email);
+	$subID = ( get_option('cforms'.$no.'_tellafriend')=='2' && !$send2author )?'noid':write_tracking_record($no,$field_email);
 		
 	//
 	// Files uploaded??
@@ -301,8 +276,8 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	if ( isset($_FILES['cf_uploadfile'.$no]) ) {
 		foreach( $_FILES['cf_uploadfile'.$no][tmp_name] as $tmpfile ) {
             //copy attachment to local server dir
-            if ( is_uploaded_file($tmpfile) )
-            	move_uploaded_file($tmpfile,$fileuploaddir.'/'.$subID.'-'.$file['name'][$filefield]);
+            if ( $tmpfile <> '')
+            	copy($tmpfile,$fileuploaddir.'/'.$subID.'-'.$file['name'][$filefield]);
         	$filefield++;
 		}	 
 	}
@@ -315,16 +290,15 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	if( function_exists('my_cforms_action') )
 		my_cforms_action($trackf);
 
-
 	//
 	//set reply-to & watch out for T-A-F
 	//
 	$replyto = preg_replace( array('/;|#|\|/'), array(','), stripslashes(get_option('cforms'.$no.'_email')) );
 
 	// multiple recipients? and to whom is the email sent?
-	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' && $track['send2author']=='1'){
+	if ( get_option('cforms'.$no.'_tellafriend')=='2' ){
 			$to = $wpdb->get_results("SELECT U.user_email FROM $wpdb->users as U, $wpdb->posts as P WHERE P.ID = {$_POST['comment_post_ID']} AND U.ID=P.post_author");
-			$to = $replyto =  ($to[0]->user_email<>'')?$to[0]->user_email:$replyto;
+			$to = $replyto =  ($to[0]->user_email<>'')?$to[0]->user_email:$replyto;			
 	}
 	else if ( $to_one <> "-1" ) {
 			$all_to_email = explode(',', $replyto);
@@ -344,10 +318,9 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	//
 	$eol = "\n";
 
-	$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
-	if ( $frommail=='' )
+	if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
 		$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
-
+	
 	$headers = "From: ". $frommail . $eol;
 	$headers.= "Reply-To: " . $field_email . $eol;
 
@@ -360,7 +333,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	// prep message text, replace variables
 	$message	= get_option('cforms'.$no.'_header');
 	$message	= check_default_vars($message,$no);
-	$message	= check_cust_vars($message,$track,$no);
+	$message	= check_cust_vars($message,$track);
 	
 	// text & html message
 	$fmessage = "This is a multi-part message in MIME format."  . $eol;
@@ -392,7 +365,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
 		$htmlmessage = check_default_vars($htmlmessage,$no);
-		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track,$no) ) );
+		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track) ) );
 
 
 		$fmessage .= "------MIME_BOUNDRY_sub_message"  . $eol;	
@@ -458,7 +431,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	//now replace the left over {xyz} variables with the input data
 	$vsubject = get_option('cforms'.$no.'_subject');
 	$vsubject = check_default_vars($vsubject,$no);
-	$vsubject = stripslashes( check_cust_vars($vsubject,$track,$no) );
+	$vsubject = stripslashes( check_cust_vars($vsubject,$track) );
 
 	// SMTP server or native PHP mail() ?
 	if ( $smtpsettings[0]=='1' )
@@ -468,11 +441,9 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 	if( $sentadmin==1 ) {
 			  // send copy or notification?
-		    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
+		    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
 		    {
-
-						$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
-						if ( $frommail=='' )
+						if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
 							$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 						
 						// HTML message part?
@@ -482,12 +453,12 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						$headers2 = "From: ". $frommail . $eol;
 						$headers2.= "Reply-To: " . $replyto . $eol;
 
-						if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
+						if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
 							$headers2.= "CC: " . $replyto . $eol;
 
 						$headers2.= "MIME-Version: 1.0"  .$eol;
 
-						if( $html_show_ac || ($html_show && ($ccme&&$trackf[$ccme]<>'-')) ){
+						if( $html_show_ac || ($html_show && $ccme ) ){
 							$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 							$automsg .= "This is a multi-part message in MIME format."  . $eol;
 							$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -501,7 +472,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						// actual user message
 						$cmsg = get_option('cforms'.$no.'_cmsg');					
 						$cmsg = check_default_vars($cmsg,$no);
-						$cmsg = check_cust_vars($cmsg,$track,$no);
+						$cmsg = check_cust_vars($cmsg,$track);
 	
 				
 						// text text
@@ -513,7 +484,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 							// actual user message
 							$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 							$cmsghtml = check_default_vars($cmsghtml,$no);
-							$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track,$no));
+							$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track));
 	
 							$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
 							$automsg .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -527,7 +498,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						
 					 	$subject2 = get_option('cforms'.$no.'_csubject');
 						$subject2 = check_default_vars($subject2,$no);
-						$subject2 = check_cust_vars($subject2,$track,$no);
+						$subject2 = check_cust_vars($subject2,$track);
 
 						// different cc & ac subjects?
 						$t=explode('$#$',$subject2);
@@ -540,7 +511,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 							$field_email = "\"{$taf_friendsname}\" <{$taf_friendsemail}>";
 
-						if ( $ccme&&$trackf[$ccme]<>'-' ) {
+						if ( $ccme ) {
 							if ( $smtpsettings[0]=='1' )
 								$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata, 'ac' );
 							else

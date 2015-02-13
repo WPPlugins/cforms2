@@ -1,13 +1,8 @@
 <?php
 
-### supporting WP2.6 wp-load
-$abspath='../../../../../';
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
+require_once('../../../../../wp-config.php');
 
-if( !current_user_can('track_cforms') )
+if ( !current_user_can('edit_users') )
 	wp_die("access restricted.");
 
 ### mini firewall
@@ -16,6 +11,7 @@ global $wpdb;
 
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
+
 
 ### get form names
 for ($i=1; $i <= get_option('cforms_formcount'); $i++){
@@ -32,29 +28,8 @@ $sortOrder = $_GET['sortOrder'];
 $qtype = $_GET['qtype'];
 $query = $_GET['query'];
 
-### get form id from name
-$query = str_replace('*','',$query);
-if ( $qtype == 'form_id' && $query <> '' && $query <> 'undefined'){
-
-	$form_id = false;
-	$forms = get_option('cforms_formcount');	
-
-	for ($i=0;$i<$forms;$i++) {
-		$no = ($i==0)?'':($i+1);
-
-		if ( preg_match( '/'.$query.'/i', get_option('cforms'.$no.'_fname') ) ){
-			$form_id = $no;
-		}
-	}
-	$query = ( !$form_id )?'$%&/':$form_id;
-}else if ( $query <> 'undefined' ) {
-	$query = '%'.$query.'%';
-}else{
-	$query = '';
-}
-
 if ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
-	$where = "AND $qtype LIKE '$query'";
+	$where = "AND $qtype LIKE '%$query%'";
 else
 	$where = '';
 
@@ -71,7 +46,6 @@ if ($sub_ids<>'') {
 		$in_list = '';
 	
 	$sql = "SELECT *, form_id FROM {$wpdb->cformsdata},{$wpdb->cformssubmissions} WHERE sub_id=id $where $in_list ORDER BY $sortBy $sortOrder, f_id ASC";
-
 	$entries = $wpdb->get_results($sql);
 	
 	if ( $format=='xml' )
@@ -80,7 +54,6 @@ if ($sub_ids<>'') {
 		$buffer = getCSVTAB($entries);
 	else if ( $format=='tab' )
 		$buffer = getCSVTAB($entries,'tab');
-
 	
 	header("Pragma: public");
 	header("Expires: 0");
@@ -117,7 +90,7 @@ function getCSVTAB($arr,$format='csv'){
 				$buffer = substr($buffer,0,-1) . $br;
 				
 			$sub_id = $entry->sub_id;	
-			$buffer .= __('Form','cforms').': "' . utf8_decode($fnames[$n]). '"'. $format .'"'. utf8_decode($entry->sub_date) .'"' . $format;
+			$buffer .= __('Form','cforms').': "' . $fnames[$n]. '"'. $format .'"'. $entry->sub_date .'"' . $format;
 		}
 
 		$buffer .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
@@ -128,7 +101,7 @@ function getCSVTAB($arr,$format='csv'){
 function getXML($arr){
 	global $fnames;
 
-	$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<entries>\n";
+	$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
 	
 	$sub_id ='';
 	foreach ($arr as $entry) {
@@ -141,13 +114,13 @@ function getXML($arr){
 			if ( $sub_id<>'' ) 
 				$xml .= "</entry>\n";
 
-			$xml .= '<entry form="'.utf8_decode( $fnames[$n]).'" date="'.utf8_decode( $entry->sub_date )."\">\n";				
+			$xml .= '<entry form="'.utf8_encode( $fnames[$n]).'" date="'.utf8_encode( $entry->sub_date )."\">\n";				
 			$sub_id = $entry->sub_id;	
 		}		
-		$xml .= "<data><![CDATA[".utf8_decode( stripslashes($entry->field_val) )."]]></data>\n";
+		$xml .= "<data><![CDATA[".utf8_encode( stripslashes($entry->field_val) )."]]></data>\n";
 	}
 	if($sub_id<>'')
-	 $xml .= "</entry>\n</entries>\n";
+	 $xml .= "</entry>\n";
 	return $xml;
 }
 ?>

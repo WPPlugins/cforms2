@@ -1,12 +1,8 @@
 <?php
-### supporting WP2.6 wp-load
-$abspath='../../../../../';
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
 
-if( !current_user_can('track_cforms') )
+require_once('../../../../../wp-config.php');
+
+if ( !current_user_can('edit_users') )
 	wp_die("access restricted.");
 
 global $wpdb;

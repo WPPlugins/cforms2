@@ -3,17 +3,16 @@
 $userconfirm = get_option('cforms'.$no.'_confirmerr');
 
 // check URI
-$request_uri = $_SERVER['REQUEST_URI'];	
 if (!isset($_SERVER['REQUEST_URI'])){
     if(isset($_SERVER['SCRIPT_NAME']))
-        $request_uri = $_SERVER['SCRIPT_NAME'];
+        $_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'];
     else
-        $request_uri = $_SERVER['PHP_SELF'];
+        $_SERVER['REQUEST_URI'] = $_SERVER['PHP_SELF'];
 }
 
 $uriprefix='';
-if ( ($x=strpos($request_uri,'/wp-admin/')) > 0 )
-	$uriprefix = substr($request_uri,0,$x);
+if ( ($x=strpos($_SERVER['REQUEST_URI'],'/wp-admin/')) > 0 )
+	$uriprefix = substr($_SERVER['REQUEST_URI'],0,$x);
 
 
 echo '<form name="errmessages" action="#" method="post"><input type="hidden" name="switchform" value="'.$noDISP.'"/>';

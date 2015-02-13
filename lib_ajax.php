@@ -3,13 +3,8 @@
 // ajax submission of form
 //
 
-### supporting WP2.6 wp-load
-$abspath = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content'));
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
-
+$wpconfig = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-config.php';
+require_once($wpconfig);
 
 require_once(dirname(__FILE__) . '/lib_aux.php');
 
@@ -29,14 +24,8 @@ function reset_captcha( $no = '' ){
 		$path = preg_replace( '|.*(/wp-content/.*)/.*|','${1}', __FILE__ );
 	
 	$path = get_bloginfo('wpurl') . $path;
-
-	$captcha = get_option('cforms_captcha_def');
-	if ( $captcha['i']=='i' )
-		$tu = strtolower($_SESSION['turing_string_'.$no]);
-	else
-		$tu = $_SESSION['turing_string_'.$no];
 	
-	$newimage = md5($tu).'|'.$no.'|'.$path.'/cforms-captcha.php?ts='.$no.str_replace('&amp;','&',get_captcha_uri());	 
+	$newimage = md5($_SESSION['turing_string_'.$no]).'|'.$no.'|'.$path.'/cforms-captcha.php?ts='.$no.str_replace('&amp;','&',get_captcha_uri());	 
 	return $newimage;
 }
 
@@ -109,32 +98,15 @@ function cforms_submitcomment($content) {
 	//space for pre formatted text layout
 	$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
 
-	### for comment luv
-	get_currentuserinfo();
-	global $user_level;
-
-	### Subscribe-To-Comments
-	$isSubscribed=='';
-	if ( class_exists('sg_subscribe') ){
-		global $sg_subscribe;
-		sg_subscribe_start();
-		$isSubscribed = $sg_subscribe->current_viewer_subscription_status();
-	}
-
-	$captchaopt = get_option('cforms_captcha_def');
 
 	for($i = 1; $i <= sizeof($params)-2; $i++) {
 
 			$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
 
-			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly','captcha','verification')) ) {
-
-				if ( $field_stat[1] == 'captcha' && !(is_user_logged_in() || $captchaopt['fo']<>'1') )
-					break;
-				if ( $field_stat[1] == 'verification' && !(is_user_logged_in() && $captchaopt['foqa']<>'1') )
-					break;
+			// filter non input fields
+			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) ) {
 																				
-					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
+					if ( $field_stat[1] <> 'textonly' ){ // include and make only fieldsets pretty!
 
 							//just for email looks
 							$space='-'; 
@@ -144,12 +116,10 @@ function cforms_submitcomment($content) {
 								$space = str_repeat("-", $n );
 								
 							$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
-							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>' . "\n";
+							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
 							
-							if ( $field_stat[1] == 'fieldsetstart' ){
-								$track['$$$'.((int)$i+(int)$off)] = 'Fieldset'.$fieldsetnr;
+							if ( $field_stat[1] == 'fieldsetstart' )
 								$track['Fieldset'.$fieldsetnr++] = $field_stat[0];
-							}
 
 					}
 					
@@ -166,21 +136,12 @@ function cforms_submitcomment($content) {
 			while ( in_array($field_stat[1],array('cauthor','email','url')) && $user->ID ) {
  
 			 		switch( $field_stat[1] ){
-						case 'cauthor': 
-							$track['cauthor'] = $user->display_name;
-							$track['$$$'.((int)$i+(int)$off)] = 'cauthor';
-							break; 
-						case 'email':
-							$track['email'] = $field_email = $user->user_email;
-							$track['$$$'.((int)$i+(int)$off)] = 'email';
-							break; 
-						case 'url':
-							$track['url'] = $user->user_url;
-							$track['$$$'.((int)$i+(int)$off)] = 'url';
-							break;
+						case 'cauthor': $track['cauthor'] = $user->display_name; break; 
+						case 'email': $track['email'] = $field_email = $user->user_email; break; 
+						case 'url': $track['url'] = $user->user_url; break;
 					}					
 					$formdata .= stripslashes( $field_stat[1] ). ': '. $space . $track[$field_stat[1]] . "\n";
-					$htmlformdata .= '<tr><td class=3D"data-td">' . $field_stat[1] . '</td><td>' . $track[$field_stat[1]] . '</td></tr>' . "\n";
+					$htmlformdata .= '<tr><td class=3D"data-td">' . $field_stat[1] . '</td><td>' . $track[$field_stat[1]] . '</td></tr>';
 	
 					$off++;
 					$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
@@ -192,17 +153,6 @@ function cforms_submitcomment($content) {
 			$field_name = $field_stat[0];
 			$field_type = $field_stat[1];
 
-			### remove [id: ] first
-			if ( strpos($field_name,'[id:')!==false ){
-				$idPartA = strpos($field_name,'[id:');
-				$idPartB = strpos($field_name,']',$idPartA);
-				$customTrackingID = substr($field_name,$idPartA+4,($idPartB-$idPartA)-4);
-				$field_name = substr_replace($field_name,'',$idPartA,($idPartB-$idPartA)+1);
-			} 
-			else
-				$customTrackingID='';
-
-		
 			// check if fields needs to be cleared
 		    $obj = explode('|', $field_name,3);
 			$defaultval = stripslashes($obj[1]);
@@ -214,7 +164,7 @@ function cforms_submitcomment($content) {
 
 
 			// special WP comment fields
-			if( in_array($field_stat[1],array('luv','subscribe','cauthor','email','url','comment','send2author')) ){
+			if( in_array($field_stat[1],array('cauthor','email','url','comment','send2author')) ){
 				$field_name = $field_stat[1];
 				if ( $field_stat[1] == 'email' )
 					$field_email = $params['field_' . $i];
@@ -252,7 +202,7 @@ function cforms_submitcomment($content) {
 			  
 				// if ccbox & checked
 			  if ($field_type == "ccbox" && $params ['field_' . $i]<>"-" )
-			      $ccme = 'field_' . $i;
+			      $ccme = true;
 			}
 
 			if ( $field_type == "emailtobox" ){  			//special case where the value needs to bet get from the DB!
@@ -260,8 +210,7 @@ function cforms_submitcomment($content) {
 				$field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
 				$to_one = $params ['field_' . $i];
 
-				$tmp = explode('|set:', $field_name[1] );	// remove possible |set:true
-				$offset = (strpos($tmp[0],'|')===false) ? 1 : 2; // names come usually right after the label
+				$offset = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
 
 
 				$value = $field_name[(int)$to_one+$offset];  // values start from 0 or after!
@@ -293,11 +242,7 @@ function cforms_submitcomment($content) {
 					$trackinstance[$trackname]=2;
 				$inc = '___'.($trackinstance[$trackname]++);
 			}
-
-			$track['$$$'.(int)($i+$off)] = $trackname.$inc;
 			$track[$trackname.$inc] = $value;
-			if( $customTrackingID<>'' )
-				$track['$$$'.$customTrackingID] = $trackname.$inc;
 
 			//for all equal except textareas!
 			$htmlvalue = str_replace("=","=3D",$value);
@@ -318,7 +263,7 @@ function cforms_submitcomment($content) {
 			// create formdata block for email
 			if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ) {
 				$formdata .= stripslashes( $field_name ). ': '. $space . $value . "\n";
-				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>' . "\n";
+				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
 			}
 					
 	} // for
@@ -343,11 +288,6 @@ function cforms_submitcomment($content) {
 		require_once (dirname(__FILE__) . '/lib_WPcomment.php');
 
 		if ($WPsuccess){
-
-			### send a notification if required
-			if ( get_option('cforms'.$no.'_tellafriend')=='21' )
-				ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments);
-
 			$hide='';
 			// redirect to a different page on suceess?
 			if      ( get_option('cforms'.$no.'_redirect')==1 ) return get_option('cforms'.$no.'_redirect_page');
@@ -363,15 +303,8 @@ function cforms_submitcomment($content) {
 		
 	}
 
-	return ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments);
 
-} //function
-
-
-function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments){
-
-	global $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL, $wp_locale;
-
+	
 	//
 	//reply to all email recipients
 	//		
@@ -389,7 +322,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 			$to = $replyto;
 
 	// T-A-F override?
-	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' && $taf_youremail && $taf_friendsemail )
+	if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 		$replyto = "\"{$taf_yourname}\" <{$taf_youremail}>";
 
 
@@ -398,6 +331,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	// FIRST write into the cforms tables!
 	//
 	$subID = write_tracking_record($no,$field_email);
+
 
 	//
 	// ready to send email
@@ -409,9 +343,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	$fmessage='';
 	
 	$eol = "\n";
-
-	$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
-	if ( $frommail=='' )
+	if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
 		$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 	
 	$headers = "From: ". $frommail . $eol;
@@ -434,7 +366,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	// prep message text, replace variables
 	$message = get_option('cforms'.$no.'_header');
 	$message = check_default_vars($message,$no);
-	$message = stripslashes( check_cust_vars($message,$track,$no) );
+	$message = stripslashes( check_cust_vars($message,$track) );
 
 	// text text
 	$fmessage .= $message . $eol;
@@ -450,7 +382,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
 		$htmlmessage = check_default_vars($htmlmessage,$no);
-		$htmlmessage = str_replace(array("=","\n"),array("=3D","<br />\n"), stripslashes( check_cust_vars($htmlmessage,$track,$no) ) );
+		$htmlmessage = str_replace(array("=","\n"),array("=3D","<br />\n"), stripslashes( check_cust_vars($htmlmessage,$track) ) );
 
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 		$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -475,7 +407,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	//either use configured subject or user determined
 	$vsubject = get_option('cforms'.$no.'_subject');
 	$vsubject = check_default_vars($vsubject,$no);
-	$vsubject = stripslashes( check_cust_vars($vsubject,$track,$no) );
+	$vsubject = stripslashes( check_cust_vars($vsubject,$track) );
 
 
 	// SMTP server or native PHP mail() ?
@@ -487,11 +419,10 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	if( $sentadmin==1 )
 	{
 		  // send copy or notification?
-	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
+	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
 	    {
 
-					$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
-					if ( $frommail=='' )
+					if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
 						$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 					
 					// HTML message part?
@@ -502,11 +433,11 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 					$headers2 = "From: ". $frommail . $eol;
 					$headers2.= "Reply-To: " . $replyto . $eol;
 					
-					if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
+					if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
 						$headers2.= "CC: " . $replyto . $eol;
 					
 					$headers2.= "MIME-Version: 1.0"  .$eol;
-					if( $html_show_ac || ($html_show && ($ccme&&$trackf[$ccme]<>'-')) ){
+					if( $html_show_ac || ($html_show && $ccme) ){
 						$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 						$automessage = "This is a multi-part message in MIME format."  . $eol;
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -520,7 +451,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 					// actual user message
 					$cmsg = get_option('cforms'.$no.'_cmsg');					
 					$cmsg = check_default_vars($cmsg,$no);
-					$cmsg = check_cust_vars($cmsg,$track,$no);
+					$cmsg = check_cust_vars($cmsg,$track);
 					
 					// text text
 					$automessage .= $cmsg  . $eol;
@@ -531,7 +462,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 						$cmsghtml = check_default_vars($cmsghtml,$no);
-						$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track,$no) );
+						$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track) );
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -546,7 +477,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 					// replace variables
 				    $subject2 = get_option('cforms'.$no.'_csubject');
 					$subject2 = check_default_vars($subject2,$no);
-					$subject2 = check_cust_vars($subject2,$track,$no);
+					$subject2 = check_cust_vars($subject2,$track);
 					
 					// different cc & ac subjects?
 					$t = explode('$#$',$subject2);
@@ -561,7 +492,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 						$field_email = "\"{$taf_friendsname}\" <{$taf_friendsemail}>";
 
 					
-					if ( $ccme&&$trackf[$ccme]<>'-' ) {
+					if ( $ccme ) {
 						if ( $smtpsettings[0]=='1' )
 							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata,'ac' );
 						else
@@ -592,11 +523,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 
 		// return success msg
 	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
-		
-		$successMsg	= check_default_vars(stripslashes(get_option('cforms'.$no.'_success')),$no);
-		$successMsg	= check_cust_vars($successMsg,$track,$no);
-
-	    return $pre . preg_replace ( '|\r\n|', '<br />', $successMsg) . $hide;
+	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success'))) . $hide;
 
 	} // no admin mail sent!
 
@@ -608,7 +535,8 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 	    return $pre . $err .'|!!!';
 	}
 
-}
+
+} //function
 
 
 //

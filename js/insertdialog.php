@@ -22,7 +22,7 @@ $tinyURI = substr($wwwURI,0,$x) . '/wp-includes/js/tinymce';
 
 $a = substr($filedir, strpos($filedir,"{$IIS}wp-content{$IIS}plugins{$IIS}"));
 $plugindir = substr($a , 0, strpos($a,"{$IIS}js") );
-$pluginURL = get_option('siteurl') . str_replace('\\','/',$plugindir);
+$pluginURL = get_settings('siteurl') . str_replace('\\','/',$plugindir);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -55,7 +55,7 @@ $pluginURL = get_option('siteurl') . str_replace('\\','/',$plugindir);
 		var elm = inst.getFocusElement();
 	
 		no  = document.forms[0].nodename.value;		
-		html = '<p title="'+formnames[no-1]+'" class="mce_plugin_cforms_img">'+formnames[no-1]+'</p>';
+		html = '<p id="cf'+no+'" class="mce_plugin_cforms_img">'+formnames[no-1]+'</p>';
 	
 		tinyMCEPopup.execCommand("mceBeginUndoLevel");
 		tinyMCEPopup.execCommand('mceInsertContent', false, '<p>'+html+'</p>');

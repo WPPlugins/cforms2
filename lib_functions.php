@@ -97,7 +97,7 @@ function cforms_menu() {
 function cforms_init() {
 	global $wpdb;
 
-	$plugindir   = basename(dirname(__FILE__));
+	$plugindir   = dirname(plugin_basename(__FILE__));
 		
 	$role = get_role('administrator');
 	if(!$role->has_cap('manage_cforms')) {

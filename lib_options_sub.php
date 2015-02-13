@@ -1,14 +1,9 @@
 <?php
 
-	### set to nothing
-	$usermsg='';
-
 	$verification=false;
 	$captcha=false;
 	$ccbox=false;
 	$emailtobox=false;
-	$WPc=false;
-	$taf=false;
 
 	for($i = 1; $i <= $field_count; $i++) {
 
@@ -23,35 +18,24 @@
 				$disabled = 0;
 				$readonly = 0;
 
-				if( in_array($type, array('cauthor','email','url','comment','send2author')) && !(substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2') ){
-					$allgood = $WPc?false:true;
-					$usermsg .= '<span class="exMsg">'.__('WP comment form fields only supported when <em>WP comment feature</em> turned on!', 'cforms').'</span>';
-					$WPc=true;
-				}
-				if( in_array($type, array('yourname','youremail','friendsname','friendsemail')) && !(substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1') ){
-					$allgood = $taf?false:true;
-					$usermsg .= '<span class="exMsg">'.__('TAF fields only supported when <em>TAF feature</em> turned on!', 'cforms').'</span>';
-					$taf=true;
-				}
-
 				if( $type=='verification' ){
 					$allgood = $verification?false:true;
-					$usermsg .= $verification?'<span class="exMsg">'.__('Only one <em>Visitor verification</em> field is permitted!', 'cforms').'</span>':'';
+					$usermsg .= $verification?__('Only one <em>Visitor verification</em> field is permitted!', 'cforms').'<br />':'';
 					$verification=true;
 				}
 				if( $type=='captcha' ){
 					$allgood = $captcha?false:true;
-					$usermsg .= $captcha?'<span class="exMsg">'.__('Only one <em>captcha</em> field is permitted!', 'cforms').'</span>':'';
+					$usermsg .= $captcha?__('Only one <em>captcha</em> field is permitted!', 'cforms').'<br />':'';
 					$captcha=true;
 				}
 				if( $type=='ccbox' ){
 					$allgood = $ccbox?false:true;
-					$usermsg .= $ccbox?'<span class="exMsg">'.__('Only one <em>CC:</em> field is permitted!', 'cforms').'</span>':'';
+					$usermsg .= $ccbox?__('Only one <em>CC:</em> field is permitted!', 'cforms').'<br />':'';
 					$ccbox=true;
 				}
 				if( $type=='emailtobox' ){
 					$allgood = $emailtobox?false:true;
-					$usermsg .= $emailtobox?'<span class="exMsg">'.__('Only one <em>Multiple Recipients</em> field is permitted!'.'</span>', 'cforms'):'';
+					$usermsg .= $emailtobox?__('Only one <em>Multiple Recipients</em> field is permitted!'.'<br />', 'cforms'):'';
 					$emailtobox=true;
 				}
 						
@@ -82,13 +66,6 @@
 				
 		}
 	}
-	
-	
-	### update new settings container
-	$cformsSettings['cforms'.$no.'_rss'] = $_REQUEST['cforms_rss']?true:false;
-	$cformsSettings['cforms'.$no.'_rss_count'] = $_REQUEST['cforms_rsscount'];
-	update_option('cforms_settings',$cformsSettings);
-	
 
 	update_option('cforms'.$no.'_upload_dir',  $_REQUEST['cforms_upload_dir'].'$#$'.$_REQUEST['cforms_upload_dir_url']);
 	update_option('cforms'.$no.'_upload_ext',  $_REQUEST['cforms_upload_ext']);
@@ -106,7 +83,7 @@
 */
 	update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n').($_REQUEST['cforms_jump']?'y':'n') );
 
-	update_option('cforms'.$no.'_fname',    preg_replace(array('/\\\+/','/\//','/"/'), array('\\','-','\''), $_REQUEST['cforms_fname']) );
+	update_option('cforms'.$no.'_fname',    preg_replace("/\\\+/", "\\",$_REQUEST['cforms_fname']));	
 	update_option('cforms'.$no.'_csubject', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']).'$#$'.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_ccsubject']) );
 	update_option('cforms'.$no.'_cmsg',     preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg']));
 	update_option('cforms'.$no.'_cmsg_html',preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg_html']));
@@ -145,7 +122,7 @@
 		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') );
 	
 	if ( isset($_REQUEST['cforms_commentrep']) )
-		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_commentrep']?'2':'0').($_REQUEST['cforms_commentXnote']?'1':'0') );
+		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_commentrep']?'2':'0') );
 	
 	update_option('cforms'.$no.'_dashboard',	($_REQUEST['cforms_dashboard']?'1':'0') );
 
@@ -173,6 +150,6 @@
 
 	} //if order changed
 
-	echo '<div id="message" class="updated fade"><p>'.__('Form settings updated.', 'cforms').'</p>'.$usermsg.'</div>';
+	echo '<div id="message" class="updated fade"><p>'.__('Form settings updated.', 'cforms').'</p></div>';
 		
 ?>

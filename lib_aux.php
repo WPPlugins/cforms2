@@ -23,16 +23,9 @@ $track = array();
 $Ajaxpid = '';
 $AjaxURL = '';
 
-### new global settings container, will eventually be the only one!
-$cformsSettings = get_option('cforms_settings');
-
 ### prep captcha get call
 function get_captcha_uri() {
 	$captcha = get_option('cforms_captcha_def'); 
-	$c1 = prep( $captcha['c1'],'3' );
-	$c2 = prep( $captcha['c2'],'5' );
-	$ac = prep( $captcha['ac'],'abcdefghijkmnpqrstuvwxyz23456789' );
-	$i = prep( $captcha['i'],'' );
 	$h = prep( $captcha['h'],25 );
 	$w = prep( $captcha['w'],115 );
 	$c = prep( $captcha['c'],'000066' );
@@ -43,8 +36,9 @@ function get_captcha_uri() {
 	$f1 = prep( $captcha['f1'],17 );
 	$f2 = prep( $captcha['f2'],19 );
 	$bg = prep( $captcha['bg'],'1.gif');
-	return "&amp;c1={$c1}&amp;c2={$c2}&amp;ac={$ac}&amp;i={$i}&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
+	return "&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
 }
+
 
 ### captcha random code
 function rc() {
@@ -58,16 +52,8 @@ function rc() {
 	$Code = '';
 	for($i=0; $i<$length; $i++) 
 		$Code .= substr($src, mt_rand(0, $srclen), 1);
-
+	
 	return $Code;
-}
-
-### sanitize label ID's
-function cf_sanitize_ids($string) {
-	if ( function_exists('sanitize_title_with_dashes') )
-    	return sanitize_title_with_dashes($string);
-	else
-		return str_replace(' ','_',$string);
 }
 
 ### strip stuff
@@ -100,7 +86,7 @@ function write_tracking_record($no,$field_email){
 
 		if ( get_option('cforms_database') == '1'  ) {
 
-			$page = (substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2')?$_POST['cforms_pl'.$no]:get_current_page(); // WP comment fix
+			$page = (get_option('cforms'.$no.'_tellafriend')=='2')?$_POST['cforms_pl'.$no]:get_current_page(); // WP comment fix
 
 			$wpdb->query("INSERT INTO $wpdb->cformssubmissions (form_id,email,ip,sub_date) VALUES ".
 						 "('" . $no . "', '" . $field_email . "', '" . cf_getip() . "', '".gmdate('Y-m-d H:i:s', current_time('timestamp'))."');");
@@ -110,11 +96,9 @@ function write_tracking_record($no,$field_email){
 
 			$sql = "INSERT INTO $wpdb->cformsdata (sub_id,field_name,field_val) VALUES " .
 						 "('$subID','page','$page'),";
-
-			foreach ( array_keys($track) as $key ){
-				if( !preg_match('/^\$\$\$/',$key) )
-					$sql .= "('$subID','".addslashes($key)."','".addslashes($track[$key])."'),";
-			}
+						 
+			foreach ( array_keys($track) as $key )
+				$sql .= "('$subID','".addslashes($key)."','".addslashes($track[$key])."'),";
 			
 			$wpdb->query(substr($sql,0,-1));			
 		}
@@ -165,7 +149,7 @@ function check_default_vars($m,$no) {
 		$time = gmdate(get_option('time_format'), current_time('timestamp'));
 		$page = get_current_page();
 				
-		if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) // WP comment fix
+		if ( get_option('cforms'.$no.'_tellafriend')=='2' ) // WP comment fix
 			$page = $permalink;
 
 		$find = $wpdb->get_row("SELECT p.post_title, p.post_excerpt, u.display_name FROM $wpdb->posts AS p LEFT JOIN ($wpdb->users AS u) ON p.post_author = u.ID WHERE p.ID='$pid'");
@@ -173,8 +157,6 @@ function check_default_vars($m,$no) {
 		if ( $wp_db_version >= 3440 ) //&& function_exists( 'wp_get_current_user' )
 			$CurrUser = wp_get_current_user();
 		
-		$m  = str_replace( '{Referer}',		$_SERVER['HTTP_REFERER'], $m );
-		$m  = str_replace( '{PostID}',		$pid, $m );
 		$m 	= str_replace( '{Form Name}',	get_option('cforms'.$no.'_fname'), $m );
 		$m 	= str_replace( '{Page}',		$page, $m );
 		$m 	= str_replace( '{Date}',		$date, $m );
@@ -200,34 +182,14 @@ function check_default_vars($m,$no) {
 }
 
 ### look for custom variables
-function check_cust_vars($m,$t,$no) {
-
+function check_cust_vars($m,$t) {
 	preg_match_all('/\\{([^\\{]+)\\}/',$m,$findall);
-
+	
 	if ( count($findall[1]) > 0 ) {
 		$allvars = array_keys($t);
-
 		foreach ( $findall[1] as $fvar ) {
-
-			$fTrackedVar = $fvar;
-			
-			### convert _fieldXYZ to actual label name tracked...
-			if ( strpos($fvar,'_field')!==false ){
-				$fNo = substr($fvar,6);
-				if ( $allvars[$fNo]<>'' )
-					$fTrackedVar = $t['$$$'.$fNo];  ### reset $fvar to actual label name and continue
-			}
-
-			### convert if alt [id:] used
-			if ( in_array( '$$$'.$fTrackedVar, $allvars ) ){
-				if ( $t['$$$'.$fTrackedVar]<>'' )
-					$fTrackedVar = $t['$$$'.$fTrackedVar];  ### reset $fvar to actual label name and continue
-			}
-			
-			### check if label name is tracked...
-			if( in_array( $fTrackedVar,$allvars ) )
-				$m = str_replace('{'.$fvar.'}', $t[$fTrackedVar], $m);
-
+			if( in_array($fvar,$allvars ) )
+				$m = str_replace('{'.$fvar.'}', $t[$fvar], $m);
 		}
 	}
 	return $m;
@@ -248,70 +210,4 @@ function cf_getip() {
 	return $ip_addr;
 }
 endif;
-
-class cformsRSS {
-	function vars($public_query_vars) {
-        $public_query_vars[] = 'cformsRSS';
-        return $public_query_vars;
-    }
-
-	function outputRSS() {
-		global $wpdb, $cformsSettings, $plugindir;
-		$temp=get_query_var('cformsRSS');
-		if( $temp <> '' ) {
-			$cformsRSS = explode('$#$', $temp);
-			$all = $cformsRSS[0]=='-1' && $cformsSettings['cforms_rssall'] && $cformsSettings['cforms_rsskeyall'] == $cformsRSS[1];
-			$single = $cformsSettings['cforms'.$cformsRSS[0].'_rss'] && $cformsRSS[1]<>'' && $cformsSettings['cforms'.$cformsRSS[0].'_rsskey'] == $cformsRSS[1];
-			if( $all || $single ){
-
-				### add opt. form content 
-
-				$WHERE='';
-				if( $all )
-					$rsscount = $cformsSettings['cforms_rssall_count'];
-				else if( $single ){
-					$WHERE = "WHERE form_id = '".$cformsRSS[0]."'";
-					$rsscount = $cformsSettings['cforms'.$cformsRSS[0].'_rss_count'];
-				}
-				$entries = $wpdb->get_results("SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY sub_date DESC LIMIT 0,".$rsscount);	
-								
-				$content = '';
-				if( count($entries)>0 ){
-					foreach($entries as $entry){
-							$content.= "\t".'<item>'."\n".
-										"\t\t".'<title>'.$entry->email.'</title>'."\n".
-										"\t\t".'<description>'.__('Form submitted on','cforms').' '.$entry->sub_date.($single?'':' via "'.get_option('cforms'.$entry->form_id.'_fname').'"').'.</description>'."\n".
-										"\t\t".'<link>'.get_option('siteurl').'wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</link>'."\n".							
-										"\t\t".'<guid isPermaLink="false">'.get_option('siteurl').'/wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</guid>'."\n".
-										"\t\t".'<pubDate>'.mysql2date('D, d M Y H:i:s +0000', $entry->sub_date, false).'</pubDate>'."\n".
-										//'<pubDate><content:encoded><![CDATA['.'XXX'.']]></content:encoded></pubDate>'.
-										"\t".'</item>'."\n";
-					}
-				}
-				else
-					$content = '<item><title>'.__('No entries yet','cforms').'</title><description>'.__('You might want to check back in a little while...','cforms').'</description>'.
-								'<link></link><guid isPermaLink="false"></guid><pubDate>'.gmdate('D, d M Y H:i:s +0000', current_time('timestamp')).'</pubDate></item>';
-?>
-<?php echo '<?xml version="1.0" encoding="'.get_option('blog_charset').'"?'.'>'; ?>
-
-<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
-<channel>
-	<title><?php if ($single) echo __('New submissions for &raquo;', 'cforms').' '.get_option('cforms'.$no.'_fname'); else _e('All new form submissions', 'cforms'); ?></title>
-	<atom:link href="<?php echo get_option('siteurl').'?cformsRSS='.$no.urlencode('$#$').$cformsSettings['cforms'.$no.'_rsskey']; ?>" rel="self" type="application/rss+xml" />
-	<link><?php echo get_option('siteurl'); ?></link>
-	<description><?php _e('This RSS feed provides you with the most recent form submissions.', 'cforms') ?></description>
-	<pubDate><?php echo mysql2date('D, d M Y H:i:s +0000', get_lastpostmodified('GMT'), false); ?></pubDate>
-	<language><?php echo get_option('rss_language'); ?></language>
-<?php echo $content; ?>
-</channel>
-</rss>
-<?php
-				exit;
-			}
-		}
-	}
-}
-add_filter('query_vars', array('cformsRSS', 'vars'));
-add_action('template_redirect', array('cformsRSS', 'outputRSS'));
-
 ?>

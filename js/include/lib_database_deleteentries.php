@@ -1,12 +1,8 @@
 <?php
-### supporting WP2.6 wp-load
-$abspath='../../../../../';
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
 
-if( !current_user_can('track_cforms') )
+require_once('../../../../../wp-config.php');
+
+if ( !current_user_can('edit_users') )
 	wp_die("access restricted.");
 
 global $wpdb;
@@ -18,27 +14,8 @@ $sub_ids = $_POST['ids'];
 $qtype = $_POST['qtype'];
 $query = $_POST['query'];
 
-### get form id from name
-$query = str_replace('*','',$query);
-if ( $qtype == 'form_id' && $query <> '' ){
-
-	$form_id = false;
-	$forms = get_option('cforms_formcount');	
-
-	for ($i=0;$i<$forms;$i++) {
-		$no = ($i==0)?'':($i+1);
-
-		if ( preg_match( '/'.$query.'/i', get_option('cforms'.$no.'_fname') ) ){
-			$form_id = $no;
-		}
-	}
-	$query = ( !$form_id )?'$%&/':$form_id;
-}else{
-	$query = '%'.$query.'%';
-}
-
 if ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
-	$doquery = "AND $qtype LIKE '$query'";
+	$doquery = "AND $qtype LIKE '%$query%'";
 else
 	$doquery = '';
 

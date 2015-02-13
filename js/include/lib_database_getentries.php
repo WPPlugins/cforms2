@@ -1,15 +1,9 @@
 <?php
-### supporting WP2.6 wp-load
-$abspath='../../../../../';
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
 
-if( !current_user_can('track_cforms') )
+require_once('../../../../../wp-config.php');
+
+if ( !current_user_can('edit_users') )
 	wp_die("access restricted.");
-
-### mini firewall
 
 global $wpdb;
 
@@ -32,32 +26,8 @@ $sortOrder = ($_POST['sortorder']<>'')?substr($_POST['sortorder'],1):'desc';
 $qtype = $_POST['qtype'];
 $query = $_POST['query'];
 
-### get form id from name
-$query = str_replace('*','',$query);
-if ( $qtype == 'form_id' && $query <> '' ){
-
-	$form_id = false;
-	$forms = get_option('cforms_formcount');	
-
-	for ($i=0;$i<$forms;$i++) {
-		$no = ($i==0)?'':($i+1);
-
-		if ( preg_match( '/'.$query.'/i', get_option('cforms'.$no.'_fname') ) ){
-			$form_id = $no;
-		}
-	}
-	$query = ( !$form_id )?'$%&/':$form_id;
-
-}else if ( $query <> 'undefined' ) {
-
-	$query = '%'.$query.'%';
-
-}else
-	$query = '';
-
-
-if ( $query<>'' && $showIDs=='all' )
-	$doquery = "AND $qtype LIKE '$query'";
+if ( $query<>'' && $query<>'undefined' && $showIDs=='all' )
+	$doquery = "AND $qtype LIKE '%$query%'";
 else
 	$doquery = '';
 
@@ -102,7 +72,7 @@ if ($showIDs<>'') {
 										
 					if ( $fileuploaddirurl=='' ){
 	                    $fileurl = $fileuploaddir.'/'.$entry->sub_id.'-'.strip_tags($val);
-	                    $fileurl = get_option('siteurl') . substr( $fileurl, strpos($fileurl, '/wp-content/') );
+	                    $fileurl = get_settings('siteurl') . substr( $fileurl, strpos($fileurl, '/wp-content/') );
 					}
 					else
 	                    $fileurl = $fileuploaddirurl.'/'.$entry->sub_id.'-'.strip_tags($val);

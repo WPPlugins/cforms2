@@ -187,7 +187,7 @@ function TinyMCE_buttonsnap_cleanup(type, content) {
 	{
 		echo '<script type="text/javascript">
 		var buttonsnap_request_uri = "' . $this->plugin_uri() . '";
-		var buttonsnap_wproot = "' . get_option('siteurl') . '";
+		var buttonsnap_wproot = "' . get_settings('siteurl') . '";
 		</script>' . "\n";
 echo <<< ENDSCRIPT
 
@@ -400,7 +400,7 @@ MORESCRIPT;
 
 	function plugin_uri($src = '')
 	{
-		return get_option('siteurl') . '/wp-content/plugins/' . $this->basename($src);
+		return get_settings('siteurl') . '/wp-content/plugins/' . $this->basename($src);
 	}
 
 	function include_up($filename) {
@@ -446,13 +446,7 @@ function buttonsnap_dirname($src = '') {global $buttonsnap; return dirname($butt
 function buttonsnap_register_marker($marker, $cssclass) {global $buttonsnap; return $buttonsnap->register_marker($marker, $cssclass);}
 endif;
 if (!defined('ABSPATH')) {
-
-	### oliver: supporting WP2.6 wp-load
-	if ( file_exists( ABSPATH . 'wp-load.php') )
-		require_once( ABSPATH . 'wp-load.php' );
-	else
-		require_once( $buttonsnap->include_up('wp-config.php') );
-
+  require_once($buttonsnap->include_up('wp-config.php'));
   $buttonsnap->go_solo();
 }
 else {

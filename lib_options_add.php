@@ -11,12 +11,6 @@
 
 	update_option('cforms_formcount', (string)($FORMCOUNT));
 
-	### new settings container
-	$cformsSettings['cforms'.$no.'_rsskey'] = md5(rand());
-	$cformsSettings['cforms'.$no.'_rss'] = false;
-	$cformsSettings['cforms'.$no.'_rss_count'] = 5;
-	update_option('cforms_settings',$cformsSettings);
-
 	add_option('cforms'.$no.'_count_fields', '5');
 	add_option('cforms'.$no.'_count_field_1', __('My Fieldset', 'cforms').'$#$fieldsetstart$#$0$#$0$#$0$#$0$#$0');
 	add_option('cforms'.$no.'_count_field_2', __('Your Name|Your Name', 'cforms').'$#$textfield$#$1$#$0$#$1$#$0$#$0');
@@ -48,7 +42,7 @@
 	add_option('cforms'.$no.'_submit_text', __('Submit', 'cforms'));
 	add_option('cforms'.$no.'_success', __('Thank you for your comment!', 'cforms'));
 	add_option('cforms'.$no.'_failure', __('Please fill in all the required fields.', 'cforms'));
-	add_option('cforms'.$no.'_limittxt', '<strong>'.__('No more submissions accepted at this time.', 'cforms').'</strong>');
+	add_option('cforms'.$no.'_limittxt', '<strong>'.__('No more submissions accepted at this time.'.'</strong>', 'cforms'));
 	add_option('cforms'.$no.'_working', __('One moment please...', 'cforms'));
 	add_option('cforms'.$no.'_popup', 'nn');
 	add_option('cforms'.$no.'_showpos', 'ynyyy');
@@ -59,7 +53,7 @@
 	add_option('cforms'.$no.'_action_page', 'http://');		
 
 	/*file upload*/
-	add_option('cforms'.$no.'_upload_dir', ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__)) . '/attachments');
+	add_option('cforms'.$no.'_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
 	add_option('cforms'.$no.'_upload_ext', 'txt,zip,doc,rtf,xls');
 	add_option('cforms'.$no.'_upload_size', '1024');
 
