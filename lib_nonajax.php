@@ -98,11 +98,11 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 					$idPartA = strpos($input_name[1],'[id:');
 					$idPartB = strpos($input_name[1],']',$idPartA);
 					$customTrackingID = substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4);
-					$current_field = str_replace(' ','_', $customTrackingID );
+					$current_field = cf_sanitize_ids( $customTrackingID );
 					
 					$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
 				} else{
-					$current_field = str_replace(' ','_',$input_name[1]);
+					$current_field = cf_sanitize_ids($input_name[1]);
 					$customTrackingID='';
 				}
 
@@ -283,7 +283,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	// FIRST into the database is required!
 	//
 	
-	$subID = ( get_option('cforms'.$no.'_tellafriend')=='2' && !$send2author )?'noid':write_tracking_record($no,$field_email);
+	$subID = ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' && !$send2author )?'noid':write_tracking_record($no,$field_email);
 		
 	//
 	// Files uploaded??
@@ -314,9 +314,9 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	$replyto = preg_replace( array('/;|#|\|/'), array(','), stripslashes(get_option('cforms'.$no.'_email')) );
 
 	// multiple recipients? and to whom is the email sent?
-	if ( get_option('cforms'.$no.'_tellafriend')=='2' ){
+	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' && $track['send2author']=='1'){
 			$to = $wpdb->get_results("SELECT U.user_email FROM $wpdb->users as U, $wpdb->posts as P WHERE P.ID = {$_POST['comment_post_ID']} AND U.ID=P.post_author");
-			$to = $replyto =  ($to[0]->user_email<>'')?$to[0]->user_email:$replyto;			
+			$to = $replyto =  ($to[0]->user_email<>'')?$to[0]->user_email:$replyto;
 	}
 	else if ( $to_one <> "-1" ) {
 			$all_to_email = explode(',', $replyto);
@@ -336,9 +336,10 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	//
 	$eol = "\n";
 
-	if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+	$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
+	if ( $frommail=='' )
 		$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
-	
+
 	$headers = "From: ". $frommail . $eol;
 	$headers.= "Reply-To: " . $field_email . $eol;
 
@@ -461,7 +462,9 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			  // send copy or notification?
 		    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
 		    {
-						if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+
+						$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
+						if ( $frommail=='' )
 							$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 						
 						// HTML message part?

@@ -2,6 +2,26 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.5
+
+*) feature: better custom-files support (CSS, CAPTCHA) to outwit the short comings of 
+	the WP auto update feature that removes/overwrites custom files
+	*ALL custom files** should go into "/plugins/cforms-custom"
+*) feature: added/changed default way of referencing forms, now: <!--cforms name="XYZ"-->
+	for better transparency and persistence (when deleting forms)
+*) feature: WP comment feature: extra admin notification option available now
+*) bugfix: radio option ID != label "for=", now they match up
+*) bugfix: fixed 'waiting' message while submitting (escaped characters & styling)
+*) bugfix: fixed RoleManager support for the new & enhanced tracking page
+*) bugfix: fixed HTML tags in checkbox group display text (wizard dialog)
+*) bugfix: fixed HTML tags in checkbox group display text (in form email)
+*) other: enhanced sanitizing of custom IDs for input fields
+*) other: added {Referer} & {PostID}
+*) other: enhanced XML download format
+*) other: replaced all deprecated get_settings()
+*) feature: added the possibility to change the FROM: address to fake the user's
+	this is not recommended, but a widely asked for 'feature', use at your own risk
+
 WHAT's NEW in cformsII - v8.4.2
 
 *) bugfix: date picker field would be greyed out even if enabled in global settings

@@ -7,16 +7,15 @@ please see cforms.php for more information
 load_plugin_textdomain('cforms');
 
 $plugindir   = dirname(plugin_basename(__FILE__));
-$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
+$cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 		
 ### Check Whether User Can Manage Database
-if(!current_user_can('manage_cforms') && !current_user_can('track_cforms')) {
+if(!current_user_can('track_cforms'))
 	die(__('Access Denied','cforms'));
-}
 
 
 // if all data has been erased quit

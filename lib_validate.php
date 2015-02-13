@@ -57,11 +57,11 @@ for($i = 1; $i <= $field_count; $i++) {
 			if ( strpos($input_name[1],'[id:')!==false ){
 				$idPartA = strpos($input_name[1],'[id:');
 				$idPartB = strpos($input_name[1],']',$idPartA);
-				$current_field = $_REQUEST[ str_replace(' ','_', substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4) ) ];
+				$current_field = $_REQUEST[ cf_sanitize_ids( substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4) ) ];
 				
 				$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
 			} else
-				$current_field = $_REQUEST[ str_replace(' ','_',$input_name[1]) ];
+				$current_field = $_REQUEST[ cf_sanitize_ids($input_name[1]) ];
 			
 			if ( is_array($current_field) )
 				$current_field = $current_field;

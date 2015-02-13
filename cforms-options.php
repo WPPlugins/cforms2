@@ -7,7 +7,7 @@
 load_plugin_textdomain('cforms');
 
 $plugindir   = dirname(plugin_basename(__FILE__));
-$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
+$cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### Check Whether User Can Manage Database
 if(!current_user_can('manage_cforms'))
@@ -763,8 +763,12 @@ if( strlen($fd)<=2 ) {
 	
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_commentrep" name="cforms_commentrep" <?php if( get_option('cforms'.$no.'_tellafriend')=='2' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentrep"><strong><?php _e('Enable this form to optionally (user determined) act as a WP comment form', 'cforms') ?></strong></label>
-						<?php if( get_option('cforms'.$no.'_tellafriend')=='2' ) : ?>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_commentrep" name="cforms_commentrep" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentrep"><strong><?php _e('Enable this form to optionally (user determined) act as a WP comment form', 'cforms') ?></strong></label></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_commentXnote" name="cforms_commentXnote" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),1,1)=='1' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentXnote"><strong><?php _e('Extra comment notification (check your autoresponder setting, too!)', 'cforms') ?></strong></label>
+						<?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) : ?>
 							<br />
 							<p><a class="infobutton" href="#" name="it6"><?php _e('<em>Tell a friend</em> or <em>WP comment</em>? &raquo;', 'cforms'); ?></a></p>
 							<p><a class="infobutton" href="#" name="it7"><?php _e('Important additional configuration requirements &raquo;', 'cforms'); ?></a></p>
@@ -772,13 +776,13 @@ if( strlen($fd)<=2 ) {
 					</div>
 				</div>
 				
-					<?php if( get_option('cforms'.$no.'_tellafriend')=='2' ) : ?>
+					<?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) : ?>
 
 							<p class="infotxt ex" id="it6">
 							<?php echo sprintf(__('This feature and T-A-F (above) are mutually exclusive. If you need both features, please create a new form for T-A-F.<br />Again, see the <a href="%s" %s>help section</a> on proper use.', 'cforms'),'?page='. $plugindir.'/cforms-help.php#commentrep','onclick="setshow(19)"'); ?>
 							</p>
 							<p class="infotxt ex" id="it7">
-							<?php echo sprintf(__('Please see the extended <a href="%s" %s>WP comment options under <em>Global Settings</em></a> for additional configuration requirements. Especially concerning Ajax comment submission!', 'cforms'),'?page='. $plugindir.'/cforms-global-settings.php#wpcomment','onclick="setshow(19)"'); ?>
+							<?php echo sprintf(__('Please see the extended <a href="%s" %s>WP comment options under <em>Global Settings</em></a> for additional configuration requirements. Especially concerning Ajax comment submission! Further, if you enable \'extra comment notification\' make sure you disable the autoresponder, unless you want to thank the user for his/her comment ;-) !', 'cforms'),'?page='. $plugindir.'/cforms-global-settings.php#wpcomment','onclick="setshow(19)"'); ?>
 							</p>
 						
 					<?php endif; ?>

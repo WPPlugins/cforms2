@@ -7,7 +7,7 @@ load_plugin_textdomain('cforms');
 @session_start();
 
 $plugindir   = dirname(plugin_basename(__FILE__));
-$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
+$cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
@@ -457,8 +457,8 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 					$img = "ts=test&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
 					
-					$fonts = '<select name="cforms_cap_f" id="cforms_cap_f">'.cf_get_files('captchafonts',$f).'</select>';
-					$backgrounds = '<select name="cforms_cap_b" id="cforms_cap_b">'.cf_get_files('captchabg',$bg).'</select>';
+					$fonts = '<select name="cforms_cap_f" id="cforms_cap_f">'.cf_get_files('captchafonts',$f,'ttf').'</select>';
+					$backgrounds = '<select name="cforms_cap_b" id="cforms_cap_b">'.cf_get_files('captchabg',$bg,'gif').'</select>';
 
 				?>
 
@@ -627,22 +627,36 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 </div>
 
 <?php
-function cf_get_files($dir,$currentfile){
+function cf_get_files($dir,$currentfile,$ext){
+
 	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__));
-	$presetsdir		= $fullplugindir.'/'.$dir.'/';
+	$presetsdir		= $fullplugindir.'/../cforms-custom';
 	$list 			= '';
 	$allfiles		= array();
+
+	if ( file_exists($presetsdir) ){
+
+		$list .= '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** ' .__('custom files','cforms'). ' ***&nbsp;&nbsp;</option>';
+			
+		if ($handle = opendir($presetsdir)) {
+		    while (false !== ($file = readdir($handle))) {
+		        if (strpos($file,$ext) && $file != "." && $file != ".." && filesize($presetsdir.'/'.$file) > 0)
+					$list .= '<option value="../../cforms-custom/'.$file.'"'.(('../../cforms-custom/'.$file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
+		    }
+		    closedir($handle);
+		}
 	
+		$list .= '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** ' .__('cform css files','cforms'). ' ***&nbsp;&nbsp;</option>';
+	}
+	
+	$presetsdir		= $fullplugindir.'/'.$dir.'/';
 	if ($handle = opendir($presetsdir)) {
 	    while (false !== ($file = readdir($handle))) {
-	        if ($file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
-				array_push($allfiles,$file);
+	        if (strpos($file,$ext) && $file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
+				$list .= '<option value="'.$file.'"'.(($file==$currentfile)?' style="background:#fbd0d3" selected="selected"':'').'>' .$file. '</option>';
 	    }
 	    closedir($handle);
 	}
-	sort($allfiles);
-	foreach( $allfiles as $file )
-		$list .= '<option value="'.$file.'"'.(($file==$currentfile)?' selected="selected"':'').'>' .$file. '</option>';
 		
     return ($list=='')?'<li>'.__('Not available','cforms').'</li>':$list;
 }

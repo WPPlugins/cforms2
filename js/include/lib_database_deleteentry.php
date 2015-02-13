@@ -2,7 +2,7 @@
 
 require_once('../../../../../wp-config.php');
 
-if ( !current_user_can('edit_users') )
+if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
 
 global $wpdb;

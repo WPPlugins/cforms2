@@ -27,11 +27,11 @@ function my_cforms_action($cformsdata) {
 	
 		// Do something with the data or not, up to you
 		$form['Your Name'] = 'Mr./Mrs. '.$form['Your Name'];
-		
-		// Send to 3d party or do something else
-		@mail('your@email.com', 'cforms my_action test', implode(', ',$form), 'From: your@blog.com');	
-		
+				
 	}
+
+	// Send to 3d party or do something else
+	@mail('your@email.com', 'cforms my_action test', print_r($form,1), 'From: your@blog.com');	
 	
 }
 

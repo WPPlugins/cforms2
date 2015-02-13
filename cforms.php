@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.4.2
+Version: 8.5
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,20 +12,34 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.4.2
+WHAT's NEW in cformsII - v8.5
 
-*) bugfix: date picker field would be greyed out even if enabled in global settings
-*) bugfix: check box group label ID <> input field ID, broke xHTML strict
-*) bugfix: fixed support for special characters on the "Tracking" page (Viewing)
-*) bugfix: fixed support for special characters on the "Tracking" page (Downloading)
+*) feature: better custom-files support (CSS, CAPTCHA) to outwit the short comings of 
+	the WP auto update feature that removes/overwrites custom files
+	*ALL custom files** should go into "/plugins/cforms-custom"
+*) feature: added/changed default way of referencing forms, now: <!--cforms name="XYZ"-->
+	for better transparency and persistence (when deleting forms)
+*) feature: WP comment feature: extra admin notification option available now
+*) bugfix: tracking: fixed filter by form name
+*) bugfix: radio option ID != label "for=", now they match up
+*) bugfix: fixed 'waiting' message while submitting (escaped characters & styling)
+*) bugfix: fixed RoleManager support for the new & enhanced tracking page
+*) bugfix: fixed HTML tags in checkbox group display text (wizard dialog)
+*) bugfix: fixed HTML tags in checkbox group display text (in form email)
+*) other: enhanced sanitizing of custom IDs for input fields
+*) other: added {Referer} & {PostID}
+*) other: enhanced XML download format
+*) other: replaced all deprecated get_settings()
+*) feature: added the possiblity to change the FROM: address to fake the user's
+	this is not recommended, but a widely asked for 'feature', use at your own risk
 
 */
-$localversion = '8.4.2';
+$localversion = '8.5';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
 $plugindir   = dirname(plugin_basename(__FILE__));
-$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
+$cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 global $wpdb;
 
@@ -105,7 +119,7 @@ function cforms($args = '',$no = '') {
 	}
 
 
-	if ( get_option('cforms'.$no.'_tellafriend')=='2' && $send2author ) ### called from lib_WPcomments ?
+	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' && $send2author ) ### called from lib_WPcomments ?
 		return $all_valid;
 
 
@@ -113,7 +127,7 @@ function cforms($args = '',$no = '') {
 	### paint form
 	### 
 	$success=false;
-	if ( isset($_GET['cfemail']) && get_option('cforms'.$no.'_tellafriend')=='2' ){ ###  fix for WP Comment (loading after redirect)
+	if ( isset($_GET['cfemail']) && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ){ ###  fix for WP Comment (loading after redirect)
 		$usermessage_class = ' success';
 		$success=true;
 		if ( $_GET['cfemail']=='sent' )
@@ -159,7 +173,7 @@ function cforms($args = '',$no = '') {
 		$action = get_option('cforms'.$no.'_action_page');
 		$alt_action=true;
 	}
-	else if( get_option('cforms'.$no.'_tellafriend')=='2' )
+	else if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' )
 		$action = $cforms_root . '/lib_WPcomment.php'; ### re-route and use WP comment processing
  	else
 		$action = $_SERVER['REQUEST_URI'] . '#usermessage'. $no . $actiontarget;
@@ -227,7 +241,7 @@ function cforms($args = '',$no = '') {
 		
 			    default:				    
     				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-					$custom_error .= (get_option('cforms'.$no.'_customnames')=='1')?str_replace(' ','_',$input_name[1]):'cf'.$no.'_field_'.$i;
+					$custom_error .= (get_option('cforms'.$no.'_customnames')=='1')?cf_sanitize_ids($input_name[1]):'cf'.$no.'_field_'.$i;
 					$custom_error .= '$#$'.$fielderr.'|';
 	    			break;
 		    }
@@ -297,12 +311,12 @@ function cforms($args = '',$no = '') {
 			if ( strpos($field_name,'[id:')!==false ){
 				$idPartA = strpos($field_name,'[id:');
 				$idPartB = strpos($field_name,']',$idPartA);
-				$input_id = $input_name = str_replace(' ','_', substr($field_name,$idPartA+4,($idPartB-$idPartA)-4) ); 
+				$input_id = $input_name = cf_sanitize_ids( substr($field_name,$idPartA+4,($idPartB-$idPartA)-4) ); 
 				
 				$field_name = substr_replace($field_name,'',$idPartA,($idPartB-$idPartA)+1);
 				
 			} else
-				$input_id = $input_name = str_replace(' ','_', $field_name);
+				$input_id = $input_name = cf_sanitize_ids($field_name);
 			
 		} else
 			$input_id = $input_name = 'cf'.$no.'_field_'.$i;
@@ -650,7 +664,7 @@ function cforms($args = '',$no = '') {
 						else						
 							$field .= $nttt . $tab .
 								  '<input' . $readonly.$disabled . ' type="radio" id="'. $input_id .'-'. $id . '" name="'.$input_name.'" value="'.$opt[1].'"'.$checked.' class="cf-box-b'.(($second)?' cformradioplus':'').'"'.$fieldTitle.'/>'.
-								  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>";
+								  '<label' . $labelIDx . ' for="'. $input_id .'-'. ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>";
 											
 						$second = true;
 					}
@@ -703,7 +717,7 @@ function cforms($args = '',$no = '') {
 	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).substr(get_option('cforms'.$no.'_showpos'),4,1).$custom_error;
 
 	if ( get_option('cforms'.$no.'_tellafriend')>0 ){
-		if ( get_option('cforms'.$no.'_tellafriend')==2 ) 
+		if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)==2 ) 
 			$nono = ''; else $nono = $no;
 			
 		$content .= $nttt . '<input type="hidden" name="comment_post_ID'.$nono.'" id="comment_post_ID'.$nono.'" value="' . ( isset($_GET['pid'])? $_GET['pid'] : get_the_ID() ) . '"/>' . 
@@ -784,25 +798,43 @@ function cforms_style() {
 
 ### replace placeholder by generated code
 function cforms_insert( $content ) {
-	global $post;
-
-	if ( strpos($content,'<!--cforms')!==false ) {  ### only if form tag is present!
+	global $post; $newcontent='';
+	
+	if ( ($a=strpos($content,'<!--cforms'))!==false ) {  ### only if form tag is present!
 
 		$forms = get_option('cforms_formcount');
-	
-		for ($i=1;$i<=$forms;$i++) {
-			if($i==1) {
-		  		if(preg_match('#<!--cforms1?-->#', $content) && check_for_taf('',$post->ID) )
-		   			$content = preg_replace('/(<p>)?<!--cforms1?-->(<\/p>)?/', cforms('').'$1$2', $content);
-			} else {
-		 		if(preg_match('#<!--cforms'.$i.'-->#', $content) && check_for_taf($i,$post->ID) )
-					$content = preg_replace('/(<p>)?<!--cforms'.$i.'-->(<\/p>)?/', cforms('',$i).'$1$2', $content);
-			}
-  			$content = str_replace('<p></p>','',$content);
-		}
 
-	}	
-	return $content;
+		$fns = array();
+		for ($i=0;$i<$forms;$i++) {
+			$no = ($i==0)?'':($i+1);
+			$fns[sanitize_title_with_dashes(get_option('cforms'.$no.'_fname'))] = $i+1;
+		}
+		
+		$last=0;
+		while( $a !== false ){
+			$b = strpos($content,'-->',$a);
+
+			$Fid = substr($content,$a+10,($b-$a-10));
+			$Fname = '';
+			if ( ($fQ=strpos($Fid,'"'))!==false )
+				$Fname = sanitize_title_with_dashes(substr( $Fid, $fQ+1, strpos($Fid,'"',$fQ+1)-$fQ-1 ));
+
+			$newcontent .= substr($content,$last,$a-$last);
+
+			if( $Fname !== '' )
+				$newcontent .= cforms('',$fns[$Fname]);
+			else
+				$newcontent .= cforms('',$Fid);
+			
+			$a = strpos($content,'<!--cforms',$b);
+			$last = $b+3;
+		}
+		$newcontent .= substr($content,$last); 
+
+		return $newcontent;
+	}
+	else
+		return $content;
 }
 
 ### build field_stat string from array (for custom forms)
@@ -824,6 +856,8 @@ function build_fstat($fields) {
 function insert_cform($no='') {	
 	global $post;
 
+	$no = check_form_name($no);
+
 	if ( isset($_GET['pid']) )
 		$pid = $_GET['pid'];
 	else if ($post->ID == 0)
@@ -840,6 +874,8 @@ function insert_cform($no='') {
 ### inserts a custom cform anywhere you want
 function insert_custom_cform($fields='',$no='') { 
 	global $post;
+
+	$no = check_form_name($no);
 	
 	if ( isset($_GET['pid']) )
 		$pid = $_GET['pid'];
@@ -852,6 +888,20 @@ function insert_custom_cform($fields='',$no='') {
 		cforms($fields,$no.'+');
 	else
 		echo check_for_taf($no,$pid)?cforms($fields,$no.'+'):''; 
+}
+
+### check form names/id's
+function check_form_name($no) {
+
+	if( is_numeric($no) ) return $no;
+
+	$forms = get_option('cforms_formcount');
+
+	for ($i=0;$i<$forms;$i++) {
+		$no2 = ($i==0)?'':($i+1);
+		if ( stripslashes(get_option('cforms'.$no2.'_fname')) == $no )
+			return $no2;
+	}
 }
 
 ### check if t-f-a is set
@@ -1049,7 +1099,7 @@ if (function_exists('add_action')){
 	### other admin stuff
 	if ( $admin ) {
 		require_once(dirname(__FILE__) . '/lib_functions.php');
-		register_activation_hook(__FILE__, 'cforms_init');
+		add_action('activate_cforms/cforms.php', 'cforms_init');
 		add_action('admin_menu', 'cforms_menu');
 	}
 

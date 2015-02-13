@@ -39,7 +39,6 @@ function get_captcha_uri() {
 	return "&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
 }
 
-
 ### captcha random code
 function rc() {
 	$captcha = get_option('cforms_captcha_def'); 
@@ -54,6 +53,14 @@ function rc() {
 		$Code .= substr($src, mt_rand(0, $srclen), 1);
 	
 	return $Code;
+}
+
+### sanitize label ID's
+function cf_sanitize_ids($string) {
+	if ( function_exists('sanitize_title_with_dashes') )
+    	return sanitize_title_with_dashes($string);
+	else
+		return str_replace(' ','_',$string);
 }
 
 ### strip stuff
@@ -86,7 +93,7 @@ function write_tracking_record($no,$field_email){
 
 		if ( get_option('cforms_database') == '1'  ) {
 
-			$page = (get_option('cforms'.$no.'_tellafriend')=='2')?$_POST['cforms_pl'.$no]:get_current_page(); // WP comment fix
+			$page = (substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2')?$_POST['cforms_pl'.$no]:get_current_page(); // WP comment fix
 
 			$wpdb->query("INSERT INTO $wpdb->cformssubmissions (form_id,email,ip,sub_date) VALUES ".
 						 "('" . $no . "', '" . $field_email . "', '" . cf_getip() . "', '".gmdate('Y-m-d H:i:s', current_time('timestamp'))."');");
@@ -151,7 +158,7 @@ function check_default_vars($m,$no) {
 		$time = gmdate(get_option('time_format'), current_time('timestamp'));
 		$page = get_current_page();
 				
-		if ( get_option('cforms'.$no.'_tellafriend')=='2' ) // WP comment fix
+		if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) // WP comment fix
 			$page = $permalink;
 
 		$find = $wpdb->get_row("SELECT p.post_title, p.post_excerpt, u.display_name FROM $wpdb->posts AS p LEFT JOIN ($wpdb->users AS u) ON p.post_author = u.ID WHERE p.ID='$pid'");
@@ -159,6 +166,8 @@ function check_default_vars($m,$no) {
 		if ( $wp_db_version >= 3440 ) //&& function_exists( 'wp_get_current_user' )
 			$CurrUser = wp_get_current_user();
 		
+		$m  = str_replace( '{Referer}',		$_SERVER['HTTP_REFERER'], $m );
+		$m  = str_replace( '{PostID}',		$pid, $m );
 		$m 	= str_replace( '{Form Name}',	get_option('cforms'.$no.'_fname'), $m );
 		$m 	= str_replace( '{Page}',		$page, $m );
 		$m 	= str_replace( '{Date}',		$date, $m );

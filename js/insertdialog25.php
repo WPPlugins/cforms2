@@ -24,7 +24,7 @@ $tinyURI = substr($wwwURI,0,$x) . '/wp-includes/js/tinymce';
 
 $a = substr($filedir, strpos($filedir,"{$IIS}wp-content{$IIS}plugins{$IIS}"));
 $plugindir = substr($a , 0, strpos($a,"{$IIS}js") );
-$pluginURL = get_settings('siteurl') . str_replace('\\','/',$plugindir);
+$pluginURL = get_option('siteurl') . str_replace('\\','/',$plugindir);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -33,10 +33,11 @@ $pluginURL = get_settings('siteurl') . str_replace('\\','/',$plugindir);
 	<script language="javascript" type="text/javascript" src="<?php echo $tinyURI; ?>/tiny_mce_popup.js"></script>
 	<script language="javascript" type="text/javascript" src="<?php echo $tinyURI; ?>/utils/mctabs.js"></script>
 	<script language="javascript" type="text/javascript" src="<?php echo $tinyURI; ?>/utils/form_utils.js"></script>
+
 	<script language="javascript" type="text/javascript">
 	<!--
 
-	tinyMCEPopup.onInit.add(function(){window.setTimeout(function(){document.getElementById('nodename').focus();},500);});
+	tinyMCEPopup.onInit.add( function(){window.setTimeout(function(){document.getElementById('nodename').focus();},500);} );
 
 	<?php
 	$fns = ''; $options = '';
@@ -56,7 +57,7 @@ $pluginURL = get_settings('siteurl') . str_replace('\\','/',$plugindir);
 	
 	function insertSomething() {
 		no  = document.forms[0].nodename.value;		
-		html = '<span id="cf'+no+'" class="mce_plugin_cforms_img">'+formnames[no-1]+'</span>';
+		html = '<span title="'+formnames[no-1]+'" class="mce_plugin_cforms_img">'+formnames[no-1]+'</span>';
 	
 		tinyMCEPopup.execCommand("mceBeginUndoLevel");
 		tinyMCEPopup.execCommand('mceInsertContent', false, html);

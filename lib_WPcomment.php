@@ -214,6 +214,10 @@ if ( $isAjaxWPcomment ){
 			setcookie('comment_author_email_' . COOKIEHASH, $comment->comment_author_email, time() + 30000000, COOKIEPATH, COOKIE_DOMAIN);
 			setcookie('comment_author_url_' . COOKIEHASH, clean_url($comment->comment_author_url), time() + 30000000, COOKIEPATH, COOKIE_DOMAIN);
 		}
+
+		### send a notification if required
+		if ( get_option('cforms'.$no.'_tellafriend')=='21' )
+			cforms( '',$no );
 		
 		$location = ( empty($_POST['redirect_to'] ) ? get_permalink($_POST['comment_post_ID']).$cfpre.'cfemail=posted'.'#cforms'.$no.'form' : $_POST['redirect_to'] );
 		$location = apply_filters('comment_post_redirect', $location, $comment);

@@ -8,7 +8,7 @@ load_plugin_textdomain('cforms');
 
 $plugindir		= dirname(plugin_basename(__FILE__));
 $fullplugindir	= ABSPATH . 'wp-content/plugins/' . $plugindir;
-$cforms_root	= get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
+$cforms_root	= get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
@@ -107,7 +107,8 @@ if(!empty($_POST['save_css'])){
 								<td align="center">				
 									<?php // include all css files
 										$d   = $fullplugindir.'/styling';
-						
+										$dCustom = $fullplugindir.'/../cforms-custom';
+										
 										$exists = file_exists($d);
 										if ( $exists == false )
 											echo '<p><strong>' . __('Please make sure that the <code>/styling</code> folder exists in the cforms plugin directory!', 'cforms') . '</strong></p>';
@@ -115,26 +116,45 @@ if(!empty($_POST['save_css'])){
 										else {
 											?>
 											<select style="cursor:pointer;" name="style"><?php
-							
+
+
+												if (file_exists($dCustom)){
+													echo '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** '.__('custom css files','cforms').' ***&nbsp;&nbsp;</option>';
+	
+													### customer CSS files
+													$allcustomCSS = array();
+													$dir = opendir($dCustom);
+													while ( $dir && ($f = readdir($dir)) ) {
+														if( eregi("\.css$",$f) ){
+															array_push($allcustomCSS, $f);
+														}
+													}												
+													sort($allcustomCSS);
+													foreach ( $allcustomCSS as $f ) {
+														if( $f==$style )
+														    	echo '<option style="background:#fbd0d3" selected="selected">'.$f.'</option>'."\n";
+														else
+																echo '<option value="../../cforms-custom/'.$f.'">'.$f.'</option>';																		
+													}
+	
+													echo '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** '.__('cform css files','cforms').' ***&nbsp;&nbsp;</option>';
+												}
+
+												### core CSS files
 												$allCSS = array();
 												$dir = opendir($d);
 												while ( $dir && ($f = readdir($dir)) ) {
-												
 													if( eregi("\.css$",$f) && !eregi("calendar\.css$",$f) ){
 														array_push($allCSS, $f);
 													}
-
 												}
-
 												sort($allCSS);
 												foreach ( $allCSS as $f ) {
-												
 													if( $f==$style )
-													    	echo '<option selected="selected">'.$f.'</option>'."\n";
+													    	echo '<option style="background:#fbd0d3" selected="selected">'.$f.'</option>'."\n";
 													else
-															echo '<option>'.$f.'</option>';																		
+															echo '<option value="'.$f.'">'.$f.'</option>';																		
 												}
-												
 												
 											?></select>
 									<?php } ?>																				

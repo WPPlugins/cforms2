@@ -83,7 +83,7 @@ function insert_cforms_script() {
 		$forms = get_option('cforms_formcount');	
 		for ($i=0;$i<$forms;$i++) {
 			$no = ($i==0)?'':($i+1);
-			$options .= '<option value=\"'.$no.'\">'.get_option('cforms'.$no.'_fname').'</option>';
+			$options .= '<option value=\"'.sanitize_title_with_dashes(get_option('cforms'.$no.'_fname')).'\">'.get_option('cforms'.$no.'_fname').'</option>';
 		}
 
 		$fns = getAllformNames();			
@@ -133,7 +133,7 @@ function insert_cforms_script() {
 		el.removeChild(document.getElementById("cformsins"));
 	}							
 	function insertSomething(){
-		buttonsnap_settext('<!--cforms'+document.getElementById("cfselect").value+'-->');
+		buttonsnap_settext('<!--cforms name="'+document.getElementById("cfselect").value+'"-->');
 		//edInsertContent(edCanvas, '<!--cforms'+document.getElementById("cfselect").value+'-->');
 		closeInsert();
 	}							

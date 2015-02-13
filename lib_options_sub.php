@@ -23,7 +23,7 @@
 				$disabled = 0;
 				$readonly = 0;
 
-				if( in_array($type, array('cauthor','email','url','comment','send2author')) && !(get_option('cforms'.$no.'_tellafriend')=='2') ){
+				if( in_array($type, array('cauthor','email','url','comment','send2author')) && !(substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2') ){
 					$allgood = $WPc?false:true;
 					$usermsg .= '<span class="exMsg">'.__('WP comment form fields only supported when <em>WP comment feature</em> turned on!', 'cforms').'</span>';
 					$WPc=true;
@@ -99,7 +99,7 @@
 */
 	update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n').($_REQUEST['cforms_jump']?'y':'n') );
 
-	update_option('cforms'.$no.'_fname',    preg_replace(array("/\\\+/",'/\//'), array("\\",'-'),$_REQUEST['cforms_fname']) );
+	update_option('cforms'.$no.'_fname',    preg_replace(array('/\\\+/','/\//','/"/'), array('\\','-','\''), $_REQUEST['cforms_fname']) );
 	update_option('cforms'.$no.'_csubject', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']).'$#$'.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_ccsubject']) );
 	update_option('cforms'.$no.'_cmsg',     preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg']));
 	update_option('cforms'.$no.'_cmsg_html',preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg_html']));
@@ -138,7 +138,7 @@
 		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') );
 	
 	if ( isset($_REQUEST['cforms_commentrep']) )
-		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_commentrep']?'2':'0') );
+		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_commentrep']?'2':'0').($_REQUEST['cforms_commentXnote']?'1':'0') );
 	
 	update_option('cforms'.$no.'_dashboard',	($_REQUEST['cforms_dashboard']?'1':'0') );
 

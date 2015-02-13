@@ -221,7 +221,8 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cforms_errorLI,
 #cforms_errorINS,
 #cforms_jump,
-#cforms_smtp_onoff		{ width:16px; margin-top:4px; background:none; border:none; }
+#cforms_smtp_onoff,
+#cforms_commentXnote		{ width:16px; margin-top:4px; background:none; border:none; }
 
 * html #cforms_popup1,
 * html #cforms_popup2,
@@ -254,7 +255,8 @@ input.formupd		{ margin:13px 0 0 4px; }
 * html #cforms_errorLI,
 * html #cforms_errorINS,
 * html #cforms_jump,
-* html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
+* html #cforms_smtp_onoff,
+* html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 *+html #cforms_popup1,
 *+html #cforms_popup2,
@@ -287,7 +289,8 @@ input.formupd		{ margin:13px 0 0 4px; }
 *+html #cforms_errorLI,
 *+html #cforms_errorINS,
 *+html #cforms_jump,
-*+html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
+*+html #cforms_smtp_onoff,
+*+html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 #cforms_smtp_port	{ width:3em; }
 

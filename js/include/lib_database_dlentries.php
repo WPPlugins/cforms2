@@ -2,7 +2,7 @@
 
 require_once('../../../../../wp-config.php');
 
-if ( !current_user_can('edit_users') )
+if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
 
 ### mini firewall
@@ -28,8 +28,27 @@ $sortOrder = $_GET['sortOrder'];
 $qtype = $_GET['qtype'];
 $query = $_GET['query'];
 
+### get form id from name
+$query = str_replace('*','',$query);
+if ( $qtype == 'form_id' && $query <> '' ){
+
+	$form_id = false;
+	$forms = get_option('cforms_formcount');	
+
+	for ($i=0;$i<$forms;$i++) {
+		$no = ($i==0)?'':($i+1);
+
+		if ( preg_match( '/'.$query.'/i', get_option('cforms'.$no.'_fname') ) ){
+			$form_id = $no;
+		}
+	}
+	$query = ( !$form_id )?'$%&/':$form_id;
+}else{
+	$query = '%'.$query.'%';
+}
+
 if ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
-	$where = "AND $qtype LIKE '%$query%'";
+	$where = "AND $qtype LIKE '$query'";
 else
 	$where = '';
 
@@ -101,7 +120,7 @@ function getCSVTAB($arr,$format='csv'){
 function getXML($arr){
 	global $fnames;
 
-	$xml = "<?xml version=\"1.0\"?>\n";
+	$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<entries>\n";
 	
 	$sub_id ='';
 	foreach ($arr as $entry) {
@@ -120,7 +139,7 @@ function getXML($arr){
 		$xml .= "<data><![CDATA[".utf8_decode( stripslashes($entry->field_val) )."]]></data>\n";
 	}
 	if($sub_id<>'')
-	 $xml .= "</entry>\n";
+	 $xml .= "</entry>\n</entries>\n";
 	return $xml;
 }
 ?>

@@ -371,7 +371,11 @@ div.failure {
 	display:block;
 	background:#FFDFDF url(li-err-bg.png) repeat!important;
 }
-
+div.waiting {
+	background:#F9F9F9;
+	color:#AAAAAA;
+	display:block;
+}
 /*                                                    */
 /*   formatting for invalid user inputs               */
 /*                                                    */

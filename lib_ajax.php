@@ -314,6 +314,11 @@ function cforms_submitcomment($content) {
 		require_once (dirname(__FILE__) . '/lib_WPcomment.php');
 
 		if ($WPsuccess){
+
+			### send a notification if required
+			if ( get_option('cforms'.$no.'_tellafriend')=='21' )
+				ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments);
+
 			$hide='';
 			// redirect to a different page on suceess?
 			if      ( get_option('cforms'.$no.'_redirect')==1 ) return get_option('cforms'.$no.'_redirect_page');
@@ -329,8 +334,15 @@ function cforms_submitcomment($content) {
 		
 	}
 
+	return ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments);
 
-	
+} //function
+
+
+function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments){
+
+	global $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL, $wp_locale;
+
 	//
 	//reply to all email recipients
 	//		
@@ -358,7 +370,6 @@ function cforms_submitcomment($content) {
 	//
 	$subID = write_tracking_record($no,$field_email);
 
-
 	//
 	// ready to send email
 	// email header 
@@ -369,7 +380,9 @@ function cforms_submitcomment($content) {
 	$fmessage='';
 	
 	$eol = "\n";
-	if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+
+	$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
+	if ( $frommail=='' )
 		$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 	
 	$headers = "From: ". $frommail . $eol;
@@ -448,7 +461,8 @@ function cforms_submitcomment($content) {
 	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
 	    {
 
-					if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+					$frommail = check_cust_vars(stripslashes(get_option('cforms'.$no.'_fromemail')),$track,$no);
+					if ( $frommail=='' )
 						$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 					
 					// HTML message part?
@@ -565,8 +579,7 @@ function cforms_submitcomment($content) {
 	    return $pre . $err .'|!!!';
 	}
 
-
-} //function
+}
 
 
 //
