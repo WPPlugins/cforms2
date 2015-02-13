@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.51
+Version: 7.52
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,24 +12,15 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-***
-*** PLEASE NOTE UPDATED "WP comment feature" code snippet, check with the HELP page
-***
-
-WHAT's NEW in cforms II - v7.51
-
-*) bugfix: WP comment feature: "comment in moderation" wasn't displayed properly
-*) bugfix: CAPTCHA reload didn't appreciate custom settings
-*) bugfix: fixed "values" for checkboxes (Help! has been updated, too)
-	if no value provided, 'X' is being used to indicate a checked box
-	if a value is given, then that value is being used in the admin email
-*) other: added <Line Break> capability to radio boxes!
-*) other: REGEXP Validation: if present, validation *WILL* happen regardless of 'is required setting'
-
+WHAT's NEW in cforms II - v7.52
+*) bugfix: fixed widget support (xHTML compliant again)
+*) bugfix: WP comment PHP session mgmt fixed (CAPTCHA issue)
+*) bugfix: dialog stalls: admin UI error (dialog) when only label is given for a single input field
+*) bugfix: improved session mgmt for WP comments feature
 
 */
 
-$localversion = '7.51';
+$localversion = '7.52';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -1864,13 +1855,11 @@ function widget_cforms_init() {
 	
 	function widget_cforms($args) {
 		extract($args);
-		
-		echo $before_widget;
-		
 		preg_match('/^.*widgetcform([^"]*)".*$/',$before_widget,$form_no);
-
 		$no = ($form_no[1]=='0')?'':(int)($form_no[1]+1);
-		echo $before_widget . "<!--$no-->" . insert_cform($no) . $after_widget;
+		echo $before_widget . "<!--$no-->";
+		insert_cform($no);
+		echo $after_widget;
 	}
 
 	for ( $i=0;$i<get_option('cforms_formcount');$i++ ) {
@@ -1880,7 +1869,7 @@ function widget_cforms_init() {
 		$url = 'url('.$cforms_root.'/images/cfii.gif) no-repeat right 1px;';
 		
 		$nodisp = ($i==0)?'default':'#'.($i+1);
-		register_sidebar_widget('<span style="line-height:1.2em;padding:5px;display:block;height:31px;width:94%;position:relative; top:-1px; left:0;background:'.$url.'">cforms II ('.$nodisp.')<br />&raquo;'.$form.'</span>', 'widget_cforms','widgetcform'.$i);
+		register_sidebar_widget('<span style="line-height:1.2em;padding:5px;display:block;height:31px;width:94%;position:relative; top:-1px; left:0;background:'.$url.'">cformsII ('.$nodisp.')<br />&raquo;'.$form.'</span>', 'widget_cforms','widgetcform'.$i);
 	}
 
 }

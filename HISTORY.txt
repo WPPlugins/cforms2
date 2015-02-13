@@ -2,6 +2,12 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cforms II - v7.52
+*) bugfix: fixed widget support (xHTML compliant again)
+*) bugfix: WP comment PHP session mgmt fixed (CAPTCHA issue)
+*) bugfix: dialog stalls: admin UI error (dialog) when only label is given for a single input field
+*) bugfix: improved session mgmt for WP comments feature
+
 WHAT's NEW in cforms II - v7.51
 *) bugfix: WP comment feature: "comment in moderation" wasn't displayed properly
 *) bugfix: CAPTCHA reload didn't appreciate custom settings

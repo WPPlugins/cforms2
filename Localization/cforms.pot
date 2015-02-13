@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-02-17 18:37+0100\n"
+"POT-Creation-Date: 2008-02-25 07:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3328,27 +3328,27 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: cforms.php:478 lib_nonajax.php:183
+#: cforms.php:473 lib_nonajax.php:183
 msgid "Q&A"
 msgstr ""
 
-#: cforms.php:749 lib_nonajax.php:524
+#: cforms.php:744 lib_nonajax.php:524
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: cforms.php:773 lib_nonajax.php:538
+#: cforms.php:768 lib_nonajax.php:538
 msgid "Error occurred while sending the message: "
 msgstr ""
 
-#: cforms.php:1344
+#: cforms.php:1339
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:1833
+#: cforms.php:1828
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:1835
+#: cforms.php:1830
 msgid "Show Form"
 msgstr ""
 
@@ -3687,7 +3687,7 @@ msgstr ""
 msgid "Comment ID not found."
 msgstr ""
 
-#: lib_WPcomment.php:46 lib_WPcomment.php:175
+#: lib_WPcomment.php:46 lib_WPcomment.php:180
 msgid "Sorry, comments are closed for this item."
 msgstr ""
 
@@ -3695,7 +3695,7 @@ msgstr ""
 msgid "Comment is on draft."
 msgstr ""
 
-#: lib_WPcomment.php:72 lib_WPcomment.php:199
+#: lib_WPcomment.php:72 lib_WPcomment.php:204
 msgid "Sorry, you must be logged in to post a comment."
 msgstr ""
 
