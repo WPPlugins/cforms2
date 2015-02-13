@@ -1,6 +1,7 @@
 /*                                                    */
 /*  custom code on top the default style sheet        */
 /*                                                    */
+@import "calendar.css";
 
 .cform fieldset.cf-fs1 {
 	background: #CAE4A7 url(../images/customform_green_bg_top.jpg) no-repeat;
@@ -9,8 +10,6 @@
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
-@import "calendar.css";
-
 .cform { 
 	margin:10px auto 0 auto; 
 	width: 410px; 
@@ -209,6 +208,7 @@ ol.cf-ol li.cf-box-group {
 /*                                                    */
 
 p.cf-sb {
+	padding: 0!important;
 	text-align:left;
 	margin:0;
 	background: #CAE4A7 url(../images/customform_green_bg_bottom.jpg) no-repeat bottom left;

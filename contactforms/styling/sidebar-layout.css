@@ -1,12 +1,12 @@
 /*                                                    */
 /*  this theme is for slim(mer) forms                 */
 /*                                                    */
+@import "calendar.css";
 
 
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
-@import "calendar.css";
 
 .cform { 
 	margin:10px auto 0 auto; 
@@ -193,6 +193,7 @@ ol.cf-ol li.cf-box-group {
 /*                                                    */
 
 p.cf-sb {
+	padding: 0!important;
 	margin: 0;
 }
 .cform input.sendbutton	{ 

@@ -7,14 +7,13 @@
 /*     In addition to FIELDSETs you need a TEXT-ONLY  */
 /*     field right beneath with the SAME name (& new  */
 /*     class!), eg.:   My Fieldset|customlegend       */
+@import "calendar.css";
 
 
 
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
-@import "calendar.css";
-
 .cform { 
 	margin:10px auto 0 auto; 
 	width: 410px; 
@@ -228,6 +227,7 @@ ol.cf-ol li.cf-box-group {
 /*                                                    */
 
 p.cf-sb {
+	padding: 0!important;
 	text-align:right;
 	margin:0;
 }

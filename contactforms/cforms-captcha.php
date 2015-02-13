@@ -1,17 +1,14 @@
 <?php
-//
-// config
-//
-$img_sz_type   = 0; 
-$img_sz_width  = 115; 
-$img_sz_height = 25; 
+$img_sz_type   = 0;
+$img_sz_width  = 115;
+$img_sz_height = 25;
 
-$im_bg      = 0; 
-$im_bg_type = 1; 
+$im_bg      = 0;
+$im_bg_type = 1;
 $im_bg_url  = 'captchabg/1.gif'; 
 
 $fontUsed  = 0; 
-$font_url  = 'captchafonts/font4.ttf';   // 1,16,31
+$font_url  = 'captchafonts/font4.ttf';
 $fonts_dir = 'captchafonts';
 
 $min_font_size = 17; $max_font_size = 19;
@@ -154,54 +151,51 @@ if ( $im_bg == 1 )
 					  		   } else ImageFilledRectangle($im, $lx, 0, $lx+$lw, $image_height-1, $$c );
 			  		}; break;
 			} 
-	}
+}
 
-if ( $im_bg == 0 )
-	{
+if ( $im_bg == 0 ){
 	  	$image_data=getimagesize($im_bg_url);
-	
 	  	$image_type=$image_data[2];
+
+	  	if($image_type==1) 		$img_src=imagecreatefromgif($im_bg_url);
+	  	elseif($image_type==2)	$img_src=imagecreatefromjpeg($im_bg_url);
+	  	elseif($image_type==3)	$img_src=imagecreatefrompng($im_bg_url);
 	
-	  	if($image_type==1) $img_src=imagecreatefromgif($im_bg_url);
-	  	elseif($image_type==2) $img_src=imagecreatefromjpeg($im_bg_url);
-	  	elseif($image_type==3) $img_src=imagecreatefrompng($im_bg_url);
+		if ( $im_bg_type == 1 ) {
+		  imagesettile($im,$img_src);
+//		  imagefill($im,0,0,IMG_COLOR_TILED);
+	      imageFilledRectangle ($im, 0, 0, $image_width, $image_height, IMG_COLOR_TILED);
+		}
+		else imagecopyresampled($im,$img_src,0,0,0,0,$image_width,$image_height,$image_data[0],$image_data[1]);
 	
-			if ( $im_bg_type == 1 ) {
-						  imagesettile($im,$img_src);
-						  imagefill($im,0,0,IMG_COLOR_TILED);
-						}
-			else imagecopyresampled($im,$img_src,0,0,0,0,$image_width,$image_height,$image_data[0],$image_data[1]);
-	
-	}
+}
 
 $pos_x = $x_padding + ($char_padding / 2);
 foreach($data as $d) {
 
-	  $pos_y = ( ( $image_height + $d['height'] ) / 2 );
-	  ImageTTFText($im, $d['size'], $d['angle'], $pos_x, $pos_y, $col_txt, $font, $d['char'] );
+	$pos_y = ( ( $image_height + $d['height'] ) / 2 );
+	ImageTTFText($im, $d['size'], $d['angle'], $pos_x, $pos_y, $col_txt, $font, $d['char'] );
 	
-	  $pos_x += $d['width'] + $char_padding;
-
+	$pos_x += $d['width'] + $char_padding;
+	
 }
-
 
 /* a nice border */
 ImageRectangle($im, 0, 0, $image_width-1, $image_height-1, $color_border);
 
 	/* display it */
-  
 	switch ($output_type) {
 			 case 'jpeg':
-					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
-					  Header('Cache-Control: no-cache, must-revalidate');
+//					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
+//					  Header('Cache-Control: no-cache, must-revalidate');
 					  Header('Content-type: image/jpeg');
 					  ImageJPEG($im,NULL,100);
 					  break;
 			
 			 case 'png':
 			 default:
-					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
-					  Header('Cache-Control: no-cache, must-revalidate');
+//					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
+//					  Header('Cache-Control: no-cache, must-revalidate');
 					  Header('Content-type: image/png');
 					  ImagePNG($im);
 					  break;

@@ -19,10 +19,14 @@ function cforms_dashboard() {
 		$entries = $wpdb->get_results("SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY sub_date DESC LIMIT 0,5");	
 		
 		$content = "<h3>" . __('Recent cforms entries','cforms') . " <a href='admin.php?page=".$plugindir."/cforms-database.php'>&raquo;</a> </h3>";
-		$content.= "<ul>";
-		foreach($entries as $entry)
-				$content.= "<li>".get_option('cforms'.$entry->form_id.'_fname')." [<a href='admin.php?page=".$plugindir."/cforms-database.php#e$entry->id'>$entry->email</a>] @ $entry->sub_date</li>";
-				
+		$content.= "<ul style='font-size:0.8em'>";
+		if( count($entries)>0 ){
+			foreach($entries as $entry)
+					$content.= "<li>".get_option('cforms'.$entry->form_id.'_fname')." [<a href='admin.php?page=".$plugindir."/cforms-database.php#e$entry->id'>$entry->email</a>] @ $entry->sub_date</li>";
+		}
+		else
+			$content.= "<li>".__('No entries so far','cforms')."</li>";
+			
 		$content.= "</ul>";
 
 		print 

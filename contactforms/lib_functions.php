@@ -119,7 +119,7 @@ function cforms_menu() {
 		add_menu_page(__('cforms II', 'cforms'), __('cforms II', 'cforms'), 'manage_cforms', $plugindir.'/cforms-options.php');
 	}
 	if (function_exists('add_submenu_page')) {
-		add_submenu_page($plugindir.'/cforms-options.php', __('Plugin Settings', 'cforms'), __('Plugin Settings', 'cforms'), 'manage_cforms', $plugindir.'/cforms-global-settings.php');
+		add_submenu_page($plugindir.'/cforms-options.php', __('Global Settings', 'cforms'), __('Global Settings', 'cforms'), 'manage_cforms', $plugindir.'/cforms-global-settings.php');
 		if ( ($tablesup || isset($_REQUEST['cforms_database'])) && !isset($_REQUEST['deletetables']) )
 			add_submenu_page($plugindir.'/cforms-options.php', __('Tracking', 'cforms'), __('Tracking', 'cforms'), 'track_cforms', $plugindir.'/cforms-database.php');
 		add_submenu_page($plugindir.'/cforms-options.php', __('Styling', 'cforms'), __('Styling', 'cforms'), 'manage_cforms', $plugindir.'/cforms-css.php');
@@ -139,7 +139,7 @@ function cforms_init() {
 	}
 	
 	//alter tracking tables if needed
-	$tables = $wpdb->get_col("SHOW TABLES FROM " . DB_NAME . " LIKE '$wpdb->cformssubmissions'",0);
+	$tables = $wpdb->get_col("SHOW TABLES FROM `" . DB_NAME . "` LIKE '$wpdb->cformssubmissions'",0);
 
 	if( $tables[0]==$wpdb->cformssubmissions ) {
 
@@ -154,11 +154,18 @@ function cforms_init() {
 // some css for arranging the table fields in wp-admin
 function cforms_options_page_style() {  
  	// other admin pages
-	global $cforms_root;
-	if (   strpos($_SERVER['REQUEST_URI'], $plugindir.'/cforms') !== false )
+	global $cforms_root,$wpmu_version,$wp_version;
+	if (   strpos($_SERVER['REQUEST_URI'], $plugindir.'/cforms') !== false ){
 		echo	'<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/cforms-admin.css" />' . "\n" .
-				'<script type="text/javascript" src="' . $cforms_root . '/js/dbx.js"></script>' . "\n" .
-				'<script type="text/javascript" src="' . $cforms_root . '/js/cformsadmin.js"></script>' . "\n";
+				'<script type="text/javascript" src="' . $cforms_root . '/js/jquery.js"></script>' . "\n" .
+				'<script type="text/javascript" src="' . $cforms_root . '/js/interface.js"></script>' . "\n";
+
+		if ( $wpmu_version <> '' ){ 
+			echo	'<script type="text/javascript" src="' . $cforms_root . '/js/cformsadmin-mu.js"></script>' . "\n";		
+		}else{
+			echo	'<script type="text/javascript" src="' . $cforms_root . '/js/cformsadmin.js"></script>' . "\n";		
+		}
+	}
 }
 
 //footer unbder all options pages
@@ -166,7 +173,7 @@ function cforms_footer() {
 	global $localversion;
 ?>	<p style="padding-top:50px; font-size:11px; text-align:center;">
 		<em>
-			<?php echo str_replace('[url]','http://www.deliciousdays.com/cforms-forum/',__('For more information and support, visit the <strong>cforms</strong> <a href="[url]" title="cforms support forum">support forum</a>. ', 'cforms')) ?>
+			<?php echo sprintf(__('For more information and support, visit the %s support forum %s. ', 'cforms'),'<strong>cforms</strong> <a href="http://www.deliciousdays.com/cforms-forum/" title="cforms support forum">','</a>') ?>
 			<?php _e('Translation provided by Oliver Seidel, for updates <a href="http://deliciousdays.com/cforms-plugin">check here.</a>', 'cforms') ?>
 		</em>
 	</p>

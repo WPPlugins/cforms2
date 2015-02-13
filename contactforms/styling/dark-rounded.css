@@ -6,17 +6,24 @@
 /*  add a new TEXT-ONLY field BEFORE EACH              */
 /*  'NEW FIELDSET'!!   field name:  |fieldsetclose     */
 /*                                                     */
+@import "calendar.css";
 
+
+/*                                                    */
+/*  custom form elements                              */
+/*                                                    */
+ol.cf-ol li.fieldsetclose {
+	background: url(../images/customform_dark_bg_bottom.jpg) no-repeat bottom left;
+}
+ol.cf-ol li.newcaptionclass {
+	text-align:left;
+	font-size:2em;
+	padding-bottom:20px!important;
+}
 
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
-@import "calendar.css";
-
-.fieldsetclose {
-	background: url(../images/customform_dark_bg_bottom.jpg) no-repeat bottom left;
-}
-
 .cform { 
 	width: 410px; 
 	padding-bottom:8px;
@@ -44,8 +51,7 @@
 
 ol.cf-ol { 
 	margin:0; 
-	padding:0 0 10px 0; 
-/*	padding:0 0 0 0; 	/*  use this one if you have multiple fieldsets support !!!  */ 
+	padding:0 0 0 0; 	/*  use this one if you have multiple fieldsets support !!!  */ 
 	background: url(../images/customform_dark_bg.jpg) repeat-y; 
 }
 ol.cf-ol li	{ 
@@ -62,8 +68,7 @@ ol.cf-ol li	{
 
 ol.cf-ol li.textonly {
 	color: white;
-	padding:5px 0; 
-	text-align:center;
+	padding:10px 20px; 
 }
 
 
@@ -204,6 +209,7 @@ ol.cf-ol li.cf-box-group {
 /*                                                    */
 
 p.cf-sb {
+	padding: 0!important;
 	margin: 0;
 }
 .cform input.sendbutton	{ 

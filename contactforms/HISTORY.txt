@@ -2,6 +2,33 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cforms II - v6.0
+*) new: TinyMCE: enhanced visual appearance of form placeholder in TinyMCE editor
+*) new: TinyMCE: much improved TinyMCE & std editor button/insert dialog 
+	(now with direct form select & fully localize-able )
+*) new: completely revamped admin UI JS core for drag&drop (fixing some IE issues)
+*) new: preset forms for "quick starts" (basic, T-A-F, WP Comment and custom err)
+*) new: if no 'required' text is given (empty), then HTML will be entirely omitted
+
+*) bugfix: CAPTCHA: finally fixed PHP/GD bug where image would not be shown
+*) bugfix: Date Picker/CSS : fixed nasty IE 6 'select box' bug
+*) bugfix: Date Picker/CSS : had a fix background color
+*) bugfix: Date Picker/CSS : wasn't working with some themes
+*) bugfix: Date Picker : wrong default setting for "date format"
+*) bugfix: fixed {Page} Variable - won't cut of last character anymore
+*) bugfix: fixed many structural HTML errors in the admin UI and other clean-up
+*) bugfix: hopefully fixed admin menu "non-shows" for good
+
+*) other: complete overhaul of the translation strings (major clean up)
+*) other: enhanced cforms uninstall/cleanup routine
+*) other: CSS adjustments for some themes; counteracting too aggressive WP themes
+	killing the cform layouts
+*) other: made several SQL calls more robust and less likely to cause SQL errors
+*) other: enhanced dashboard support
+
+*) Enhanced the "simple example" for custom forms on help page (showing a more 
+	flexible and elegant way of handling custom form field arrays!) 
+		
 cforms II - v5.52 (bugfix release)
 *) bugfix: Date Picker: fixed critical bug appearing on non "forms pages"
 *) bugfix: Date Picker: fixed semi critical bug when showing multiple forms on the same page

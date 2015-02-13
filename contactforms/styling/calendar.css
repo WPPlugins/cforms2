@@ -85,3 +85,24 @@ SPAN.cpTodayTextDisabled{
 .cpBorder{
 	border:solid thin #6677DD;
 }
+#datepicker{
+	position:absolute;
+	overflow:hidden;
+	background-color:white;
+	layer-background-color:white;
+}
+/*ugly fix for IE6*/
+#datepicker iframe{
+	display:none;
+}
+* html #datepicker iframe{
+	display/**/:block;/*sorry for IE5*/
+	position:absolute;/*must have*/
+	top:0;/*must have*/
+	left:0;/*must have*/
+	z-index:-1;/*must have*/
+	filter:mask();/*must have*/
+	width: 2000px;/*must have for any big value*/
+	height: 2000px;/*must have for any big value*/;
+}
+

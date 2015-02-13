@@ -28,7 +28,7 @@ if ( get_option('cforms_formcount') == '' ){
 	<p><?php _e('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms') ?></p>
 	</div>
 	<?php
-	die;
+	return;
 }
 
 
@@ -74,7 +74,7 @@ if ( (isset($_POST['delete'])) ) {
 	endforeach;
 	
 	?>
-	<div id="message" class="updated fade"><p><strong><?php echo $i; ?> <?php _e('entries succesfully removed from the tables!', 'cforms') ?></strong><br />
+	<div id="message" class="updated fade"><p><strong><?php echo $i; ?> <?php _e('Entries successfully removed from the tables!', 'cforms') ?></strong><br />
 		<em><?php _e('Note: If you erroneously deleted an entry, no worries, you should still have an email copy.', 'cforms') ?></em></p></div>
 	<?php
 
@@ -108,7 +108,7 @@ if ( isset($_POST['sqlwhere']) ){
 	$nuked = $wpdb->query("DELETE FROM {$wpdb->cformsdata} WHERE sub_id = '$entry'");
 
 	?>
-	<div id="message" class="updated fade"><p><strong><?php echo $i; ?> <?php _e('entry succesfully removed', 'cforms'); echo ' '.$del; ?>.</strong></p></div>
+	<div id="message" class="updated fade"><p><strong><?php echo $i; ?> <?php _e('Entry successfully removed.', 'cforms'); echo ' '.$del; ?>.</strong></p></div>
 	<?php
 }
 
@@ -146,7 +146,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 			if( $sub_id<>$entry->sub_id ){
 				$sub_id = $entry->sub_id;
 				echo '<div class="showform">Form: <span>'. get_option('cforms'.$entry->form_id.'_fname') . '</span> &nbsp; <em>(ID:' . $entry->sub_id . ')</em>' .
-						'&nbsp; <input class="allbuttons xbutton" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
+						'&nbsp; <input class="allbuttons altx" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
 			}
 
 			$name = $entry->field_name==''?'&nbsp;':stripslashes($entry->field_name);
@@ -228,7 +228,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 		<p><?php _e('Keep track of all form submissions & data entered, view individual entries or a whole bunch and download as TAB or CSV formatted file. Attachments can be accessed in the details section. When deleting entries, associated attachments will be removed, too! ', 'cforms') ?></p>
 
-		<p><?php echo str_replace('[url]', $cforms_root.'/images/search_icon.gif',__('Use the below filter fields <img src="[url]" alt="filter" title="Click to filter"> to narrow down the number of shown entries.', 'cforms')) ?></p>
+		<p><?php echo sprintf( __('Use the below filter fields <img src="%s" alt="Filter" title="Click to filter"> to narrow down the number of shown entries.', 'cforms'),$cforms_root.'/images/search_icon.gif') ?></p>
 
 		<form id="cformsdata" name="form" method="post" action="">
 				<input type="hidden" name="showid" value=""/>

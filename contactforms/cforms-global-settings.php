@@ -1,9 +1,7 @@
 <?php
-
-/*
+/* 
 please see cforms.php for more information
 */
-
 load_plugin_textdomain('cforms');
 
 $plugindir   = dirname(plugin_basename(__FILE__));
@@ -32,89 +30,22 @@ if ( get_option('cforms_formcount') == '' ){
 	<p><?php _e('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms') ?></p>
 	</div>
 	<?php
-	die;
+	return;
 }
 
 
 if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 
-	for ( $z=1; $z<= (int) get_option('cforms_formcount'); $z++ ) {
-	
-	    $j = ($z==1)?'':$z;
-	
-		  for ( $i=1; $i<=get_option('cforms'.$j.'_count_fields'); $i++)  //now delete all fields from last form
-			delete_option('cforms'.$j.'_count_field_'.$i);
-			
-			delete_option('cforms'.$j.'_count_fields');
-			delete_option('cforms'.$j.'_required');
-			delete_option('cforms'.$j.'_emailrequired');
-			
-			delete_option('cforms'.$j.'_confirm');
-			delete_option('cforms'.$j.'_tracking');
-			delete_option('cforms'.$j.'_ajax');
-			delete_option('cforms'.$j.'_fname');
-			delete_option('cforms'.$j.'_csubject');
-			delete_option('cforms'.$j.'_cmsg');
-			delete_option('cforms'.$j.'_cmsg_html');
-			delete_option('cforms'.$j.'_email');
-			delete_option('cforms'.$j.'_bcc');
-			delete_option('cforms'.$j.'_header');
-			delete_option('cforms'.$j.'_header_html');
-			delete_option('cforms'.$j.'_formdata');
-
-			delete_option('cforms'.$j.'_tellafriend');
-			
-			delete_option('cforms'.$j.'_subject');
-			delete_option('cforms'.$j.'_submit_text');
-			delete_option('cforms'.$j.'_success');
-			delete_option('cforms'.$j.'_failure');
-			delete_option('cforms'.$j.'_working');
-			delete_option('cforms'.$j.'_popup');
-
-			delete_option('cforms'.$j.'_redirect');
-			delete_option('cforms'.$j.'_redirect_page');
-			delete_option('cforms'.$j.'_action');
-			delete_option('cforms'.$j.'_action_page');
-			
-			delete_option('cforms'.$j.'_upload_dir');
-			delete_option('cforms'.$j.'_upload_ext');
-			delete_option('cforms'.$j.'_upload_size');
-		
-  	}
-	
-		delete_option('cforms_css');
-		delete_option('cforms_labelID');
-		delete_option('cforms_linklove');
-		delete_option('cforms_showdashboard');
-
-		delete_option('cforms_sec_qa');
-		delete_option('cforms_show_quicktag');
-    	delete_option('cforms_codeerr');
-      	delete_option('cforms_database');
-      	delete_option('cforms_smtp');
-      	delete_option('cforms_datepicker');
-      	delete_option('cforms_dp_date');
-      	delete_option('cforms_dp_days');
-      	delete_option('cforms_dp_months');
-      	delete_option('cforms_dp_today');
-		
-		delete_option('cforms_upload_err1');
-		delete_option('cforms_upload_err2');
-		delete_option('cforms_upload_err3');
-		delete_option('cforms_upload_err4');
-		delete_option('cforms_upload_err5');
-
-		delete_option('cforms_formcount');
-		
-		$wpdb->query("DROP TABLE IF EXISTS $wpdb->cformssubmissions");
-		$wpdb->query("DROP TABLE IF EXISTS $wpdb->cformsdata");
+	$alloptions =  $wpdb->query("DELETE FROM `$wpdb->options` WHERE option_name LIKE 'cforms%'");
+	$wpdb->query("DROP TABLE IF EXISTS $wpdb->cformssubmissions");
+	$wpdb->query("DROP TABLE IF EXISTS $wpdb->cformsdata");
 
 	?>
 	<div id="message" class="updated fade"><p><strong><?php _e('All cforms related data has been deleted.', 'cforms') ?></strong></p></div>
 
 	<div class="wrap">
 	<h2><?php _e('Thank you for using cforms.', 'cforms') ?></h2>
-	<p><?php _e('You can go directly to your <strong>Plugins</strong> tab and disable the plugin!', 'cforms') ?></p>
+	<p><?php _e('You can go straight to your <strong>Plugins</strong> tab and disable the plugin now!', 'cforms') ?></p>
 	</div>
 	<?php
 	
@@ -129,7 +60,17 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 	update_option('cforms_database', '0');
 
 	?>
-	<div id="message" class="updated fade"><p><strong><?php _e('cforms tracking tables (<code>cformssubmissions</code> & <code>cformsdata</code>) have been deleted.<br />Please backup/clean-up your upload directory, chances are that when you turn tracking back on, existing (older) attachments may be <u>overwritten</u>!<br /><small>(provided your form includes a file upload field)</small>', 'cforms') ?></strong></p></div>
+	<div id="message" class="updated fade">
+		<p>
+		<strong>
+			<?php echo sprintf (__('cforms tracking tables %s have been deleted.', 'cforms'),'(<code>cformssubmissions</code> &amp; <code>cformsdata</code>)') ?>
+			<br />
+			<?php _e('Please backup/clean-up your upload directory, chances are that when you turn tracking back on, existing (older) attachments may be <u>overwritten</u>!') ?>
+			<br />
+			<?php _e('<small>(only of course, if your form includes a file upload field)</small>') ?>
+		</strong>
+		</p>
+	</div>
 	<?php
 
 }
@@ -192,14 +133,18 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			dbDelta($sql);
 
 			?>
-			<div id="message" class="updated fade"><p><strong><?php _e('cforms tracking tables (<code>cformssubmissions</code> & <code>cformsdata</code>) have been created.', 'cforms') ?></strong></p></div>
+			<div id="message" class="updated fade">
+				<p><strong><?php echo sprintf(__('cforms tracking tables %s have been created.', 'cforms'),'(<code>cformssubmissions</code> &amp; <code>cformsdata</code>)') ?></strong></p>
+			</div>
 			<?php
+			
 		} else {
 
 			$sets = $wpdb->get_var("SELECT count(id) FROM $wpdb->cformssubmissions");
 			?>
-			<div id="message" class="updated fade"><p><strong><?php _e('Found existing cforms tracking tables with', 'cforms') ?>
-				<?php echo $sets; ?> <?php _e('records.', 'cforms') ?></strong></p></div>
+			<div id="message" class="updated fade">
+				<p><strong><?php echo sprintf(__('Found existing cforms tracking tables with %s records!', 'cforms'),$sets) ?></strong></p>
+			</div>
 			<?php	
 		}
 	}
@@ -218,157 +163,168 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	 <input type="hidden" name="cforms_database_new" value="<?php if(get_option('cforms_database')=="0") echo 'true'; ?>"/>
 
 		<fieldset id="popupdate" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit6" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><?php _e('Popup Date Picker', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit6" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b9" class="blindminus" onfocus="this.blur()" onclick="toggleui(9);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Popup Date Picker', 'cforms') ?></p>
 
-			<p><?php echo str_replace('[url]','?page='.$plugindir.'/cforms-help.php#datepicker',__('If you\'d like to offer a Javascript based date picker for more convenient date entry, enable this feature here. This will add a <strong>new input field</strong> for you to add to your form. See <a href="[url]">Help!</a> for more info and <strong>date formats</strong>.', 'cforms')) ?></p>
-
-			<div class="optionsbox">
-				<div class="optionsboxL"></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_datepicker" name="cforms_datepicker" <?php if(get_option('cforms_datepicker')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_datepicker"><strong><?php _e('Enable Javascript date picker', 'cforms') ?></strong></label></div>
-			</div>
-
-			<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
-				<p class="ex"><?php _e('Note that turning on this feature will result in loading an additional Javascript file to support the date picker.', 'cforms') ?></p>
-			<?php endif; ?>
+			<div id="o9">
+				<p><?php echo sprintf(__('If you\'d like to offer a Javascript based date picker for more convenient date entry, enable this feature here. This will add a <strong>new input field</strong> for you to add to your form. See <a href="%s" %s>Help!</a> for more info and <strong>date formats</strong>.', 'cforms'),'?page='.$plugindir.'/cforms-help.php#datepicker','onclick="setshow(19)"') ?></p>
+	
+				<div class="optionsbox">
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_datepicker" name="cforms_datepicker" <?php if(get_option('cforms_datepicker')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_datepicker"><strong><?php _e('Enable Javascript date picker', 'cforms') ?></strong></label></div>
+				</div>
+	
+				<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
+					<p class="ex"><?php _e('Note that turning on this feature will result in loading an additional Javascript file to support the date picker.', 'cforms') ?></p>
+				<?php endif; ?>
+				
+	
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_dp_date"><strong><?php _e('Date Format', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_date" name="cforms_dp_date" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_date') )); ?>"/></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_dp_days"><strong><?php _e('Days (Columns)', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_days" name="cforms_dp_days" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_days') )); ?>"/></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_dp_months"><strong><?php _e('Months', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_months" name="cforms_dp_months" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_months') )); ?>"/></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_dp_today"><strong><?php _e('Today', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_today" name="cforms_dp_today" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_today') )); ?>"/></div>
+				</div>
 			
-
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_dp_date"><strong><?php _e('Date Format', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_dp_date" name="cforms_dp_date" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_date') )); ?>"/></div>
 			</div>
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_dp_days"><strong><?php _e('Days (Columns)', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_dp_days" name="cforms_dp_days" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_days') )); ?>"/></div>
-			</div>
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_dp_months"><strong><?php _e('Months', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_dp_months" name="cforms_dp_months" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_months') )); ?>"/></div>
-			</div>
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_dp_today"><strong><?php _e('Today', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_dp_today" name="cforms_dp_today" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_today') )); ?>"/></div>
-			</div>
-			
 		</fieldset>
 		
 		
 		<fieldset id="smtp" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#smtp';"/><?php _e('SMTP Server Settings', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#smtp';"/><a id="b10" class="blindminus" onfocus="this.blur()" onclick="toggleui(10);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('SMTP Server Settings', 'cforms') ?></p>
 
-			<p><?php _e('In case your web hosting provider doesn\'t support the <strong>native PHP mail()</strong> command feel free to configure cforms to utilize an SMTP mail server to deliver the emails.', 'cforms') ?></p>
-
-			<p class="ex"><?php echo str_replace('[url]','http://phpmailer.sourceforge.net/',__('This requires either the latest WP code (coming with the <strong>phpmailer class</strong>) or the <a href="[url]">respective files</a> to be copied to your wp-include/ directory. Further, due to the <u>limitations</u> of <em>phpmailer</em> neither <strong>SSL</strong> nor <strong>TLS</strong> are supported for authentication, simply spoken this option may or may not work for your specific SMTP server.', 'cforms')) ?></p>
-
-			<?php
-				if ( $smtpsettings[0]=='1' ) {
-					if ( !file_exists(ABSPATH . WPINC . '/class-phpmailer.php') )
-						echo '<div id="message" class="updated fade"><p>'.__('<strong>ERROR</strong>: Can\'t find "<strong>class-phpmailer.php</strong>" in your WP include directory!<br/>If you intend to use an specific STMP server, please make sure that your WP installation is up-to-date and supports the <i>phpmailer</i> class.', 'cforms').'</p></div>';
-				}
-			?>
+			<div id="o10">
+				<p><?php _e('In case your web hosting provider doesn\'t support the <strong>native PHP mail()</strong> command feel free to configure cforms to utilize an SMTP mail server to deliver the emails.', 'cforms') ?></p>
+	
+				<p class="ex"><?php echo sprintf(__('This requires either the latest WP code (coming with the <strong>phpmailer class</strong>) or the <a href="%s">respective files</a> to be copied to your wp-include/ directory. Further, due to the <u>limitations</u> of <em>phpmailer</em> neither <strong>SSL</strong> nor <strong>TLS</strong> are supported for authentication, simply spoken this option may or may not work for your specific SMTP server.', 'cforms'),'http://phpmailer.sourceforge.net/') ?></p>
+	
+				<?php
+					if ( $smtpsettings[0]=='1' ) {
+						if ( !file_exists(ABSPATH . WPINC . '/class-phpmailer.php') )
+							echo '<div id="message" class="updated fade"><p>'.__('<strong>ERROR</strong>: Can\'t find "<strong>class-phpmailer.php</strong>" in your WP include directory!<br/>If you intend to use an specific STMP server, please make sure that your WP installation is up-to-date and supports the <em>phpmailer</em> class.', 'cforms').'</p></div>';
+					}
+				?>
+				
+				<div class="optionsbox">
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><strong><?php _e('Enable a SMTP server for relaying emails.', 'cforms') ?></strong></label></div>
+				</div>
+	
+				<div class="optionsbox" style="margin-top:15px;">
+					<div class="optionsboxL"><label for="cforms_smtp_host"><strong><?php _e('SMTP server address', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_smtp_host" name="cforms_smtp_host" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[1])); ?>"/></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_smtp_user"><strong><?php _e('Username', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_smtp_user" name="cforms_smtp_user" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[2])); ?>"/></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_smtp_pass"><strong><?php _e('Password', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_smtp_pass" name="cforms_smtp_pass" value="<?php echo str_repeat('*',strlen($smtpsettings[3])); ?>"/><p style="width:280px"><?php _e('Please note, that in a normal WP environment you do not need to configure these settings!', 'cforms') ?></p></div>
+				</div>
 			
-			<div class="optionsbox">
-				<div class="optionsboxL"></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><strong><?php _e('Enable specific SMTP server for relaying emails.', 'cforms') ?></strong></label></div>
 			</div>
-
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_smtp_host"><strong><?php _e('SMTP server address', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_smtp_host" name="cforms_smtp_host" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[1])); ?>"/></div>
-			</div>
-			<div class="optionsbox">
-				<div class="optionsboxL"><label for="cforms_smtp_user"><strong><?php _e('Username', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_smtp_user" name="cforms_smtp_user" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[2])); ?>"/></div>
-			</div>
-			<div class="optionsbox">
-				<div class="optionsboxL"><label for="cforms_smtp_pass"><strong><?php _e('Password', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><input type="text" id="cforms_smtp_pass" name="cforms_smtp_pass" value="<?php echo str_repeat('*',strlen($smtpsettings[3])); ?>"/><p style="width:280px"><?php _e('Please note that in a normal WP environment you do not need to configure these settings!', 'cforms') ?></p></div>
-			</div>
-			
 		</fieldset>
 
 
 		<fieldset id="upload" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit3" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#upload';"/><?php _e('Global File Upload Settings', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
+			<input type="submit" name="Submit3" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#upload';"/><a id="b11" class="blindminus" onfocus="this.blur()" onclick="toggleui(11);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Global File Upload Settings', 'cforms') ?></p>
 
-			<p>
-				<?php echo str_replace('[url]','?page='.$plugindir.'/cforms-help.php#upload',__('Configure and double-check these settings in case you are adding a "<code class="codehighlight">File Upload Box</code>" to your form (also see the <a href="[url]">Help!</a> for further information).', 'cforms')); ?>
-				<?php echo str_replace('[url]','?page='.$plugindir.'/cforms-options.php#fileupload',__('Form specific settings (directory path etc.) have been moved to <a href="[url]">here</a>.', 'cforms')); ?>
-			</p>
+			<div id="o11">
+				<p>
+					<?php echo sprintf(__('Configure and double-check these settings in case you are adding a "<code>File Upload Box</code>" to your form (also see the <a href="%s" %s>Help!</a> for further information).', 'cforms'),'?page='.$plugindir.'/cforms-help.php#upload','onclick="setshow(19)"'); ?>
+					<?php echo sprintf(__('Form specific settings (directory path etc.) have been moved to <a href="%s" %s>here</a>.', 'cforms'),'?page='.$plugindir.'/cforms-options.php#fileupload','onclick="setshow(0)"'); ?>
+				</p>
+	
+				<p class="ex"><?php _e('Also, note that by adding a <em>File Upload Box</em> to your form, the Ajax (if enabled) submission method will (automatically) <strong>gracefully degrade</strong> to the standard method, due to general HTML limitations.', 'cforms') ?></p>
+	
+				<p style="padding-top:15px;"><?php _e('Specify error messages shown in case something goes awry:', 'cforms') ?></p>
+	
+				<div class="optionsbox" style="margin-top:15px;">
+					<div class="optionsboxL"><label for="cforms_upload_err5"><strong><?php _e('File type not allowed', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err5" id="cforms_upload_err5" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err5'))); ?></textarea></div>
+				</div>
+	
+				<div class="optionsbox" style="margin-top:3px;">
+					<div class="optionsboxL"><label for="cforms_upload_err1"><strong><?php _e('Generic (unknown) error', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err1" id="cforms_upload_err1" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err1'))); ?></textarea></div>
+				</div>
+				
+				<div class="optionsbox" style="margin-top:3px;">
+					<div class="optionsboxL"><label for="cforms_upload_err2"><strong><?php _e('File is empty', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err2" id="cforms_upload_err2" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err2'))); ?></textarea></div>
+				</div>
+	
+				<div class="optionsbox" style="margin-top:3px;">
+					<div class="optionsboxL"><label for="cforms_upload_err3"><strong><?php _e('File size too big', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err3" id="cforms_upload_err3" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err3'))); ?></textarea></div>
+				</div>
+	
+				<div class="optionsbox" style="margin-top:3px;">
+					<div class="optionsboxL"><label for="cforms_upload_err4"><strong><?php _e('Error during upload', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err4" id="cforms_upload_err4" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err4'))); ?></textarea></div>
+				</div>
 
-			<p class="ex"><?php _e('Also, note that by adding a <em>File Upload Box</em> to your form, the Ajax (if enabled) submission method will (automatically) <strong>gracefully degrade</strong> to the standard method, due to general HTML limitations.', 'cforms') ?></p>
-
-			<p style="padding-top:15px;"><?php _e('Specify the error messages shown in case something goes awry:', 'cforms') ?></p>
-
-			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><label for="cforms_upload_err5"><strong><?php _e('File type not allowed', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><textarea class="errmsgbox" name="cforms_upload_err5" id="cforms_upload_err5" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err5'))); ?></textarea></div>
 			</div>
-
-			<div class="optionsbox" style="margin-top:3px;">
-				<div class="optionsboxL"><label for="cforms_upload_err1"><strong><?php _e('Generic (unknown) error', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><textarea class="errmsgbox" name="cforms_upload_err1" id="cforms_upload_err1" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err1'))); ?></textarea></div>
-			</div>
-			
-			<div class="optionsbox" style="margin-top:3px;">
-				<div class="optionsboxL"><label for="cforms_upload_err2"><strong><?php _e('File is empty', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><textarea class="errmsgbox" name="cforms_upload_err2" id="cforms_upload_err2" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err2'))); ?></textarea></div>
-			</div>
-
-			<div class="optionsbox" style="margin-top:3px;">
-				<div class="optionsboxL"><label for="cforms_upload_err3"><strong><?php _e('File size too big', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><textarea class="errmsgbox" name="cforms_upload_err3" id="cforms_upload_err3" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err3'))); ?></textarea></div>
-			</div>
-
-			<div class="optionsbox" style="margin-top:3px;">
-				<div class="optionsboxL"><label for="cforms_upload_err4"><strong><?php _e('Error during upload', 'cforms'); ?></strong></label></div>
-				<div class="optionsboxR"><textarea class="errmsgbox" name="cforms_upload_err4" id="cforms_upload_err4" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err4'))); ?></textarea></div>
-			</div>
-
 		</fieldset>
 
 
 		<fieldset id="wpeditor" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('WP Editor Button support', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#wpeditor';"/><a id="b12" class="blindminus" onfocus="this.blur()" onclick="toggleui(12);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('WP Editor Button support', 'cforms') ?></p>
 
-			<p><?php _e('If you would like to use editor buttons to insert your cforms please enable them below.', 'cforms') ?></p>
-	
-			<div class="optionsbox">
-				<div class="optionsboxL"><img src="<?php echo $cforms_root; ?>/images/button.gif" /></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_show_quicktag" name="cforms_show_quicktag" <?php if(get_option('cforms_show_quicktag')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_show_quicktag"><strong><?php _e('Enable TinyMCE', 'cforms') ?></strong> <?php _e('& Code editor buttons', 'cforms') ?></label></div>
+			<div id="o12">
+				<p><?php _e('If you would like to use editor buttons to insert your cforms please enable them below.', 'cforms') ?></p>
+		
+				<div class="optionsbox">
+					<div class="optionsboxL"><img src="<?php echo $cforms_root; ?>/images/button.gif" alt=""/></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_show_quicktag" name="cforms_show_quicktag" <?php if(get_option('cforms_show_quicktag')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_show_quicktag"><strong><?php _e('Enable TinyMCE', 'cforms') ?></strong> <?php _e('&amp; Code editor buttons', 'cforms') ?></label></div>
+				</div>
 			</div>
 		</fieldset>
 
 
 		<fieldset id="visitorv" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit1" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#visitorv';"/><?php _e('Visitor Verification Settings (Q&A)', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit1" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#visitorv';"/><a id="b13" class="blindminus" onfocus="this.blur()" onclick="toggleui(13);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Visitor Verification Settings (Q&amp;A)', 'cforms') ?></p>
 
-			<p><?php _e('Getting a lot of <strong>SPAM</strong>? Use these Q&A\'s to counteract spam and ensure it\'s a human submitting the form. To use in your form, add the corresponding input field "<code class="codehighlight">Visitor verification</code>" preferably in its own FIELDSET!', 'cforms') ?></p>
-			<p class="ex"><?php _e('<strong><u>Note:</u></strong> The below error/failure message is also used for <strong>captcha</strong> verification!', 'cforms') ?></p>
-
-			<div class="optionsbox" style="margin-top:25px;">
-				<div class="optionsboxL"><label for="cforms_codeerr"><?php _e('<strong>Failure message</strong><br />(for a wrong answer)', 'cforms'); ?></label></div>
-				<div class="optionsboxR"><textarea name="cforms_codeerr" id="cforms_codeerr" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_codeerr'))); ?></textarea></div>
-			</div>
-
-			<?php $qa = stripslashes(htmlspecialchars(get_option('cforms_sec_qa'))); ?>
+			<div id="o13">
+				<p><?php _e('Getting a lot of <strong>SPAM</strong>? Use these Q&amp;A\'s to counteract spam and ensure it\'s a human submitting the form. To use in your form, add the corresponding input field "<code>Visitor verification</code>" preferably in its own FIELDSET!', 'cforms') ?></p>
+				<p class="ex"><strong><u><?php _e('Note:') ?></u></strong> <?php _e('The below error/failure message is also used for <strong>captcha</strong> verification!', 'cforms') ?></p>
 	
-			<div class="optionsbox">
-				<div class="optionsboxL"><label for="cforms_sec_qa"><?php _e('<strong>Questions & Answers</strong><br />format: Q=A', 'cforms') ?></label></div>
-				<div class="optionsboxR"><textarea name="cforms_sec_qa" id="cforms_sec_qa" ><?php echo $qa; ?></textarea></div>
-			</div>
-
-			<p><?php echo str_replace('[url]','?page='.$plugindir.'/cforms-help.php#captcha',__('Depending on your personal preferences and level of SPAM security you\'d like to put in place, you can also use <a href="[url]">cforms\' CAPTCHA feature</a>!', 'cforms')); ?></p>
+				<div class="optionsbox" style="margin-top:25px;">
+					<div class="optionsboxL"><label for="cforms_codeerr"><?php _e('<strong>Failure message</strong><br />(for a wrong answer)', 'cforms'); ?></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" name="cforms_codeerr" id="cforms_codeerr" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_codeerr'))); ?></textarea></div>
+				</div>
 	
+				<?php $qa = stripslashes(htmlspecialchars(get_option('cforms_sec_qa'))); ?>
+		
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_sec_qa"><?php _e('<strong>Questions &amp; Answers</strong><br />format: Q=A', 'cforms') ?></label></div>
+					<div class="optionsboxR"><textarea rows="80px" cols="280px" name="cforms_sec_qa" id="cforms_sec_qa" ><?php echo $qa; ?></textarea></div>
+				</div>
+	
+				<p><?php echo sprintf(__('Depending on your personal preferences and level of SPAM security you intend to put in place, you can also use <a href="%s" %s>cforms\' CAPTCHA feature</a>!', 'cforms'),'?page='.$plugindir.'/cforms-help.php#captcha','onclick="setshow(19)"'); ?></p>
+	
+			</div>
 		</fieldset>
 
 
-		
 		<fieldset id="tracking" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#tracking';"/><?php _e('Database Input Tracking', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#tracking';"/><a id="b14" class="blindminus" onfocus="this.blur()" onclick="toggleui(14);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Database Input Tracking', 'cforms') ?></p>
 
+			<div id="o14">
 				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, this will create two new tables and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
 		
-				<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#autoconf',__('If you\'ve enabled the <a href="[url]">auto confirmation message</a> feature or have included a <code class="codehighlight">CC: me</code> input field, you can optionally configure the subject line/message of the email to include the form tracking ID by using the variable <code class="codehighlight">{ID}</code>.', 'cforms')); ?></p>
+				<p><?php echo sprintf(__('If you\'ve enabled the <a href="%s" %s>auto confirmation message</a> feature or have included a <code>CC: me</code> input field, you can optionally configure the subject line/message of the email to include the form tracking ID by using the variable <code>{ID}</code>.', 'cforms'),'?page=' . $plugindir . '/cforms-options.php#autoconf','onclick="setshow(5)"'); ?></p>
 		
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
@@ -377,7 +333,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><strong><?php _e('Show last form submissions on dashboard', 'cforms') ?></strong></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><span class="abbr" title="<?php _e('Make sure to enable your forms individually as well!', 'cforms') ?>"><strong><?php _e('Show last form submissions on dashboard.', 'cforms') ?></strong></span></label></div>
 				</div>
 				
 				<?php if ( $wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions ) :?>
@@ -387,22 +343,24 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				</div>
 				<?php endif; ?>
 
+			</div>
 		</fieldset>
 
-		
 
 		<fieldset class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Uninstalling / Removing cforms', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b15" class="blindminus" onfocus="this.blur()" onclick="toggleui(15);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Uninstalling / Removing cforms', 'cforms') ?></p>
 
-				<p><?php _e('Generally, deactivating the plugin does <strong>not</strong> erase any of its data, if you\'d like to quit using cforms for good, please erase all data before deactivating the plugin.', 'cforms') ?></p>
+			<div id="o15">
+				<p><?php _e('Generally, deactivating this plugin does <strong>not</strong> erase any of its data, if you like to quit using cforms for good, please erase all data before deactivating the plugin.', 'cforms') ?></p>
 
-				<p><?php _e('This erases <strong>all</strong> cforms data (form & plugin settings). <strong>This is irrevocable!</strong> Be careful.', 'cforms') ?>&nbsp;&nbsp;&nbsp;
+				<p><?php _e('This erases <strong>all</strong> cforms data (form &amp; plugin settings). <strong>This is irrevocable!</strong> Be careful.', 'cforms') ?>&nbsp;&nbsp;&nbsp;
 					 <input type="submit" name="deleteall" title="<?php _e('Are you sure you want to do this?!', 'cforms') ?>" class="allbuttons deleteall" value="<?php _e('DELETE *ALL* CFORMS DATA', 'cforms') ?>" onclick="return confirm('<?php _e('Do you really want to erase all of the plugin config data?', 'cforms') ?>');"/>
 				</p>
+			</div>
 		</fieldset>
 
-	</form>
 
+	</form>
 
 	<?php cforms_footer(); ?>
 </div>
