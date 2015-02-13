@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.5.1
+Version: 8.5.2
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,25 +12,23 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.5.1
+WHAT's NEW in cformsII - v8.5.2
 
-*) feature: user CAPTCHA response can now be treated case insensitive
-*) bugfix: tracking page: "download all" fixed
-*) bugfix: tracking page: filtered results count fixed
-*) bugfix: fixed some annoying MSXML IE specific errors...
-*) bugfix: custom files had to be all lowercase, now case insensitive
-*) bugfix: custom CSS file would not be pre-selected in Styling/drop-down
-*) other: added a patch to manage Wordpress annoying wp_autop 'feature' and thus
-	fix xHTML validation (this should really be WP's task ;-)
+*) bugfix: line breaks in check box groups could cause field troubles (overwriting)
+*) feature: allowing other forms to "feed" into a (c)form and thus pre-populate cforms fields
+*) bugfix: fixed "custom err messages" when used with "custom IDs/Names"
+*) bugfix: fixed plugin_dir path logic to better support WPMU
+*) bugfix: tracking page: fixed getting all entries
+*) other: insert_cform() now prints directly the form (no echo needed)
 
 *)
 
 */
-$localversion = '8.5.1';
+$localversion = '8.5.2';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
-$plugindir   = dirname(plugin_basename(__FILE__));
+$plugindir   = basename(dirname(__FILE__));
 $cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 global $wpdb;
@@ -233,6 +231,9 @@ function cforms($args = '',$no = '') {
 		
 			    default:				    
     				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
+    				if ( strpos($input_name[1],'[id:')>0 )
+    					preg_match ('/\[id:(.+)\]/',$input_name[1],$input_name);
+    					
 					$custom_error .= (get_option('cforms'.$no.'_customnames')=='1')?cf_sanitize_ids($input_name[1]):'cf'.$no.'_field_'.$i;
 					$custom_error .= '$#$'.$fielderr.'|';
 	    			break;
@@ -363,7 +364,7 @@ function cforms($args = '',$no = '') {
 		$field_value = ''; 
 		
 		### pre-populating fields...
-		if( !isset($_REQUEST['sendbutton'.$no]) && isset($_GET[$input_name]) )
+		if( !isset($_REQUEST['sendbutton'.$no]) && isset($_REQUEST[$input_name]) )
 			$field_value = $_REQUEST[$input_name];
 
 		### an error ocurred:
@@ -892,7 +893,7 @@ function insert_cform($no='') {
 		$pid = $post->ID;
 		
 	if ( !$pid )
-		cforms('',$no);
+		echo cforms('',$no);
 	else
 		echo check_for_taf($no,$pid)?cforms('',$no):''; 
 }
@@ -1094,7 +1095,7 @@ if (function_exists('add_action')){
 	add_action('plugins_loaded', 'widget_cforms_init');
 
 	### get location?
-	if (!isset($_SERVER['REQUEST_URI'])){
+	if ( !isset($_SERVER['REQUEST_URI']) || (strpos($_SERVER['SERVER_SOFTWARE'],'IIS')!==false && strpos($_SERVER['REQUEST_URI'],'wp-admin')===false) ){
 	    if(isset($_SERVER['SCRIPT_NAME']))
 	        $_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'];
 	    else

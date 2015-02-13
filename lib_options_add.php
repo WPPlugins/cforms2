@@ -53,7 +53,7 @@
 	add_option('cforms'.$no.'_action_page', 'http://');		
 
 	/*file upload*/
-	add_option('cforms'.$no.'_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
+	add_option('cforms'.$no.'_upload_dir', ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__)) . '/attachments');
 	add_option('cforms'.$no.'_upload_ext', 'txt,zip,doc,rtf,xls');
 	add_option('cforms'.$no.'_upload_size', '1024');
 

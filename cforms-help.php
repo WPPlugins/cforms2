@@ -5,7 +5,7 @@ please see cforms.php for more information
 
 load_plugin_textdomain('cforms');
 
-$plugindir   = dirname(plugin_basename(__FILE__));
+$plugindir   = basename(dirname(__FILE__));
 $cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 

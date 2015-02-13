@@ -2,8 +2,10 @@
 
 require_once('../../../../../wp-config.php');
 
-if(!current_user_can('track_cforms'))
+if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
+
+### mini firewall
 
 global $wpdb;
 
@@ -41,11 +43,16 @@ if ( $qtype == 'form_id' && $query <> '' ){
 		}
 	}
 	$query = ( !$form_id )?'$%&/':$form_id;
-}else{
-	$query = '%'.$query.'%';
-}
 
-if ( $query<>'' && $query<>'undefined' && $showIDs=='all' )
+}else if ( $query <> 'undefined' ) {
+
+	$query = '%'.$query.'%';
+
+}else
+	$query = '';
+
+
+if ( $query<>'' && $showIDs=='all' )
 	$doquery = "AND $qtype LIKE '$query'";
 else
 	$doquery = '';

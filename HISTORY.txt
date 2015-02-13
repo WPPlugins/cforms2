@@ -2,6 +2,16 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.5.2
+
+*) bugfix: line breaks in check box groups could cause field troubles (overwriting)
+*) feature: allowing other forms to "feed" into a (c)form and thus pre-populate cforms fields
+*) bugfix: fixed "custom err messages" when used with "custom IDs/Names"
+*) bugfix: fixed plugin_dir path logic to better support WPMU
+*) bugfix: tracking page: fixed getting all entries
+*) other: insert_cform() now prints directly the form (no echo needed)
+
+
 WHAT's NEW in cformsII - v8.5.1
 
 *) feature: user CAPTCHA response can now be treated case insensitive

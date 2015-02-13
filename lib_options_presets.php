@@ -1,6 +1,6 @@
 <?php
 
-	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__));
+	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__));
 	$file			= $fullplugindir.'/formpresets/'.$_REQUEST['formpresets'];
 	
 		if( is_file($file) && filesize($file) > 0)

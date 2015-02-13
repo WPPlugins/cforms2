@@ -6,7 +6,7 @@ load_plugin_textdomain('cforms');
 
 @session_start();
 
-$plugindir   = dirname(plugin_basename(__FILE__));
+$plugindir   = basename(dirname(__FILE__));
 $cforms_root = get_option('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
@@ -633,7 +633,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 <?php
 function cf_get_files($dir,$currentfile,$ext){
 
-	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__));
+	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__));
 	$presetsdir		= $fullplugindir.'/../cforms-custom';
 	$list 			= '';
 	$allfiles		= array();

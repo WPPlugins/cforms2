@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-06-10 17:43+0200\n"
+"POT-Creation-Date: 2008-07-07 21:08+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3391,27 +3391,27 @@ msgstr ""
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:460
+#: cforms.php:461
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:981 cforms.php:987
+#: cforms.php:982 cforms.php:988
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:992
+#: cforms.php:993
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:1037
+#: cforms.php:1038
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:1037
+#: cforms.php:1038
 msgid "Add form"
 msgstr ""
 
-#: cforms.php:1080
+#: cforms.php:1081
 msgid "Latest version available:"
 msgstr ""
 
@@ -3860,39 +3860,39 @@ msgstr ""
 msgid "Entry successfully removed"
 msgstr ""
 
-#: js\include\lib_database_dlentries.php:116
+#: js\include\lib_database_dlentries.php:115
 msgid "Form"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:77
+#: js\include\lib_database_getentries.php:84
 msgid "Form:"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:78
+#: js\include\lib_database_getentries.php:85
 msgid "delete this entry"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:100
+#: js\include\lib_database_getentries.php:107
 msgid "Attached file:"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:102
+#: js\include\lib_database_getentries.php:109
 msgid "-"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:110
+#: js\include\lib_database_getentries.php:117
 msgid "Submitted via page"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:114
+#: js\include\lib_database_getentries.php:121
 msgid "IP address"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:115
+#: js\include\lib_database_getentries.php:122
 msgid "IP Lookup"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:134
+#: js\include\lib_database_getentries.php:141
 msgid "Sorry, data not found. Please refresh your data table."
 msgstr ""
 

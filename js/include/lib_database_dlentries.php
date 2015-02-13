@@ -12,7 +12,6 @@ global $wpdb;
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
-
 ### get form names
 for ($i=1; $i <= get_option('cforms_formcount'); $i++){
 	$n = ( $i==1 )?'':$i; 

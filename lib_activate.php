@@ -1,6 +1,6 @@
 <?php
 		/*file upload*/
-		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
+		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__)) . '/attachments');
 		add_option('cforms_upload_ext', 'txt,zip,doc,rtf,xls');
 		add_option('cforms_upload_size', '1024');
 		
