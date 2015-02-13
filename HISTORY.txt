@@ -2,6 +2,18 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cforms II - v7.1
+*) feature: 4 additional themes (monospace light&dark, fancy white/blue)
+*) bugfix: WP comment feature - broken in v7.0
+*) bugfix: WP comment feature - success message now being displayed when sending email
+*) bugfix: WP comment feature - comment label points to right input field
+*) bugfix: fixed and enhanced dynamic form feature
+*) bugfix: fixed upload path config error (upload was still working though)
+*) bugfix: fixed possible issues with existing WP jQuery (1.1.4) library
+*) other: more CSS theme enhancements
+*) other: WP 2.3.2 certififed
+*) other: Turkish language pack available
+
 WHAT's NEW in cforms II - v7.0
 *) feature: much enhanced error display (optional)
 			with direct links to erroneous entries,

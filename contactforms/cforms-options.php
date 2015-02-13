@@ -440,12 +440,12 @@ if( strlen($fd)<=2 ) {
 				</p>
 	
 			    <?php
-				if ( !file_exists(get_option('cforms'.$no.'_upload_dir')) ) {
-			        echo '<div class="updated fade"><p>' . __('Can\'t find the specified <strong>Upload Directory</strong> ! Please verify that it exists!', 'cforms' ) . '</p></div>';
-			    }
 			    $temp = explode( '$#$',stripslashes(htmlspecialchars(get_option('cforms'.$no.'_upload_dir'))) );
 			    $fileuploaddir = $temp[0];
 			    $fileuploaddirurl = $temp[1];			    
+				if ( !file_exists($fileuploaddir) ) {
+			        echo '<div class="updated fade"><p>' . __('Can\'t find the specified <strong>Upload Directory</strong> ! Please verify that it exists!', 'cforms' ) . '</p></div>';
+			    }
 				?>
 				
 				<div class="optionsbox" style="margin-top:15px;">

@@ -295,8 +295,8 @@ img.captcha	{
 
 img.captcha-reset {
 	vertical-align:text-bottom;
-	background:	url(../images/captcha_reset_grey.jpg) no-repeat;
-	margin-left:3px;
+	background:	url(captcha_reset_grey.gif) no-repeat;
+	margin:0 0 2px 3px;
 	width:21px;
 	height:21px;
 	border:none;
@@ -331,8 +331,9 @@ div.cf_info a	{
 	text-decoration:underline!important;
 }
 div.success {
+	background:#F7F7F7 none repeat scroll 0% 50%;
+	color:#444444;
 	display:block;
-	color:green;
 }
 div.failure {
 	display:block;
@@ -413,8 +414,8 @@ div.failure {
 	display: inline-block;  /*for ie6*/
 }
 *+html .cform label,
-* html ol.cf-ol,
-* html ol.cf-ol li,
+*+html ol.cf-ol,
+*+html ol.cf-ol li,
 *+html span.reqtxt,
 *+html span.emailreqtxt {
 	display: inline-block; /*for ie7*/

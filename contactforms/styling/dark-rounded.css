@@ -322,8 +322,8 @@ img.captcha	{
 
 img.captcha-reset {
 	vertical-align:text-bottom;
-	background:	url(../images/captcha_reset_black.jpg) no-repeat;
-	margin-left:3px;
+	background:	url(captcha_reset_black.gif) no-repeat;
+	margin:0pt 0pt 2px 3px;
 	width:21px;
 	height:21px;
 	border:none;

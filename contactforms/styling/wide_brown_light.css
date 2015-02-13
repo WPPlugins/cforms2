@@ -397,8 +397,8 @@ img.captcha	{
 
 img.captcha-reset {
 	vertical-align:text-bottom;
-	background:	url(../images/captcha_reset_brown.jpg) no-repeat;
-	margin-left:3px;
+	background:	url(captcha_reset_brown.gif) no-repeat;
+	margin:0 0 2px 3px;
 	width:21px;
 	height:23px;
 	border:none!important;

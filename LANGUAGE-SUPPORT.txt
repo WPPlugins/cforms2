@@ -28,11 +28,13 @@ Authors:
 
 cforms currently supports the following languages:
 
-*) Danish             Author: Mads C. Jensen       jensen.mads@gmail.com
-*) English (default)  Author: Oliver Seidel        oliver.seidel@deliciousdays.com
-*) French             Author: Serge RAUBER         serge@kalyx.fr
-*) German             Author: Sven Wappler         wappler@wappler.eu
-*) Hungarian          Author: Ungvári Béla         life-univ@freemail.hu
-*) Japanese           Author: Hiroaki Miyashita    webmaster@wordpressgogo.com
-*) Russian            Author: Sofia Panchenko      letter@sonika.ru
-*) Spanish            Author: Samuel Aguilera      samuel.aguilera@agamum.net
+*) Chinese, Simplified Author: Winnie Law (Liu Dongyan) hiswinnie@gmail.com
+*) Danish              Author: Mads C. Jensen           jensen.mads@gmail.com
+*) English (default)   Author: Oliver Seidel            oliver.seidel@deliciousdays.com
+*) French              Author: Serge RAUBER             serge@kalyx.fr
+*) German              Author: Sven Wappler             wappler@wappler.eu
+*) Hungarian           Author: Ungvári Béla             life-univ@freemail.hu
+*) Japanese            Author: Hiroaki Miyashita        webmaster@wordpressgogo.com
+*) Russian             Author: Sofia Panchenko          letter@sonika.ru
+*) Spanish             Author: Samuel Aguilera          samuel.aguilera@agamum.net
+*) Turkish             Author: Resat Diker              rd@resatdiker.com

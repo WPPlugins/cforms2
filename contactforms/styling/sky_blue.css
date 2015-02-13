@@ -294,6 +294,7 @@ label.secq {
 
 input.secinput {
 	width:50px;
+	vertical-align:text-bottom;
 }
 
 label.seccap {
@@ -310,7 +311,6 @@ label.seccap {
 	vertical-align:text-bottom;
 	height:21px;
 	width:70px;
-	padding: 4px 4px;
 	margin: 0;
 }
 
@@ -324,8 +324,8 @@ img.captcha	{
 
 img.captcha-reset {
 	vertical-align:text-bottom;
-	background:	url(../images/captcha_reset_blue.jpg) no-repeat;
-	margin-left:3px;
+	background:	url(captcha_reset_blue.gif) no-repeat;
+	margin:0 0 2px 3px;
 	width:21px;
 	height:21px;
 	border:none;

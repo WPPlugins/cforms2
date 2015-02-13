@@ -295,10 +295,13 @@ label.secq {
 }
 
 input.secinput {
+	vertical-align:text-bottom;
 	width:50px;
 }
 
 label.seccap {
+	margin-bottom:6px;
+	vertical-align:text-bottom;
 }
 
 #cforms_captcha6,
@@ -307,14 +310,14 @@ label.seccap {
 #cforms_captcha3,
 #cforms_captcha2,
 #cforms_captcha {
+	vertical-align:text-bottom;
 	height:21px;
 	width:70px;
-	padding: 4px 4px;
 	margin: 0;
 }
 
 img.captcha	{
-	vertical-align:top;
+	vertical-align:text-bottom;
 	margin:0 0 0 10px!important;
 	padding:0!important;
 	border:none!important;
@@ -322,9 +325,9 @@ img.captcha	{
 }
 
 img.captcha-reset {
-	vertical-align:top;
-	background:	url(../images/captcha_reset_green.jpg) no-repeat;
-	margin-left:3px;
+	vertical-align:text-bottom;
+	background:	url(captcha_reset_green.gif) no-repeat;
+	margin:0 0 2px 3px;
 	width:21px;
 	height:21px;
 	border:none;

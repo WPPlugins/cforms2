@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.0
+Version: 7.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,26 +12,24 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cforms II - v7.0
-*) feature: much enhanced error display (optional)
-			with direct links to erroneous entries,
-			updated theme CSS (new styles), 
-            & embedded custom error messages!
-*) feature: "hidden fields" now supported, optionally referencing custom field data via variables (e.g. {meta_data} )!
-*) feature: added alternative NAMES and ID's for all INPUT FIELDS derived from their field label (default is e.g.: cf_field_12)
-*) feature: added optional support for T-A-F specific {VARIABLES} in non-TAF forms/contexts
-*) bugfix: fixed an old non-AJAX post-id bug (caused issues with variables {Title} )
-*) bugfix: table start and textarea data had extra <br/> in the form email
-*) bugfix: form backup/restore routine would miss a field
-*) bugfix: fixed a multi-select-box resizing bug after form submission (Opera)
-*) critical bugfix: fixes checkbox group / next item issue (would prevent the next item to be included in the email)
-*) other: major CSS theme revamping (checked for IE,FF & Opera compat.)
-*) other: quite a bit of cleaning up
-*) other: adjusted CSS for radio buttons to meet checkbox groups'
-*) other: changed default FROM: address to what has been configured in WP's settings
+***
+*** PLEASE NOTE UPDATED "WP comment feature" code snippet, check with the HELP page
+***
+
+WHAT's NEW in cforms II - v7.1
+*) feature: 4 additional themes (monospace light&dark, fancy white/blue)
+*) bugfix: WP comment feature - broken in v7.0
+*) bugfix: WP comment feature - success message now being displayed when sending email
+*) bugfix: WP comment feature - comment label points to right input field
+*) bugfix: fixed and enhanced dynamic form feature
+*) bugfix: fixed upload path config error (upload was still working though)
+*) bugfix: fixed possible issues with existing WP jQuery (1.1.4) library
+*) other: more CSS theme enhancements
+*) other: WP 2.3.2 certififed
+*) other: Turkish language pack available
 */
 
-$localversion = '7.0';
+$localversion = '7.1';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -76,7 +74,7 @@ $AjaxURL = '';
 ### need this for captchas
 add_action('template_redirect', 'start_cforms_session');
 function start_cforms_session() {
-	@session_cache_limiter(’private’);
+	@session_cache_limiter('private');
 	@session_cache_expire(0);
 	@session_start();
 }
@@ -196,7 +194,7 @@ function check_default_vars($m,$no) {
 
 		$pid = ($_POST['comment_post_ID'.$no])?$_POST['comment_post_ID'.$no]:$Ajaxpid;
 				
-		// special fields: {Form Name}, {Date}, {Page}, {IP}, {PERMALINK}, {TITLE}, {EXCERPT}
+		// special fields: {Form Name}, {Date}, {Page}, {IP}, {PERMALINK}, {TITLE}, {EXCERPT},{BLOGNAME}
 		$date = mysql2date(get_option('date_format'), current_time('mysql'));
 		$time = gmdate(get_option('time_format'), current_time('timestamp'));
 		$page = get_current_page();
@@ -213,6 +211,7 @@ function check_default_vars($m,$no) {
 		$m 	= str_replace( '{Date}',		$date, $m );
 		$m 	= str_replace( '{Time}',		$time, $m );
 		$m 	= str_replace( '{IP}',			cf_getip(), $m );
+		$m 	= str_replace( '{BLOGNAME}',	get_option('blogname'), $m );
 		
 		$m 	= str_replace( '{Permalink}',	$permalink, $m );
 		$m 	= str_replace( '{Title}',		$find->post_title, $m );
@@ -509,8 +508,8 @@ function cforms_submitcomment($content) {
 	
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
-		$htmlmessage = str_replace('=','=3D', check_default_vars($htmlmessage,$no));
-		$htmlmessage = stripslashes( check_cust_vars($htmlmessage,$track) );
+		$htmlmessage = check_default_vars($htmlmessage,$no);
+		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track) ) );
 
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 		$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -589,8 +588,8 @@ function cforms_submitcomment($content) {
 					
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
-						$cmsghtml = str_replace('=','=3D', check_default_vars($cmsghtml,$no));
-						$cmsghtml = check_cust_vars($cmsghtml,$track);
+						$cmsghtml = check_default_vars($cmsghtml,$no);
+						$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track));
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -892,7 +891,7 @@ function cforms($args = '',$no = '') {
 
 		require_once (dirname(__FILE__) . '/lib_nonajax.php');
 
-		$usermessage_class = $all_valid?'success':'failure';
+		$usermessage_class = $all_valid?' success':' failure';
 			
 	}
 
@@ -904,9 +903,11 @@ function cforms($args = '',$no = '') {
 	//
 	// paint form
 	//
-
-	if ( isset($_GET['email']) && $_GET['email']=='sent' && get_option('cforms'.$no.'_tellafriend')=='2' ) // fix for WP Comment
+	if ( ((isset($_GET['email']) && $_GET['email']=='sent') || (isset($_GET['cfemail']) && $_GET['cfemail']=='sent'))
+			&& get_option('cforms'.$no.'_tellafriend')=='2' ){ // fix for WP Comment
+		$usermessage_class = ' success';
 		$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
+	}
 	
 	$break='<br />';
 	$nl="\n";
@@ -917,7 +918,7 @@ function cforms($args = '',$no = '') {
 
 	//either show message above or below
 	if( substr(get_option('cforms'.$no.'_showpos'),0,1)=='y' ) {
-		$content .= $ntt . '<div id="usermessage'.$no.'a" class="cf_info ' . $usermessage_class . '" >' . $usermessage_text . '</div>';
+		$content .= $ntt . '<div id="usermessage'.$no.'a" class="cf_info' . $usermessage_class . '">' . $usermessage_text . '</div>';
 		$actiontarget = 'a';
  	} else if ( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' )
 		$actiontarget = 'b';
@@ -1089,9 +1090,9 @@ function cforms($args = '',$no = '') {
 				break;
 			case "send2author":
 			case "email":
-				$input_id = $input_name = $field_type;
-			case "author":
+			case "author":			
 			case "url":
+				$input_id = $input_name = $field_type;
 			case "datepicker":
 			case "yourname":
 			case "youremail":
@@ -1105,6 +1106,9 @@ function cforms($args = '',$no = '') {
 				$field_class = 'hidden';
 				break;
 			case 'comment':
+				$input_id = $input_name = $field_type;
+				$field_class = 'area';
+				break;
 			case 'textarea':
 				$field_class = 'area';
 				break;

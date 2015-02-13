@@ -737,7 +737,9 @@ if ( isset($_POST['send2author']) &amp;&amp; $_POST['send2author']=='1' ) { // c
 		
 	cforms( '',$no );
 
-	$location = ( empty($_POST['redirect_to'] ) ? get_permalink($_POST['comment_post_ID']).'?email=sent' : $_POST['redirect_to'] );
+	$cfpre = ( strpos( get_permalink($_POST['comment_post_ID']) ,'?')!==false ) ? '&':'?';
+
+	$location = ( empty($_POST['redirect_to'] ) ? get_permalink($_POST['comment_post_ID']).$cfpre.'cfemail=sent' : $_POST['redirect_to'] );
 	$location = apply_filters('comment_post_redirect', $location, $comment);
 	
 	wp_redirect($location);
@@ -1088,6 +1090,10 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 			<table class="hf" cellspacing="2" border="4">
 				<tr>
 					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><?php _e('Predefined variables:', 'cforms'); ?></span></td>
+				</tr>
+				<tr>
+					<td class="bleft">{BLOGNAME}</td>
+					<td class="bright"><code><?php _e('Inserts the Blog\'s name.', 'cforms'); ?></code></td>
 				</tr>
 				<tr>
 					<td class="bleft">{Form Name}</td>

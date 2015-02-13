@@ -309,9 +309,9 @@ img.captcha	{
 }
 
 img.captcha-reset {
-	vertical-align:top;
-	background:	url(../images/captcha_reset_grey.jpg) no-repeat;
-	margin-left:3px;
+	vertical-align:text-bottom;
+	background:	url(captcha_reset_grey.gif) no-repeat;
+	margin:0 0 2px 3px;
 	width:21px;
 	height:21px;
 }

@@ -313,7 +313,7 @@ img.captcha	{
 
 img.captcha-reset {
 	vertical-align:top;
-	background:	url(../images/captcha_reset_black.jpg) no-repeat;
+	background:	url(captcha_reset_black.gif) no-repeat;
 	border:none!important;
 	margin-left:3px;
 	width:21px;
