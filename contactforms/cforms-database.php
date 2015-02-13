@@ -133,7 +133,8 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 	
 	?>
 
-	<div class="wrap"><a id="top"></a><img src="<?php echo $cforms_root; ?>/images/p3-title.jpg" alt=""/>
+	<div class="wrap"><a id="top"></a>
+	<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p3-title.jpg" alt=""/>
 
 	<?php if ($entries) :
 
@@ -148,8 +149,8 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 						'&nbsp; <input class="allbuttons xbutton" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
 			}
 
-			$name = $entry->field_name==''?'&nbsp;':$entry->field_name;
-			$val  = $entry->field_val ==''?'&nbsp;':$entry->field_val;
+			$name = $entry->field_name==''?'&nbsp;':stripslashes($entry->field_name);
+			$val  = $entry->field_val ==''?'&nbsp;':stripslashes($entry->field_val);
 
 			if (strpos($name,'[*]')!==false) {  // attachments?
 
@@ -157,7 +158,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
                     $file = get_option('cforms'.$no.'_upload_dir').'/'.$entry->sub_id.'-'.strip_tags($val);
                     $file = get_settings('siteurl') . substr( $file, strpos($file, '/wp-content/') );
                     
-					echo '<div class="showformfield" style="margin-bottom:10px;color:#3C575B;"><div class="L">';
+					echo '<div class="showformfield" style="margin:4px 0;color:#3C575B;"><div class="L">';
 					_e('Attached file:', 'cforms');
 					if ( $entry->field_val == '' )
 						echo 	'</div><div class="R">' . __('-','cforms') . '</div></div>' . "\n";					
@@ -201,7 +202,8 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 	?>
 
-	<div class="wrap"><a id="top"></a><img src="<?php echo $cforms_root; ?>/images/p3-title.jpg" alt=""/>
+	<div class="wrap"><a id="top"></a>
+	<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p3-title.jpg" alt=""/>
 
 		<?php if ($entries) :?>
 
@@ -224,19 +226,20 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 					</select>
 				</div>
 
-				<ul class="dataheader">
+				<ul class="sortheader">
 					<li class="col0">#</li>
 					<li class="col1"><?php _e('?') ?></li>
-					<li class="col2"><a href="javascript:void(0);" onclick="sort_entries('form_id');"><?php _e('Form','cforms') ?></a></li>
-					<li class="col3"><a href="javascript:void(0);" onclick="sort_entries('email');"><?php _e('Who','cforms') ?></a></li>
-					<li class="col4"><a href="javascript:void(0);" onclick="sort_entries('sub_date');"><?php _e('When','cforms') ?></a><li></li>
-					<li class="col5"><a href="javascript:void(0);" onclick="sort_entries('ip');"><?php _e('IP','cforms') ?></a></li>
+					<li class="col2"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('form_id');"><?php _e('Form','cforms') ?></a></span></li>
+					<li class="col3"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('email');"><?php _e('Who','cforms') ?></a></span></li>
+					<li class="col4"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('sub_date');"><?php _e('When','cforms') ?></a></span></li>
+					<li class="col5"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('ip');"><?php _e('IP','cforms') ?></a></span></li>
 				</ul>
 
 
-				<ul class="selectrow" style="margin-bottom:10px; border-bottom:1px solid #EBEBEB;">
-					<li><input type="checkbox" id="allchktop" name="allchktop" onClick="javascript:checkonoff('form','entries[]');"/>
-						<label for="allchktop" style="font-size:10px;" ><strong><?php _e('select/deselect all', 'cforms') ?></strong></label></li>
+				<ul class="selectrow" style="margin-top:5px;">
+					<li>
+						<label for="allchktop"><input type="checkbox" id="allchktop" name="allchktop" onClick="javascript:checkonoff('form','entries[]');"/><strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
+					</li>
 				</ul>
 
 				<?php
@@ -245,9 +248,9 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 				{
 					$class = ('alternate' == $class) ? '' : 'alternate'; ?>
 
-					<ul class="datarow <?php echo $class; ?>">
+					<ul class="datarow <?php echo $class; ?>" onclick="checkentry('e<?php echo $entry->id; ?>')">
 						<li class="col0"><?php echo $entry->id; ?></li>
-						<li class="col1"><input type="checkbox" name="entries[]" value="<?php echo $entry->id; ?>" /></li>
+						<li class="col1"><input type="checkbox" name="entries[]" id="e<?php echo $entry->id; ?>" value="<?php echo $entry->id; ?>" /></li>
 						<li class="col2"><?php echo get_option('cforms'.$entry->form_id.'_fname'); ?></li>
 						<li class="col3"><?php echo $entry->email; ?></li>
 						<li class="col4"><?php echo $entry->sub_date; ?></li>
@@ -259,9 +262,10 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 				}
 				?>
 
-				<ul class="selectrow" style="margin-top:10px; border-top:1px solid #EBEBEB;">
-					<li><input type="checkbox" id="allchkbottom" name="allchkbottom" onClick="javascript:checkonoff('form','entries[]');"/>
-						<label for="allchkbottom" style="font-size:10px;" ><strong><?php _e('select/deselect all', 'cforms') ?></strong></label></li>
+				<ul class="selectrow">
+					<li>
+						<label for="allchkbottom"><input type="checkbox" id="allchkbottom" name="allchkbottom" onClick="javascript:checkonoff('form','entries[]');"/><strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
+					</li>
 				</ul>
 
 				<div class="dataheader">

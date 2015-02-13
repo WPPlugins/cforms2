@@ -87,6 +87,7 @@ function x_cforms_submitcomment() {
 function call_err(no,err,popFlag){
 
 		//temp. turn send button back on
+		document.getElementById('sendbutton'+no).style.cursor = "auto";
 		document.getElementById('sendbutton'+no).disabled = false;
 
 		err = unescape(decodeURI( err.value ));
@@ -105,7 +106,7 @@ function call_err(no,err,popFlag){
 
 		//popup error
     err = err.replace(/\\/g,"");
-		if ( document.getElementById('_popup'+no).value.charAt(popFlag) == 'y')
+		if ( document.getElementById('cf_popup'+no).value.charAt(popFlag) == 'y')
 					alert( err );
 }
 
@@ -131,7 +132,7 @@ function cforms_validate(no, upload) {
 	if( document.getElementById(msgbox+'b') )
 		document.getElementById(msgbox+'b').className = "info";
 		
-	waiting = decodeURI(document.getElementById('_working'+no).value);
+	waiting = decodeURI(document.getElementById('cf_working'+no).value);
 	waiting = waiting.replace(/\\/g,"");
 
 	if( doInnerXHTML(msgbox, waiting) ) {
@@ -254,21 +255,22 @@ function cforms_validate(no, upload) {
 
 		//all good?  if "upload file" field included, don't do ajax
 		if ( all_valid && upload ){
-			document.getElementById('sendbutton'+no).style.display = "none";
+			document.getElementById('sendbutton'+no).style.cursor = "progress";
 			return true;
 		}
 		else if ( all_valid ) {
+			document.getElementById('sendbutton'+no).style.cursor = "progress";
 			document.getElementById('sendbutton'+no).disabled = true;
 			cforms_submitcomment(no);
 			}
 
 		if ( !all_valid && !code_err ){
-			call_err(no,document.getElementById('_failure'+no),1);
+			call_err(no,document.getElementById('cf_failure'+no),1);
 			return false
 		}
 
 		if ( !all_valid ){
-			call_err(no,document.getElementById('_codeerr'+no),1);
+			call_err(no,document.getElementById('cf_codeerr'+no),1);
 			return false
 		}
 
@@ -429,19 +431,22 @@ function cforms_submitcomment(no) {
 
 function cforms_setsuccessmessage(message) {
 
-		if ( !message.match(/<root>/) )
+		if ( !message.match(/<root>/) && message.match(/http:/))
 			location.href = message;
 
-		var no = message.charAt(0);
-		var pop = message.charAt(1); // check with return val from php call!
+		var offset = message.indexOf('*$#');
 
+		var no = message.substring(0,offset);
+		var pop = message.charAt(offset+3); // check with return val from php call!
+		
 		if ( no == '1' ) no='';
 
 		document.getElementById('cforms'+no+'form').reset();
 		//temp. turn send button back on
+		document.getElementById('sendbutton'+no).style.cursor = "auto";
 		document.getElementById('sendbutton'+no).disabled = false;
 
-		stringXHTML = message.substring(2,message.indexOf('|'));
+		stringXHTML = message.substring(offset+4,message.indexOf('|'));
 		stringDOM = message.substring(message.indexOf('|')+1);
 
 		// for both message boxes		

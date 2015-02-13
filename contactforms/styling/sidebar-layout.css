@@ -21,6 +21,8 @@
 	background:#f7f7f7; }
 
 .cform fieldset.cf_hidden { 
+	border:none!important;
+	background:none!important;
 	padding:0!important;
 	margin:0!important;
 }
@@ -241,9 +243,9 @@ input.secinput {
 }
 
 img.captcha	{
-	margin:0 0 0 2px;
-	padding:0;
-	border:none;
+	margin:0 0 0 2px!important;
+	padding:0!important;
+	border:none!important;
 }
 
 
@@ -290,7 +292,7 @@ p.failure 	{
 .linklove {
 	margin:0 0 10px 0!important;
 	padding:0!important;	
-	text-align:center;
+	text-align:center!important;;
 }
 .linklove a,
 .linklove a:visited {
@@ -312,11 +314,13 @@ p.failure 	{
 	display: inline-block; /*for ie7*/
 }
 * html .cform fieldset.cf_hidden { 
+	border:none!important;
+	background:none!important;
 	padding:0!important;
 	margin:0!important;
 }
 
-.cform legend { 
+* html .cform legend { 
 	position:absolute; 
 	top: -10px; 
 	left: 10px; 

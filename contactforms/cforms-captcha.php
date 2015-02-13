@@ -30,8 +30,9 @@ $output_type='png';
 //
 session_start();
 
-$turing = $_SESSION['turing_string'];
- 
+$no     = ($_REQUEST['ts']<>'')?$_REQUEST['ts']:'';
+$turing = $_SESSION['turing_string_'.$no];
+
 if ($fontUsed == 1 ) {
 	$fontno = mt_rand(1,34);
 	$font = $fonts_dir . '/font' . $fontno . '.ttf';
@@ -203,7 +204,6 @@ ImageRectangle($im, 0, 0, $image_width-1, $image_height-1, $color_border);
 	 }
 
 ImageDestroy($im);
-
 
 session_write_close();
 ?>

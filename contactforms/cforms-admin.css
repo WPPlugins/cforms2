@@ -2,25 +2,24 @@
 /****************************************************************
   GENERAL
 *****************************************************************/
+.wrap li,
+.wrap td,
+.wrap p		{ font-family: sans-serif;  }
+
 .wrap h2	{ font: bold 34px monospace, serif!important; line-height:5px!important; }
 
 .backup		{ clear:right; background:#fafafa; padding:6px 0; margin-top:12px; text-align:center; }
 
 fieldset	{ padding: 3px 0; }
 h3,
-.cflegend	{ font: bold 24px monospace, serif!important; color: #888;
-				background: #fafafa; margin:45px 0 0 0; padding: 4px 15px; }
+.cflegend	{ font: bold 24px sans-serif!important; color: #888!important;
+				background: #DFEEF7; margin:45px 0 0 0; padding: 4px 15px; }
+
 h3			{ margin-top:50px; }
+.h3title-no { font-size:26px; padding:10px 2px; margin-right:7px; }
 
-h4			{ background: #888888; color:white; padding:5px 0 5px 5px; font-size:18px; margin-top:30px; }
+h4			{ background: #bbb; color:white; padding:5px 0 5px 5px; font-size:18px; margin:20px 30px; }
 .h4ff		{ float:left; padding-right:20px; font-family:arial; font-size:9px; line-height:12px; font-weight:normal; }
-
-a.helptop 	{ font-size:8px; float:right; margin:3px 10px 0 0; color:white!important; text-decoration:none; border-bottom:1px solid white;}
-
-.cflegend a.helptop, 
-h3 a.helptop { color:#666666!important; border-bottom:1px solid #666666; margin:8px 10px 0 0; }
-
-.helpimg 	{ float:right; border:1px solid #e0e0e0; margin-left:20px; }
 
 abbr, 
 span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
@@ -29,6 +28,20 @@ span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
 .ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 10px 41px; }
 
 code.codehighlight 	{ background:#D8FFCC; }
+/****************************************************************
+  HELP page
+*****************************************************************/
+
+a.helptop 	{ font-size:8px; float:right; margin:3px 10px 0 0; color:white!important; text-decoration:none; border-bottom:1px solid white;}
+
+.cflegend a.helptop, 
+h3 a.helptop { color:#666666!important; border-bottom:1px solid #666666; margin:8px 10px 0 0; }
+
+.helpimg 	{ float:right; border:1px solid #e0e0e0; margin-left:20px; margin-right:30px; }
+
+.cftoc		{ margin:5px 0 0 0; padding: 20px 0 20px 50px; list-style:decimal; background:#DFEEF7; color:navy; font-weight:bold; }
+.cftoctitle	{ font-variant:small-caps; font-size:22px; margin:0; padding:0; }
+
 
 /* info tables */
 .hf 			{ margin-left:30px; padding:1px; font-size:11px; background:white; border-style:solid; border-color:#C9D6ED; }
@@ -40,20 +53,27 @@ code.codehighlight 	{ background:#D8FFCC; }
 .hf code.codehighlight 	{ font-size:11px; background:none; }
 
 /****************************************************************
-Options Page: Tracking
+Options Page: Styling
 *****************************************************************/
 #stylebox 			{ font-family: monospace; font-size:0.9em; width:80%; height:500px; }
-
+#label-id			{ margin-left:40px; }
+.turnedon 			{ position:relative; top:3px; }
 
 /****************************************************************
 Options Page: Tracking
 *****************************************************************/
+.sortheader,
 .dataheader,
 .selectrow,
-.datarow			{ list-style-type:none; clear:both; margin:0; padding:0; margin:0 auto; width:710px; overflow:hidden; }
+.datarow			{ list-style-type:none; clear:both; margin:0; padding:0; margin:0 auto; width:710px; overflow:hidden; cursor:cell; }
+
 .dataheader			{ font-size:12px; color:#333333; font-weight:bold; }
+
+.sortheader 		{ border-bottom:2px solid #999; padding-bottom:7px;}
+.sortheader a		{ text-decoration:none; border:none; }
+
 .datarow li,
-.dataheader li		{ display:block; float:left; padding:1px 0; margin:0 5px 0 0; font-size:11px; overflow:hidden; }
+.sortheader li		{ display:block; float:left; padding:1px 0; margin:0 5px 0 0; font-size:11px; overflow:hidden; }
 li.col0				{ width:30px; font-size:9px; text-align:right; padding-top:3px; }
 li.col1				{ width:20px; }
 li.col2				{ width:180px; }
@@ -61,7 +81,9 @@ li.col3				{ width:200px; }
 li.col4				{ width:130px; font-size:10px; }
 li.col5				{ width:80px; font-size:10px; }
 li.col6				{ width:30px; font-size:10px; }
-.selectrow input	{ position:relative; top:1px; margin-left:36px;}
+.selectrow input	{ position:relative; top:1px; margin-right:10px;}
+.selectrow label	{ font-size:10px; width:100%; display:block; margin-left:36px; }
+.selectrow li		{ padding:0; margin:0; }
 .dataheader li		{ text-align:center; }
 
 input.delete,
@@ -118,28 +140,36 @@ input.go			{ font-size:10px; height:22px; }
 
 .mainoptions		{ padding:15px 5px; background:#fafafa; margin:4px 0 0 0; }
 .cforms_fname 		{ margin: 0 20px; position:relative; top:-3px; font-weight:bold; background:white; }
-.bignumber 			{ font-size:2em; color:#8AA8FF; }
+.bignumber 			{ font-size:2em; color:#C9E2F1; }
 .cforms_ajax 		{ position:relative; top:-3px;}
 
-#cformsdata 		{ margin-top:30px; }
+#cformsdata 		{ }
 .areadesc			{ margin:5px 0 0 0; }
 
-.optionsbox 		{ clear:both; margin:1px auto; width:750px; font-size:11px; overflow:hidden; }
-.optionsboxL		{ float:left; text-align:right; width:160px; margin-right:10px; padding-top:2px; }
-.optionsboxR	 	{ float:left; width:450px; }
+.optionsbox 		{ clear:both; margin:1px auto; width:850px; font-size:11px; overflow:hidden; }
+.optionsboxL		{ float:left; text-align:right; width:166px; margin-right:10px; padding-top:2px; }
+.optionsboxR	 	{ float:left; width:550px; }
 .optionsbox input,
 .optionsbox textarea	{ font-size:11px; padding-top:2px; }
 .optionsbox input 		{ width:280px; }
 .optionsbox textarea	{ width:280px; height:80px; }
 .optionsbox textarea.errmsgbox { height:45px; }
 
-#cforms_header		{ height:90px; }
+.optionsboxRxl 		{ float:left; width:650px; }
+.optionsboxRxl pre  { margin-top:0; width:440px; background:#fafafa; }
+
+#cforms_cmsg,
+#cforms_cmsg_html,
+#cforms_header_html,
+#cforms_header		{ height:10em; width:430px; }
 
 .updtsetting			{ text-align:right; padding:0; margin:-25px 0 0 0;}
 
+#cforms_formdata_txt,
+#cforms_formdata_html,
 #cforms_popup1,
 #cforms_popup2			{ width:22px; margin-left:10px; margin-top:3px; }
-#cforms_show_quicktag	{ width:16px; margin-top:14px; }
+#cforms_show_quicktag	{ width:16px; margin-top:7px; }
 #cforms_cc1,
 #cforms_cc2,
 #cforms_confirm,
@@ -148,10 +178,11 @@ input.go			{ font-size:10px; height:22px; }
 #cforms_showposa,
 #cforms_showposb,
 #cforms_redirect,
+#cforms_action,
 #cforms_linklove,
 #cforms_noattachments	{ width:16px; margin-top:4px; background:none; }
 
-#cforms_space 			{ width:3em; }
+#cforms_space 			{ width:2em; margin-left:14px; padding:1px; }
 
 * html .cforms_ajax ,
 * html #cforms_confirm,
@@ -160,6 +191,7 @@ input.go			{ font-size:10px; height:22px; }
 * html #cforms_showposa,
 * html #cforms_showposb,
 * html #cforms_redirect,
+* html #cforms_action,
 * html #cforms_linklove	{ border:0; background:none; }
 
 * html #cforms_showposa,

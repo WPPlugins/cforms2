@@ -117,6 +117,12 @@ function getElementsByClassName(strClass, strTag, objContElm){
 	return arr;
 }
 
+function checkentry(el) {
+  if ( document.getElementById(el).checked == 0 )
+	document.getElementById(el).checked = 1;
+  else
+	document.getElementById(el).checked = 0;
+};
 
 function checkonoff(formno,chkName) {
   if ( document.forms[formno].checkflag.value == 0 ) {

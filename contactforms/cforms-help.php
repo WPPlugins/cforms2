@@ -17,26 +17,29 @@ if(!current_user_can('manage_cforms')) {
 
 ?>
 
-<div class="wrap"><a id="top"></a><img src="<?php echo $cforms_root; ?>/images/p4-title.jpg" alt=""/>
+<div class="wrap" id="top">
+<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p4-title.jpg" alt=""/>
 
-		<p><?php _e('Here you\'ll find plenty of examples and documentation that should help you configure cforms.', 'cforms'); ?></p>
+		<p><?php _e('Here you\'ll find plenty of examples and documentation that should help you configure <strong>cforms II</strong>.', 'cforms'); ?></p>
 
-		<p style="font-variant:small-caps; font-size:16px; margin-left:80px"><?php _e('Table of Contents', 'cforms'); ?></p>
-		<ul style="margin:10px 0 0 100px; list-style:none;">
+		<p class="cftoctitle"><?php _e('Table of Contents', 'cforms'); ?></p>
+		<ul class="cftoc">
 			<li><?php echo str_replace('[url]','#guide',__('<a href="[url]">Basic steps, a small guide &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#inserting',__('<a href="[url]">Inserting a form &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#fields',__('<a href="[url]">Supported form input fields &raquo;</a>', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#qa',__('<a href="[url]">SPAM protection: Q & A &raquo;</a>', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#captcha',__('<a href="[url]">SPAM protection: Captcha &raquo;</a>', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#hfieldsets',__('<a href="[url]">How to deploy fieldsets &raquo;</a>', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#regexp',__('<a href="[url]">Using regular expressions with form fields &raquo;</a>', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#dynamicforms',__('<a href="[url]">Advanced: How to create & deploy forms on the fly &raquo;</a>', 'cforms')); ?></li>
+			<ul>
+				<li><?php echo str_replace('[url]','#qa',__('<a href="[url]">SPAM protection: Q & A &raquo;</a>', 'cforms')); ?></li>
+				<li><?php echo str_replace('[url]','#captcha',__('<a href="[url]">SPAM protection: Captcha &raquo;</a>', 'cforms')); ?></li>
+				<li><?php echo str_replace('[url]','#hfieldsets',__('<a href="[url]">Fieldsets &raquo;</a>', 'cforms')); ?></li>
+				<li><?php echo str_replace('[url]','#regexp',__('<a href="[url]">Using regular expressions with form fields &raquo;</a>', 'cforms')); ?></li>
+			</ul>
+			<li><?php echo str_replace('[url]','#dynamicforms',__('<a href="[url]">Advanced: Real-time creation of dynamic forms &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#variables',__('<a href="[url]">Using variables in email subjects & messages &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#CSS',__('<a href="[url]">Styling your forms &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#troubles',__('<a href="[url]">Need more help? &raquo;</a>', 'cforms')); ?></li>
 		</ul>
 
-	    <h3 id="guide" style="margin-top:55px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Basic steps to get you going', 'cforms'); ?></h3>
+	    <h3 id="guide" style="margin-top:55px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">1.</span><?php _e('Basic steps, a small guide', 'cforms'); ?></h3>
 
 		<p><?php _e('Admittedly, <strong>cforms</strong> is not the easiest form mailer plugin but it may be the most flexible. The below outline should help you get started with the default form.', 'cforms'); ?></p>
 		<ol style="margin:10px 0 0 100px;">
@@ -56,7 +59,7 @@ if(!current_user_can('manage_cforms')) {
 		</ol>
 
 
-	    <h3 id="inserting" style="margin-top:55px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('How to insert a form', 'cforms'); ?></h3>
+	    <h3 id="inserting" style="margin-top:55px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">2.</span><?php _e('Inserting a form', 'cforms'); ?></h3>
 
 		<p><strong><?php _e('In posts and pages:', 'cforms'); ?></strong></p>
 		<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-global-settings.php',__('Please use <code class="codehighlight">&lt;!--cforms--&gt;</code> for the first form and/or <code class="codehighlight">&lt;!--cforms<span style="color:red; font-weight:bold;">X</span>--&gt;</code> for your other forms to include them in your <em>Pages/Posts</em>. You can apply the aforementioned code either manually or via the editor button (if turned in the <a href="[url]">Plugin Settings</a>).', 'cforms')); ?></p>
@@ -66,14 +69,14 @@ if(!current_user_can('manage_cforms')) {
 
 
 
-	    <h3 id="fields"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Supported Form Fields', 'cforms'); ?></h3>
+	    <h3 id="fields"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">3.</span><?php _e('Supported form input fields', 'cforms'); ?></h3>
 
 		<p><?php _e('All supported input fields are listed below, highlighting the expected <em>formats</em> for their associated <em>Field Names</em>.', 'cforms'); ?></p>
 		<p class="ex"><?php _e('Note: While the <em>Field Names</em> are usually just the label of a field (e.g. "Your Name"), they can contain additional information to support special functionality (e.g. default values, regular expressions for extended field validation etc.):', 'cforms'); ?></p>
 		
-		<ul style="margin:10px 0 0 100px; list-style:none;">
+		<ul style="margin:10px 0 0 100px; list-style:square;">
 			<li><?php echo str_replace('[url]','#textonly',__('<a href="[url]">Text only</a> elements', 'cforms')); ?></li>
-			<li><?php echo str_replace('[url]','#single',__('<a href="[url]">Single-, Multi-line fields (& <em>Subject for Email</em> )</a>', 'cforms')); ?></li>
+			<li><?php echo str_replace('[url]','#single',__('<a href="[url]">Single-, Multi-line fields</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#select',__('<a href="[url]">Select / drop down box & radio buttons</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#multiselect',__('<a href="[url]">Multi-select box</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#check',__('<a href="[url]">Check boxes</a>', 'cforms')); ?></li>
@@ -118,7 +121,7 @@ if(!current_user_can('manage_cforms')) {
 		<h4 id="single">
 			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
 			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
-			<?php _e('Single/Multi line (& "Subject for Emails") input fields', 'cforms'); ?>
+			<?php _e('Single/Multi line input fields', 'cforms'); ?>
 		</h4>
 		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-single.png"  alt=""/>
 		<table class="hf" cellspacing="2" border="4">
@@ -133,11 +136,6 @@ if(!current_user_can('manage_cforms')) {
 			<tr>
 				<td class="ball" colspan="2">
 					<?php _e('If you need to omit the <em>default value</em>, the syntax would be: <code class="codehighlight">Your name||^[a-zA-Z \.]+$</code>', 'cforms'); ?>
-				</td>
-			</tr>
-			<tr>
-				<td class="ball" colspan="2">
-					<?php _e('The <strong>Subject for emails</strong> field has a special purpose. It is essentially a single line input field, however, its content - if provided by the visitor - goes into the <strong>subject</strong> of the email send to the form admin.', 'cforms'); ?>
 				</td>
 			</tr>
 		</table>
@@ -159,7 +157,7 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
-					<code class="codehighlight"><?php _e('Your age#12-18|kiddo#19-30|young#31-45#45+|older', 'cforms'); ?></code></td>
+					<code class="codehighlight"><?php _e('Your age#12-18|kiddo#19 to 30|young#31 to 45#45+ |older', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -178,7 +176,7 @@ if(!current_user_can('manage_cforms')) {
 			</tr>			
 			<tr>
 				<td class="ball" colspan="2">
-					<?php _e('<strong>Select box marked "Is Required":</strong> Using a minus symbol <code class="codehighlight">-</code> as the value (after <span style="color:red; font-weight:bold;">|</span>), will mark an option as "not valid"! Example:<br /><code class="codehighlight">Your age#Please pick your age group|-#12-18|kiddo#19-30|young#31-45#45+|older</code>. <br />"Please pick..." is shown but not considered a valid value.', 'cforms'); ?>
+					<?php _e('<strong>Select box marked "Is Required":</strong> Using a minus symbol <code class="codehighlight">-</code> as the value (after <span style="color:red; font-weight:bold;">|</span>), will mark an option as "not valid"! Example:<br /><code class="codehighlight">Your age#Please pick your age group|-#12 to 18|kiddo#19 to 30|young#31 to 45#45+ |older</code>. <br />"Please pick..." is shown but not considered a valid value.', 'cforms'); ?>
 				</td>
 			</tr>			
 		</table>
@@ -199,7 +197,7 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
-					<code class="codehighlight"><?php _e('Please choose#red#blue#green#yellow#orange#pink', 'cforms'); ?></code></td>
+					<code class="codehighlight"><?php _e('Pick#red#blue#green#yellow#orange', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -271,7 +269,7 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
-					<code class="codehighlight"><?php _e('Select Color#green|00ff00#red|ff0000#purple|8726ac#yellow|fff90f', 'cforms'); ?></code></td>
+					<code class="codehighlight"><?php _e('Select Color#green|00ff00 #red|ff0000 #purple|8726ac #yellow|fff90f', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -449,7 +447,7 @@ if(!current_user_can('manage_cforms')) {
 			<?php _e('Fieldsets', 'cforms'); ?>
 		</h4>
 
-   		<p><?php _e('Fieldsets are definitely part of good form design, they are form elements that are used to create individual sections of content within a given form.', 'cforms'); ?></p>
+   		<p style="margin:10px 30px;"><?php _e('Fieldsets are definitely part of good form design, they are form elements that are used to create individual sections of content within a given form.', 'cforms'); ?></p>
 
 		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-fieldsets.png"  alt=""/>
 		<table class="hf" cellspacing="2" border="4">
@@ -490,10 +488,10 @@ if(!current_user_can('manage_cforms')) {
 		<h4 id="regexp">
 			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
 			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
-			<?php _e('Examples for Regular Expressions', 'cforms'); ?>
+			<?php _e('Using regular expressions with form fields', 'cforms'); ?>
 		</h4>
 		
-		<p><?php _e('A regular expression (regex or regexp for short) is a special text string for describing a search pattern, according to certain syntax rules. Many programming languages support regular expressions for string manipulation, you can use them here to validate user input. Single/Multi line input fields:', 'cforms'); ?></p>
+		<p style="margin:10px 30px;"><?php _e('A regular expression (regex or regexp for short) is a special text string for describing a search pattern, according to certain syntax rules. Many programming languages support regular expressions for string manipulation, you can use them here to validate user input. Single/Multi line input fields:', 'cforms'); ?></p>
 
 		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-22222222222.png"  alt=""/>
 		<table class="hf" cellspacing="2" border="4" width="95%">
@@ -543,7 +541,7 @@ if(!current_user_can('manage_cforms')) {
 		
 
 
-	    <h3 id="dynamicforms"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Deploying dynamic forms', 'cforms'); ?></h3>
+	    <h3 id="dynamicforms"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">4.</span><?php _e('Advanced: Real-time creation of dynamic forms', 'cforms'); ?></h3>
 
 		<p><?php _e('This is really for hard core deployments, where <em>real-time manipulation</em> of a form & fields are required.', 'cforms'); ?></p>
 
@@ -559,13 +557,13 @@ if(!current_user_can('manage_cforms')) {
                 <code class="codehighlight">$fields</code> :
 
                 <code class="codehighlight"><pre>
-            $fields['label'][n]      = 'label';                <?php _e('no default value: expected format described in plugin HELP! section', 'cforms'); ?>
+            $fields['label'][n]      = '<?php _e('field name', 'cforms'); ?>';           <?php _e('<em>field name</em> format described above', 'cforms'); ?>
 
             $fields['type'][n]       = 'input field type';     default: 'textfield';
             $fields['isreq'][n]      = true|false;             default: false;
             $fields['isemail'][n]    = true|false;             default: false;
             $fields['isclear'][n]    = true|false;             default: false;
-            $fields['isdisabled'][n] = true|false;          default: false;
+            $fields['isdisabled'][n] = true|false;             default: false;
 
             n = 0,1,2...</pre></code></li>
     		</ol>
@@ -629,7 +627,7 @@ insert_custom_cform($fields,'');    //<?php _e('call default form with new field
         <?php _e('<strong>More advanced example</strong> (file access)<strong>:</strong>', 'cforms'); ?>
         <ul style="list-style:none;">
         <li>
-        <code class="codehighlight"><pre>
+        <code class="codehighlight"><pre style="font-size:11px">
 $fields['label'][0]  ='<?php _e('Your Name|Your Name', 'cforms'); ?>';
 $fields['type'][0]   ='textfield';
 $fields['isreq'][0]  ='1';
@@ -676,7 +674,7 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 
 
 
-	    <h3 id="variables"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Using variables in email subject and messages', 'cforms'); ?></h3>
+	    <h3 id="variables"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">5.</span><?php _e('Using variables in email subject and messages', 'cforms'); ?></h3>
 		<p>
 			<?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#anchoremail',__('Email <strong>subjects and messages</strong> for emails both to the <a href="[url]">form admin</a> as well as to the ', 'cforms')); ?>
 			<?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#autoconf',__('<a href="[url]">visitor</a> (auto confirmation, CC:) support insertion of pre-defined variables and/or any of the form input fields.', 'cforms')); ?>
@@ -704,6 +702,10 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 				<td class="bright"><code class="codehighlight"><?php _e('Inserts visitor IP address.', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
+				<td class="bleft"><?php _e('{ID}', 'cforms'); ?></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts a unique and referenceable form ID (provided that DB Tracking is enabled!)', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
 				<td class="bleft"><em><?php _e('Special:', 'cforms'); ?></em></td>
 				<td class="bright"><code class="codehighlight"><?php _e('A single "<code class="codehighlight">.</code>" (period) on a line inserts a blank line.', 'cforms'); ?></code></td>
 			</tr>
@@ -715,15 +717,89 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 				</td>
 			</tr>			
 		</table>
+		<br />
+		<table class="hf" cellspacing="2" border="4" width="75%"> 
+			<tr>
+				<td class="bright" colspan="2"><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#cforms_header_html',__('Here is an example for a simple <a href="[url]">Admin HTML message</a> <em>(you can copy and paste the below code or change to your liking)</em>:', 'cforms')); ?></td>
+			</tr>
 
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('HTML code:', 'cforms'); ?></strong><br />
+					<?php echo '<p>&lt;p style="background:#fafafa; text-align:center; font:10px arial"&gt;' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '&lt;/p&gt;</p>'; ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('Output:', 'cforms'); ?></strong><br />
+					<?php echo '<p style="background:#fafafa; text-align:center; font:10px arial">' . __('a form has been submitted on June 13, 2007 @ 9:38 pm, via: / [IP 184.153.91.231]', 'cforms') . '</p>'; ?>					
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('Note: With this limited message you\'d want to enable the option "Include pre formatted form data table in HTML part"', 'cforms'); ?><br />
+				</td>
+			</tr>			
+		</table>
+		<br />
+		<table class="hf" cellspacing="2" border="4" width="75%"> 
+			<tr>
+				<td class="bright" colspan="2"><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#cforms_header_html',__('Here is another example for a more detailed <a href="[url]">Admin HTML message</a>:', 'cforms')); ?></td>
+			</tr>
 
-	    <h3 id="CSS"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Styling Your Forms (CSS theme files)', 'cforms'); ?></h3>
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('HTML code:', 'cforms'); ?></strong><br />
+					<?php echo '<p>&lt;p&gt;'.__('{Your Name} just submitted {Form Name}. You can get in touch with him/her via &lt;a href="mailto:{Email}"&gt;{Email}&lt;/a&gt; and might want to check out his/her web page at &lt;a href="{Website}"&gt;{Website}&lt;/a&gt;', 'cforms') . '&lt;/p&gt;</p><p>&lt;p&gt;' .  __('The message is:', 'cforms') . '&lt;br/ &gt;<br/ >'.__('{Message}', 'cforms') . '&lt;/p&gt;</p>'; ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('Output:', 'cforms'); ?></strong><br />
+					<?php echo '<p>' . __('John Doe just submitted MY NEW FORM. You can get in touch with him/her via <a href="mailto:#">john.doe@doe.com</a> and might want to check out his/her web page at <a href="#">http://website.com</a>', 'cforms') . '</p>'; ?>					
+					<?php echo '<p>' . __('The message is:', 'cforms') . '<br />'; ?>					
+					<?php echo  __('Hey there! Just wanted to get in touch. Give me a ring at 555-...', 'cforms') . '</p>'; ?>					
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('Note: With this more detailed message you can disable the option "Include pre formatted form data table in HTML part" since you already have all fields covered in the actual message/header.', 'cforms'); ?><br />
+				</td>
+			</tr>			
+		</table>
+		<br />
+		<table class="hf" cellspacing="2" border="4" width="75%"> 
+			<tr>
+				<td class="bright" colspan="2"><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#cforms_cmsg_html',__('And a final example for a <a href="[url]">HTML auto confirmation message</a>:', 'cforms')); ?></td>
+			</tr>
+
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('HTML code:', 'cforms'); ?></strong><br />
+					<?php echo '<p>&lt;div style="text-align:center; color:#aaa; border-bottom:1px solid #aaa"&gt; &lt;strong&gt;' . __('auto confirmation message, {Date}', 'cforms') . '&lt;/strong&gt; &lt;/div&gt;&lt;br /&gt;</p>'; ?>
+					<?php echo '&lt;p&gt;&lt;strong&gt;' . __('Dear {Your Name},', 'cforms') . '&lt;/strong&gt;&lt;/p&gt;<br />'; ?>
+					<?php echo '&lt;p&gt;' . __('Thank you for your note!', 'cforms') . '&lt;/p&gt;<br />'; ?>
+					<?php echo '&lt;p&gt;' . __('We will get back to you as soon as possible.', 'cforms') . '&lt;/p&gt;<br />'; ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<strong><?php _e('Output:', 'cforms'); ?></strong><br />				
+					<?php echo '<div style="text-align:center; color:#aaa; border-bottom:1px solid #aaa"><strong>' . __('auto confirmation message, June 13, 2007 @ 5:03 pm', 'cforms') . '</strong></div><br />'; ?>					
+					<?php echo '<p><strong>' . __('Dear John Doe,', 'cforms') . '</strong></p>'; ?>					
+					<?php echo '<p>' . __('Thank you for your note!', 'cforms') . '</p>'; ?>					
+					<?php echo '<p>' . __('We will get back to you as soon as possible.', 'cforms') . '</p>'; ?>					
+				</td>
+			</tr>			
+		</table>
+
+	    <h3 id="CSS"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">6.</span><?php _e('Styling Your Forms (CSS theme files)', 'cforms'); ?></h3>
 		<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-css.php',__('Please see the <a href="[url]">Styling page</a> for theme selection and editing options.', 'cforms')); ?></p>
 		<p><?php _e('cforms comes with a few theme examples (some of the may require adjustments to work with <strong>your</strong> forms!) but you can of course create your own theme file -based on the default <strong>cforms.css</strong> file- and put it in the <code class="codehighlight">/styling</code> directory.', 'cforms'); ?></p>
 		<p class="ex"><?php _e('Your form <strong>doesn\'t</strong> look like the preview image, or your individual changes don\'t take effect, check your global WP theme CSS! It may overwrite some or many cforms CSS declarations. If you don\'t know how to trouble shoot, take a look at the Firefox extension "Firebug" - an excellent CSS troubleshooting tool!', 'cforms'); ?></p>
 
 
-	    <h3 id="troubles"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Having Troubles?', 'cforms'); ?></h3>
+	    <h3 id="troubles"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">7.</span><?php _e('Need more help?', 'cforms'); ?></h3>
 		<p><?php _e('For up-to-date information check the <a href="http://www.deliciousdays.com/cforms-forum">cforms forum</a> and comment section on the plugin homepage.', 'cforms'); ?></p>
 
 

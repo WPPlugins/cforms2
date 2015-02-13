@@ -60,8 +60,12 @@ if(isset($_REQUEST['addbutton'])) {
 	add_option('cforms'.$no.'_fname', __('A new form', 'cforms'));
 	add_option('cforms'.$no.'_csubject', __('Re: Your note', 'cforms'));
 	add_option('cforms'.$no.'_cmsg', __('Dear {Your Name},', 'cforms') . "\n". __('Thank you for your note!', 'cforms') . "\n". __('We will get back to you as soon as possible.', 'cforms') . "\n\n");
+	add_option('cforms'.$no.'_cmsg_html', __('<div style="color:#ccc; border-bottom:1px solid #ccc"><strong>auto confirmation message, {Date}</strong></div> ', 'cforms') . "\n<br />\n" . __('<p><strong>Dear {Your Name},</strong></p>', 'cforms') . "\n". __('<p>Thank you for your note!</p>', 'cforms') . "\n". __('<p>We will get back to you as soon as possible.</p>', 'cforms') . "\n\n");
 	add_option('cforms'.$no.'_email', get_bloginfo('admin_email', 'cforms'));
+	add_option('cforms'.$no.'_bcc', '');
 	add_option('cforms'.$no.'_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
+	add_option('cforms'.$no.'_header_html', '<p style="background:#fafafa; text-align:center; font:10px arial">' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '</p>' );		
+	add_option('cforms'.$no.'_formdata', '11');
 	add_option('cforms'.$no.'_space', '30');
 	add_option('cforms'.$no.'_noattachments', '0');
 	
@@ -75,11 +79,15 @@ if(isset($_REQUEST['addbutton'])) {
 	
 	add_option('cforms'.$no.'_redirect', '0');
 	add_option('cforms'.$no.'_redirect_page', 'http://redirect.to.this.page');		
+	add_option('cforms'.$no.'_action', '0');
+	add_option('cforms'.$no.'_action_page', 'http://');		
 
 	/*file upload*/
 	add_option('cforms'.$no.'_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
 	add_option('cforms'.$no.'_upload_ext', 'txt,zip,doc,rtf,xls');
 	add_option('cforms'.$no.'_upload_size', '1024');
+
+	add_option('cforms'.$no.'_tracking', '');
 	
 	echo '<div id="message" class="updated fade"><p>'.__('A new form with default fields has been added.', 'cforms').'</p></div>';
 	
@@ -118,8 +126,12 @@ if(isset($_REQUEST['addbutton'])) {
 	add_option('cforms'.$FORMCOUNT.'_fname', "Duplicate of form #$noDISP");
 	add_option('cforms'.$FORMCOUNT.'_csubject', get_option('cforms'.$no.'_csubject'));
 	add_option('cforms'.$FORMCOUNT.'_cmsg', get_option('cforms'.$no.'_cmsg'));
+	add_option('cforms'.$FORMCOUNT.'_cmsg_html', get_option('cforms'.$no.'_cmsg_html'));
 	add_option('cforms'.$FORMCOUNT.'_email', get_option('cforms'.$no.'_email'));
+	add_option('cforms'.$FORMCOUNT.'_bcc', get_option('cforms'.$no.'_bcc'));
 	add_option('cforms'.$FORMCOUNT.'_header', get_option('cforms'.$no.'_header'));
+	add_option('cforms'.$FORMCOUNT.'_header_html', get_option('cforms'.$no.'_header_html'));
+	add_option('cforms'.$FORMCOUNT.'_formdata', get_option('cforms'.$no.'_formdata'));
 	add_option('cforms'.$FORMCOUNT.'_space', get_option('cforms'.$no.'_space'));
 	add_option('cforms'.$FORMCOUNT.'_noattachments', get_option('cforms'.$no.'_noattachments'));
 	
@@ -133,11 +145,14 @@ if(isset($_REQUEST['addbutton'])) {
 
 	add_option('cforms'.$FORMCOUNT.'_redirect', get_option('cforms'.$no.'_redirect'));
 	add_option('cforms'.$FORMCOUNT.'_redirect_page', get_option('cforms'.$no.'_redirect_page'));		
+	add_option('cforms'.$FORMCOUNT.'_action', get_option('cforms'.$no.'_action'));
+	add_option('cforms'.$FORMCOUNT.'_action_page', get_option('cforms'.$no.'_action_page'));		
 
 	add_option('cforms'.$FORMCOUNT.'_upload_dir', get_option('cforms'.$no.'_upload_dir'));
 	add_option('cforms'.$FORMCOUNT.'_upload_ext', get_option('cforms'.$no.'_upload_ext'));
 	add_option('cforms'.$FORMCOUNT.'_upload_size', get_option('cforms'.$no.'_upload_size'));
 		
+	add_option('cforms'.$FORMCOUNT.'_tracking', get_option('cforms'.$no.'_tracking'));
 	echo '<div id="message" class="updated fade"><p>'.__('The form has been duplicated, you\'re now working on the copy.', 'cforms').'</p></div>';
 
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
@@ -251,7 +266,7 @@ if(isset($_REQUEST['addbutton'])) {
 		if ( !(strpos($importdata[20], 'pc:')===false) )
 					update_option('cforms'.$no.'_space',substr( trim($importdata[20]), 3) );
 					
-		if ( !(strpos($importdata[21], 'pc:')===false) )
+		if ( !(strpos($importdata[21], 'at:')===false) )
 					update_option('cforms'.$no.'_noattachments',substr( trim($importdata[21]), 3) );
 
 		if ( !(strpos($importdata[22], 'ud:')===false) )
@@ -262,7 +277,29 @@ if(isset($_REQUEST['addbutton'])) {
 
 		if ( !(strpos($importdata[24], 'us:')===false) )
 					update_option('cforms'.$no.'_upload_size',substr( trim($importdata[24]), 3) );
+
+		if ( !(strpos($importdata[25], 'ar:')===false) )
+					update_option('cforms'.$no.'_action',substr( trim($importdata[25]), 3) );
+
+		if ( !(strpos($importdata[26], 'ap:')===false) )
+					update_option('cforms'.$no.'_action_page',substr( trim($importdata[26]), 3) );
 					
+		if ( !(strpos($importdata[27], 'bc:')===false) )
+					update_option('cforms'.$no.'_bcc',substr( trim($importdata[27]), 3) );
+
+		if ( !(strpos($importdata[28], 'ch:')===false) )
+					update_option('cforms'.$no.'_cmsg_html', str_replace ('$n$', "\r\n",substr( trim($importdata[28]), 3) ));
+
+		if ( !(strpos($importdata[29], 'hh:')===false) )
+					update_option('cforms'.$no.'_header_html',str_replace ('$n$', "\r\n",substr( trim($importdata[29]), 3) ));
+
+		if ( !(strpos($importdata[30], 'fd:')===false) )
+					update_option('cforms'.$no.'_formdata',substr( trim($importdata[30]), 3) );
+
+		if ( !(strpos($importdata[31], 'tr:')===false) )
+					update_option('cforms'.$no.'_tracking',substr( trim($importdata[31]), 3) );
+
+
 	echo '<div id="message" class="updated fade"><p>'.__('All form specific settings have been restored from the backup file.', 'cforms').'</p></div>';
 	}
 
@@ -302,10 +339,18 @@ if(isset($_REQUEST['addbutton'])) {
     update_option('cforms'.$i.'_csubject',$tempo);
     $tempo = get_option('cforms'.($i+1).'_cmsg');
     update_option('cforms'.$i.'_cmsg',$tempo);
+    $tempo = get_option('cforms'.($i+1).'_cmsg_html');
+    update_option('cforms'.$i.'_cmsg_html',$tempo);
     $tempo = get_option('cforms'.($i+1).'_email');
     update_option('cforms'.$i.'_email',$tempo);
+    $tempo = get_option('cforms'.($i+1).'_bcc');
+    update_option('cforms'.$i.'_bcc',$tempo);
     $tempo = get_option('cforms'.($i+1).'_header');
     update_option('cforms'.$i.'_header',$tempo);
+    $tempo = get_option('cforms'.($i+1).'_header_html');
+    update_option('cforms'.$i.'_header_html',$tempo);
+    $tempo = get_option('cforms'.($i+1).'_formdata');
+    update_option('cforms'.$i.'_formdata',$tempo);
     $tempo = get_option('cforms'.($i+1).'_space');
     update_option('cforms'.$i.'_space',$tempo);
     $tempo = get_option('cforms'.($i+1).'_noattachments');
@@ -337,7 +382,14 @@ if(isset($_REQUEST['addbutton'])) {
     update_option('cforms'.$i.'_redirect',$tempo);
     $tempo = get_option('cforms'.($i+1).'_redirect_page');
     update_option('cforms'.$i.'_redirect_page',$tempo);
-  }
+    $tempo = get_option('cforms'.($i+1).'_action');
+    update_option('cforms'.$i.'_action',$tempo);
+    $tempo = get_option('cforms'.($i+1).'_action_page');
+    update_option('cforms'.$i.'_action_page',$tempo);
+
+    $tempo = get_option('cforms'.($i+1).'_tracking');
+    update_option('cforms'.$i.'_tracking',$tempo);
+ }
   
   for ( $i=1; $i<=get_option('cforms'.$FORMCOUNT.'_count_fields'); $i++)  //now delete all fields from last form
     delete_option('cforms'.$FORMCOUNT.'_count_field_'.$i);
@@ -351,8 +403,12 @@ if(isset($_REQUEST['addbutton'])) {
   delete_option('cforms'.$FORMCOUNT.'_fname');
   delete_option('cforms'.$FORMCOUNT.'_csubject');
   delete_option('cforms'.$FORMCOUNT.'_cmsg');
+  delete_option('cforms'.$FORMCOUNT.'_cmsg_html');
   delete_option('cforms'.$FORMCOUNT.'_email');
+  delete_option('cforms'.$FORMCOUNT.'_bcc');
   delete_option('cforms'.$FORMCOUNT.'_header');
+  delete_option('cforms'.$FORMCOUNT.'_header_html');
+  delete_option('cforms'.$FORMCOUNT.'_formdata');
   delete_option('cforms'.$FORMCOUNT.'_space');
   delete_option('cforms'.$FORMCOUNT.'_noattachments');
 
@@ -370,8 +426,12 @@ if(isset($_REQUEST['addbutton'])) {
 
   delete_option('cforms'.$FORMCOUNT.'_redirect');
   delete_option('cforms'.$FORMCOUNT.'_redirect_page');
+  delete_option('cforms'.$FORMCOUNT.'_action');
+  delete_option('cforms'.$FORMCOUNT.'_action_page');
 
-  $FORMCOUNT=$FORMCOUNT-1;
+  delete_option('cforms'.$FORMCOUNT.'_tracking');
+
+ $FORMCOUNT=$FORMCOUNT-1;
   
   if ( $FORMCOUNT>1 && ((int)$_REQUEST['no'])>1 ) {
   		if( isset($_REQUEST['no']) && (int)$_REQUEST['no']<=$FORMCOUNT) // otherwise stick with the current form
@@ -431,8 +491,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	$captcha=false;
 	$ccbox=false;
 	$emailtobox=false;
-	$upload=false;
-	$vsubject=false;
+	//$upload=false;
 
 	for($i = 1; $i <= $field_count; $i++) {
 
@@ -461,24 +520,19 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					$usermsg .= $ccbox?__('Only one <em>CC:</em> field is permitted!', 'cforms').'<br />':'';
 					$ccbox=true;
 				}
-				if( $type=='vsubject' ){
-					$allgood = $vsubject?false:true;
-					$usermsg .= $vsubject?__('Only one <em>subject</em> field is permitted!', 'cforms').'<br />':'';
-					$vsubject=true;
-				}
 				if( $type=='emailtobox' ){
 					$allgood = $emailtobox?false:true;
 					$usermsg .= $emailtobox?__('Only one <em>Multiple Recipients</em> field is permitted!'.'<br />', 'cforms'):'';
 					$emailtobox=true;
 				}
-				if( $type=='upload' ){
+/*				if( $type=='upload' ){
 					$allgood = $upload?false:true;
 					$usermsg .= $upload?__('Only one <em>File UPload</em> field is permitted!', 'cforms').'<br />':'';
 					$upload=true;
 				}
-
+*/
 						
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','vsubject')) ) {
+				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload')) ) {
 					$required = 1;
 				}
 				
@@ -514,6 +568,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms'.$no.'_fname', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_fname']));
 	update_option('cforms'.$no.'_csubject', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']));
 	update_option('cforms'.$no.'_cmsg', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg']));
+	update_option('cforms'.$no.'_cmsg_html', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg_html']));
 
   	update_option('cforms'.$no.'_required', $_REQUEST['cforms_required']);
   	update_option('cforms'.$no.'_emailrequired', $_REQUEST['cforms_emailrequired']);
@@ -523,13 +578,20 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 	update_option('cforms'.$no.'_submit_text', $_REQUEST['cforms_submit_text']);
 	update_option('cforms'.$no.'_email', $_REQUEST['cforms_email']);
+	update_option('cforms'.$no.'_bcc', $_REQUEST['cforms_bcc']);
 	update_option('cforms'.$no.'_subject', $_REQUEST['cforms_subject']);
 	update_option('cforms'.$no.'_header', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_header']));
+	update_option('cforms'.$no.'_header_html', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_header_html']));
+	update_option('cforms'.$no.'_formdata', ($_REQUEST['cforms_formdata_txt']?'1':'0').($_REQUEST['cforms_formdata_html']?'1':'0') );
 	update_option('cforms'.$no.'_space', $_REQUEST['cforms_space']);
 	update_option('cforms'.$no.'_noattachments', $_REQUEST['cforms_noattachments']?'1':'0');
 
 	update_option('cforms'.$no.'_redirect', $_REQUEST['cforms_redirect']?'1':'0');
 	update_option('cforms'.$no.'_redirect_page', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_redirect_page']));
+	update_option('cforms'.$no.'_action', $_REQUEST['cforms_action']?'1':'0');
+	update_option('cforms'.$no.'_action_page', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_action_page']));
+	
+	update_option('cforms'.$no.'_tracking', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_tracking']) );
 	
 	// did the order of fields change ?
 	if(isset($_REQUEST['field_order']) && $_REQUEST['field_order']<>'') {
@@ -641,7 +703,9 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 
 ?>
 
-<div class="wrap"><a id="top"></a><img src="<?php echo $cforms_root; ?>/images/p1-title.jpg" alt=""/>
+<div class="wrap"><a id="top"></a>
+
+<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p1-title.jpg" alt=""/>
 
 	<p>
 		<?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#inserting',__('This plugin allows you <a href="[url]">to insert</a> one or more custom designed contact forms, which on submission (preferably via Ajax) will send the visitor info via email and optionally stores the feedback in the database.', 'cforms')); ?>
@@ -653,11 +717,11 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 			<div class="chgformbox">
 				<div class="chgL"><?php _e('Your forms:', 'cforms'); echo $formlistbox; ?></div>
 				<div class="chgR">
-					<input class="allbuttons addbutton" type="submit" name="addbutton" title="<?php _e('adds a new form with default values', 'cforms'); ?>" value="<?php _e('add form', 'cforms'); ?>"/>&nbsp;&nbsp;
-			    	<input class="allbuttons dupbutton" type="submit" name="dupbutton" title="<?php _e('clones the current form', 'cforms'); ?>" value="<?php _e('duplicate form', 'cforms'); ?>"/>&nbsp;&nbsp;
+					<input class="allbuttons addbutton" type="submit" name="addbutton" title="<?php _e('adds a new form with default values', 'cforms'); ?>" value="<?php _e('Add New Form', 'cforms'); ?>"/>&nbsp;&nbsp;
+			    	<input class="allbuttons dupbutton" type="submit" name="dupbutton" title="<?php _e('clones the current form', 'cforms'); ?>" value="<?php _e('Duplicate This Form', 'cforms'); ?>"/>&nbsp;&nbsp;
 			    	<?php
 			      if ( (int)$noDISP > 1)
-			        echo '<input class="allbuttons delbutton" title="'.__('This will delete the current form - no warning!', 'cforms').'" type="submit" name="delbutton" value="'.__('delete THIS form(!)', 'cforms').'"/>';
+			        echo '<input class="allbuttons delbutton" title="'.__('This will delete the current form - no warning!', 'cforms').'" type="submit" name="delbutton" value="'.__('Delete THIS Form(!)', 'cforms').'"/>';
 			      ?>
 				</div>
 				<div class="chgM">
@@ -732,8 +796,7 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 						$emailtoboxused=false;
 						$verificationused=false;
 						$captchaused=false;
-						$uploadused=false;
-						$vsubjectused=false;
+						//$uploadused=false;
 						
 						for($i = 1; $i <= $field_count; $i++) {
 
@@ -747,10 +810,8 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 										$emailtoboxused = true;
 								if ( strpos($allfields[$i],'ccbox') )
 										$ccboxused = true;
-								if ( strpos($allfields[$i],'upload') )
-										$uploadused = true;
-								if ( strpos($allfields[$i],'vsubject') )
-										$vsubjectused = true;
+//								if ( strpos($allfields[$i],'upload') )
+//										$uploadused = true;
 
 						}
 
@@ -784,9 +845,6 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 							case 'ccbox':
 										$specialclass = 'style="background:#D8FFCA"';
 										break;
-							case 'vsubject':
-										$specialclass = 'style="background:#fcff77"';
-										break;
 							case 'verification':
 							case 'captcha':
 										$specialclass = 'style="background:#FFCDCA"';
@@ -798,8 +856,8 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 							case 'fieldsetend':
 										$specialclass = 'style="background:#ECFEA5"';
 										break;
-							case 'upload':
-										$specialclass = 'style="background:#FAF0AF"';
+//							case 'upload':
+//										$specialclass = 'style="background:#FAF0AF"';
 										break;
 							default:
 										$specialclass = '';
@@ -824,9 +882,6 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 													<option value="selectbox" <?php echo($field_type == 'selectbox'?' selected="selected"':''); ?> ><?php _e('Select Box', 'cforms'); ?></option>
 													<option value="multiselectbox" <?php echo($field_type == 'multiselectbox'?' selected="selected"':''); ?> ><?php _e('Multi Select Box', 'cforms'); ?></option>
 													<option value="radiobuttons" <?php echo($field_type == 'radiobuttons'?' selected="selected"':''); ?> ><?php _e('Radio Buttons', 'cforms'); ?></option>
-													<?php if ( !$vsubjectused || $field_type=="vsubject" ) : ?>
-													<option value="vsubject" <?php echo($field_type == 'vsubject'?' selected="selected"':''); ?> ><?php _e('Subject for Emails', 'cforms'); ?></option>
-													<?php	endif; ?>
 													<?php if ( !$ccboxused || $field_type=="ccbox" ) : ?>
 													<option value="ccbox" <?php echo($field_type == 'ccbox'?' selected="selected"':''); ?> ><?php _e('CC: option for user', 'cforms'); ?></option>
 													<?php	endif; ?>
@@ -839,9 +894,9 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 													<?php if ( !$captchaused || $field_type=="captcha" ) : ?>
 														<option value="captcha" <?php echo($field_type == 'captcha'?' selected="selected"':''); ?> ><?php _e('Captcha verification (image)', 'cforms'); ?></option>
 													<?php	endif; ?>
-													<?php if ( !$uploadused || $field_type=="upload" ) : ?>
+													<?php //if ( !$uploadused || $field_type=="upload" ) : ?>
 														<option value="upload" <?php echo($field_type == 'upload'?' selected="selected"':''); ?> ><?php _e('File Upload Box', 'cforms'); ?></option>
-													<?php	endif; ?>
+													<?php //endif; ?>
 													<option value="fieldsetstart" <?php echo($field_type == 'fieldsetstart'?' selected="selected"':''); ?> ><?php _e('New Fieldset', 'cforms'); ?></option>
 													<option value="fieldsetend" <?php echo($field_type == 'fieldsetend'?' selected="selected"':''); ?> ><?php _e('End Fieldset', 'cforms'); ?></option>
 												</select>
@@ -899,17 +954,17 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 			?>
 			
 			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><strong><?php _e('Upload directory', 'cforms') ?></strong></div>
+				<div class="optionsboxL"><label for="cforms_upload_dir"><strong><?php _e('Upload directory', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" id="cforms_upload_dir" name="cforms_upload_dir" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_upload_dir'))); ?>"/> <?php _e('[make sure the dir exists!]', 'cforms') ?></div>
 			</div>
 
 			<div class="optionsbox" style="margin-top:15px;">
-				<div class="optionsboxL"><strong><?php _e('Allowed file extensions', 'cforms') ?></strong></div>
+				<div class="optionsboxL"><label for="cforms_upload_ext"><strong><?php _e('Allowed file extensions', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" id="cforms_upload_ext" name="cforms_upload_ext" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_upload_ext'))); ?>"/> <?php _e('[empty=all files are allowed]', 'cforms') ?></div>
 			</div>
 
 			<div class="optionsbox" style="margin-top:3px;">
-				<div class="optionsboxL"><strong><?php _e('Maximum file size<br />in kilobyte', 'cforms') ?></strong></div>
+				<div class="optionsboxL"><label for="cforms_upload_size"><strong><?php _e('Maximum file size<br />in kilobyte', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" id="cforms_upload_size" name="cforms_upload_size" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_upload_size'))); ?>"/></div>
 			</div>
 		</fieldset>
@@ -925,47 +980,57 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 
 			<br />
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Waiting message', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_working"><strong><?php _e('Waiting message', 'cforms'); ?></strong></label></div>
 				<div class="optionsboxR"><input name="cforms_working" id="cforms_working" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_working')));  ?>" /></div>
 			</div>
 			<div class="optionsbox" style="margin-top:10px;">
-				<div class="optionsboxL"><?php _e('"required" label', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_required"><strong><?php _e('"required" label', 'cforms'); ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_required" id="cforms_required" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_required'))); ?>"/></div>
 			</div>
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('"valid email required" label', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_emailrequired"><strong><?php _e('"email required" label', 'cforms'); ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_emailrequired" id="cforms_emailrequired" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_emailrequired'))); ?>"/></div>
 			</div>
 			<div class="optionsbox" style="margin-top:10px;">
-				<div class="optionsboxL"><?php _e('<strong>Success message</strong><br />form filled out correctly', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_success"><?php _e('<strong>Success message</strong><br />form filled out correctly', 'cforms'); ?></label></div>
 				<div class="optionsboxR">
 					<textarea style="float:left" name="cforms_success" id="cforms_success"><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_success'))); ?></textarea>
 					<div style="float:left"><input type="checkbox" id="cforms_popup1" name="cforms_popup1" <?php if(substr(get_option('cforms'.$no.'_popup'),0,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_popup1"><?php _e('Opt. Popup Msg', 'cforms'); ?></label></div>
 				</div>
 			</div>
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('<strong>Failure message</strong><br />missing fields or wrong field formats<br />(regular expr.)', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_failure"><?php _e('<strong>Failure message</strong><br />missing fields or wrong field formats<br />(regular expr.)', 'cforms'); ?></label></div>
 					<div class="optionsboxR"><textarea style="float:left" name="cforms_failure" id="cforms_failure" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_failure'))); ?></textarea>
 					<div style="float:left"><input type="checkbox" id="cforms_popup2" name="cforms_popup2" <?php if(substr(get_option('cforms'.$no.'_popup'),1,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_popup2"><?php _e('Opt. Popup Msg', 'cforms'); ?></label></div>
 				</div>
 			</div>
 			<div class="optionsbox" style="margin-top:10px;">
-				<div class="optionsboxL"><?php _e('Show messages', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_showposa"><strong><?php _e('Show messages', 'cforms'); ?></strong></label></div>
 				<div class="optionsboxR">
 					<input type="checkbox" id="cforms_showposa" name="cforms_showposa" <?php if(substr(get_option('cforms'.$no.'_showpos'),0,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_showposa"><?php _e('Above form', 'cforms'); ?></label><br />
 					<input type="checkbox" id="cforms_showposb" name="cforms_showposb" <?php if(substr(get_option('cforms'.$no.'_showpos'),1,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_showposb"><?php _e('Below form', 'cforms'); ?></label>
 				</div>
 			</div>
 			<div class="optionsbox" style="margin-top:10px;">
-				<div class="optionsboxL"><?php _e('Redirect<br />to page:', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_redirect"><?php _e('<strong>Redirect</strong><br />to page:', 'cforms'); ?></label></div>
 				<div class="optionsboxR">
 					<input type="checkbox" id="cforms_redirect" name="cforms_redirect" <?php if(get_option('cforms'.$no.'_redirect')) echo "checked=\"checked\""; ?>/><label for="cforms_redirect"><?php _e('Enable alternative success page (redirect)', 'cforms'); ?></label><br />
 					<input name="cforms_redirect_page" id="cforms_redirect_page" value="<?php echo (get_option('cforms'.$no.'_redirect_page'));  ?>" />
 				</div>
 			</div>
 			<div class="optionsbox" style="margin-top:10px;">
-				<div class="optionsboxL"><?php _e('Submit button text', 'cforms'); ?></div>
+				<div class="optionsboxL"><label for="cforms_submit_text"><strong><?php _e('Submit button text', 'cforms'); ?></strong></label></div>
 				<div class="optionsboxR"><input name="cforms_submit_text" id="cforms_submit_text" value="<?php echo (get_option('cforms'.$no.'_submit_text'));  ?>" /></div>
+			</div>
+
+			<p class="ex" style="margin-top:50px;"><?php _e('If you enable an alternative <strong>form action</strong> you <u>will loose any cforms application logic</u> (spam security, field validation, DB tracking etc.) in non-ajax mode! The settings below are really only for developers that require additional capabilities around forwarding of form data. These settings turn cforms into a front-end "form builder" so to speak.', 'cforms') ?></p>
+
+			<div class="optionsbox" style="margin-top:10px;">
+				<div class="optionsboxL"><label for="cforms_action"><?php _e('<strong>Redirect form data</strong> to <br />an alternative page:', 'cforms'); ?></label></div>
+				<div class="optionsboxR">
+					<input type="checkbox" id="cforms_action" name="cforms_action" <?php if(get_option('cforms'.$no.'_action')) echo "checked=\"checked\""; ?>/><label for="cforms_action"><?php _e('Enable alternative form action!', 'cforms'); ?></label><br />
+					<input name="cforms_action_page" id="cforms_action_page" value="<?php echo (get_option('cforms'.$no.'_action_page'));  ?>" />
+				</div>
 			</div>
 
 		</fieldset>
@@ -981,29 +1046,48 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 			<p class="ex"><?php echo str_replace('[url]','?page='.$plugindir.'/cforms-help.php#multirecipients',__('More than one "<strong>form admin</strong>"? Simply add additional email addresses separated by a <strong style="color:red">comma</strong>. &nbsp; <em><u>Note:</u></em> &nbsp; If you want the visitor to choose from any of these per select box, you need to add a corresponding "<code class="codehighlight">Multiple Recipients</code>" input field <a href="#anchorfields">above</a> (see the HELP section for <a href="[url]">details</a> on the <em>field name</em> format expected!). If <strong>no</strong> "Multiple Recipients" input field is defined above, the submitted form data will go out to <strong>every email recipient</strong>!', 'cforms')); ?></p>
 			<br />
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Email address(es)', 'cforms') ?></div>
+				<div class="optionsboxL"><label for="cforms_email"><strong><?php _e('Admin email address(es)', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_email" id="cforms_email" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_email'))); ?>" /></div>
 			</div>
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Subject', 'cforms') ?></div>
+				<div class="optionsboxL"><label for="cforms_bcc"><strong><?php _e('BCC', 'cforms') ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" name="cforms_bcc" id="cforms_bcc" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_bcc'))); ?>" /></div>
+			</div>
+			<div class="optionsbox">
+				<div class="optionsboxL"><label for="cforms_subject"><strong><?php _e('Subject', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_subject" id="cforms_subject" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_subject'))); ?>" /> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
 			</div>
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Spacing between labels & data', 'cforms') ?></div>
-				<div class="optionsboxR"><input type="text" name="cforms_space" id="cforms_space" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_space'))); ?>" /></div>
-			</div>
-			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Do not email attachments', 'cforms') ?></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_noattachments" name="cforms_noattachments" <?php if(get_option('cforms'.$no.'_noattachments')=="1") echo "checked=\"checked\""; ?>/><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-global-settings.php#tracking',__('Attachments are stored on the server & can be accessed via the <a href="[url]">cforms tracking</a> tables.', 'cforms')); ?></div>
+				<div class="optionsboxL"><label for="cforms_noattachments"><strong><?php _e('Do not email attachments', 'cforms') ?></strong></label></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_noattachments" name="cforms_noattachments" <?php if(get_option('cforms'.$no.'_noattachments')=="1") echo "checked=\"checked\""; ?>/><br /><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-global-settings.php#tracking',__('<u>Note</u>: Attachments are stored on the server & can be accessed via the <a href="[url]">cforms tracking</a> tables.', 'cforms')); ?></div>
 			</div>
 
-			<p style="margin-top:30px;"><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('The email header permits the use of any of the <strong>pre-defined variables</strong> or <strong>data from input fields</strong>, <a href="[url]">here is</a> how.', 'cforms')); ?></p>
+			<p style="margin-top:30px;"><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('Below you\'ll find the settings for both the <strong>text part</strong> of the admin email as well as the <strong>optional HTML part</strong> of the message. Both areas permit the use of any of the <strong>pre-defined variables</strong> or <strong>data from input fields</strong>, <a href="[url]">here is</a> how (including HTML message examples!).', 'cforms')); ?></p>
 
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Header', 'cforms') ?></div>
-				<div class="optionsboxR"><textarea name="cforms_header" id="cforms_header" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_header'))); ?></textarea> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
+				<div class="optionsboxL"><label for="cforms_header"><?php _e('<strong>Admin TEXT message</strong> part<br />(header)', 'cforms') ?></label></div>
+				<div class="optionsboxRxl"><textarea name="cforms_header" id="cforms_header" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_header'))); ?></textarea> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
 			</div>
-			
+			<div class="optionsbox">
+				<div class="optionsboxL"></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_formdata_txt" name="cforms_formdata_txt" <?php if(substr(get_option('cforms'.$no.'_formdata'),0,1)=='1') echo "checked=\"checked\""; ?>/><label for="cforms_formdata_txt"><?php _e('Include <em>pre formatted</em> form data table in TXT part', 'cforms') ?></label></div>
+			</div>
+			<div class="optionsbox">
+				<div class="optionsboxL">&nbsp;</div>
+				<div class="optionsboxR"><input type="text" name="cforms_space" id="cforms_space" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_space'))); ?>" /><label for="cforms_space"> &nbsp; <?php _e('(# characters) : spacing between labels & data, for plain txt version only', 'cforms') ?></label></div>
+			</div>
+
+			<div class="optionsbox" style="margin-top:20px;">
+				<div class="optionsboxL"><label for="cforms_header_html"><?php _e('<strong>Admin HTML message</strong> part<br />(header)', 'cforms') ?></label></div>
+				<div class="optionsboxRxl"><textarea name="cforms_header_html" id="cforms_header_html" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_header_html'))); ?></textarea> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
+			</div>
+			<div class="optionsbox">
+				<div class="optionsboxL"></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_formdata_html" name="cforms_formdata_html" <?php if(substr(get_option('cforms'.$no.'_formdata'),1,1)=='1') echo "checked=\"checked\""; ?>/><label for="cforms_formdata_html"><?php _e('Include <em>pre formatted</em> form data table in HTML part', 'cforms') ?></label></div>
+			</div>
+
+			<p class="ex" style="margin-top:30px;"><?php _e('<strong><u>Note</u></strong>: You can disable the inclusion of the <strong>form data</strong> for both the text and html part of the admin email to avoid sending all of the data and instead <strong>configure the message(s)</strong> (TXT & HTML) to include just specific ones (via the use of variables).', 'cforms'); ?></p>
+						
 		</fieldset>
 		<p align="right"><input type="submit" name="Submit4" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#anchoremail';" /></p>
 
@@ -1015,19 +1099,45 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 			<p><?php _e('These settings apply to an auto response/confirmation sent to the visitor. If your form includes a "<code class="codehighlight">CC me</code>" field <strong>AND</strong> the visitor selected it, no confirmation email is sent!', 'cforms') ?></p>
 
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Enable', 'cforms') ?></div>
+				<div class="optionsboxL"><label for="cforms_confirm"><strong><?php _e('Enable', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="checkbox" id="cforms_confirm" name="cforms_confirm" <?php if(get_option('cforms'.$no.'_confirm')=="1") echo "checked=\"checked\""; ?>/></div>
 			</div>
 			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Subject', 'cforms') ?></div>
+				<div class="optionsboxL"><label for="cforms_csubject"><strong><?php _e('Subject', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_csubject" id="cforms_csubject" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_csubject'))); ?>" /> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
 			</div>
-			<div class="optionsbox">
-				<div class="optionsboxL"><?php _e('Message', 'cforms') ?></div>
-				<div class="optionsboxR"><textarea name="cforms_cmsg" id="cforms_cmsg" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_cmsg'))); ?></textarea>  <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
+			<div class="optionsbox" style="margin-top:10px;">
+				<div class="optionsboxL"><label for="cforms_cmsg"><?php _e('<strong>TXT message</strong> part', 'cforms') ?></label></div>
+				<div class="optionsboxRxl"><textarea name="cforms_cmsg" id="cforms_cmsg" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_cmsg'))); ?></textarea>  <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
 			</div>
+			<div class="optionsbox">
+				<div class="optionsboxL"><label for="cforms_cmsg_html"><?php _e('<strong>HTML message</strong> part', 'cforms') ?></label></div>
+				<div class="optionsboxRxl"><textarea name="cforms_cmsg_html" id="cforms_cmsg_html" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_cmsg_html'))); ?></textarea> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
+			</div>
+			<?php if ( get_option('cforms'.$no.'_cmsg_html')=='' ) : ?>
+			<div class="optionsbox">
+				<div class="optionsboxL"><?php _e('HTML example<br />you can copy & paste', 'cforms') ?></div>
+				<div class="optionsboxRxl">
+						<pre><?php echo '&lt;div style="color:#ccc; border-bottom:1px solid #ccc"&gt;'."\n\t".'&lt;strong&gt;'.__('auto confirmation message, {Date}', 'cforms') . "&lt;/strong&gt;\n&lt;/div&gt; \n&lt;br /&gt;\n&lt;p&gt;&lt;strong&gt;" . __('Dear {Your Name},', 'cforms') . "&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;". __('Thank you for your note!', 'cforms') . "&lt;/p&gt;\n&lt;p&gt;". __('We will get back to you as soon as possible.', 'cforms') . "&lt;/p&gt;\n"; ?></pre>
+				</div>
+			</div>
+			<?php endif; ?>
+
 		</fieldset>
-		<p align="right"><input type="submit" name="Submit4" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#anchoremail';" /></p>
+
+		<fieldset class="cformsoptions" id="readnotify">
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('3rd Party Read-Notification Support', 'cforms') ?></p>
+
+			<p><?php _e('If you\'d like to utilize 3rd party email tracking such as <strong>readnotify.com</strong> or <strong>didtheyreadit.com</strong>, add the respective suffix (e.g.: <code class="codehighlight">.readnotify.com</code>) here:', 'cforms') ?></p>
+
+			<div class="optionsbox">
+				<div class="optionsboxL"><label for="cforms_tracking"><strong><?php _e('Suffix for email tracking', 'cforms') ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" id="cforms_tracking" name="cforms_tracking" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_tracking'))); ?>"/></div>
+			</div>
+
+		</fieldset>
+		
+		<p align="right"><input type="submit" name="Submit4" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#autoconf';" /></p>
 
 
 		</form>

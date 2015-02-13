@@ -14,6 +14,8 @@
 	background:none; }
 
 .cform fieldset.cf_hidden { 
+	border:none!important;
+	background:none!important;
 	padding:0!important;
 	margin:0!important;
 }
@@ -84,13 +86,14 @@ label.cf-after span {
 label.cf-group-after {
 	display:-moz-inline-box; /*for mozilla*/
 	display:inline-block; /*for Opera & IE*/
-	margin:0 0 0 2px;
+	margin:2px 0 0 2px;
 	width:60px;
 	text-align:left;
 }
 label.cf-group-after span {
 	width:60px;
 	display:block;
+	line-height:1.3em;
 }
 
 /*                                                    */
@@ -218,14 +221,16 @@ label.seccap {
 }
 label.secq,
 label.secq span {
-	display:-moz-inline-box; /*for mozilla*/
-	display:inline-block; /*for Opera & IE*/
-	margin-top: 2px;
+	display:inline;
 }
+label.secq {
+	vertical-align:middle;
+}
+
 input.secinput {
 	width:45px;
-	margin: 3px 0 0 20px;
-	vertical-align:top;
+	margin: 3px 0 0 10px;
+	vertical-align:middle;
 }
 
 #cforms_captcha5,
@@ -235,14 +240,15 @@ input.secinput {
 #cforms_captcha {
 	height:15px;
 	width:50px;
-	padding: 4px 4px;
+	padding: 4px 4px 5px;
 	margin: 0;
+	vertical-align:top;
 }
 
 img.captcha	{
-	margin:0 0 0 10px;
-	padding:0;
-	border:none;
+	margin:0 0 0 10px!important;
+	padding:0!important;
+	border:none!important;
 }
 
 
@@ -289,7 +295,7 @@ p.failure 	{
 .linklove {
 	margin:0 0 10px 0!important;
 	padding:0!important;	
-	text-align:center;
+	text-align:center!important;;
 }
 .linklove a,
 .linklove a:visited {
@@ -302,11 +308,13 @@ p.failure 	{
 /*  Other: browser hacks                              */
 /*                                                    */
 * html .cform fieldset.cf_hidden { 
+	border:none!important;
+	background:none!important;
 	padding:0!important;
 	margin:0!important;
 }
 
-.cform legend { 
+* html .cform legend { 
 	position:absolute; 
 	top: -10px; 
 	left: 10px; 
@@ -321,8 +329,12 @@ p.failure 	{
 	margin-top:1px;
 }
 *+html input.cf-box-a,
-*+html input.cf-box-b,
+*+html input.cf-box-b { 
+	background:none;
+	margin-top:0px;
+}
 * html input.cf-box-a,
 * html input.cf-box-b { 
-	margin-top:0;
+	background:none;
+	margin-top:0px;
 }

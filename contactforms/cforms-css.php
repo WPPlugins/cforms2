@@ -81,7 +81,8 @@ if(!empty($_POST['save_css'])){
 
 ?>
 
-<div class="wrap"><img src="<?php echo $cforms_root; ?>/images/p5-title.jpg" alt=""/>
+<div class="wrap">
+<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p5-title.jpg" alt=""/>
 
 	<p><?php _e('Please select a theme file that comes closest to what you\'re looking for and apply your own custom changes via the editor below.', 'cforms') ?></p>
 	<p><?php _e('This is <strong>optional</strong> of course, if you\'re happy with the default look and feel, no need to do anything here.', 'cforms') ?></p>
@@ -110,16 +111,25 @@ if(!empty($_POST['save_css'])){
 											?>
 											<select style="cursor:pointer;" name="style"><?php
 							
+												$allCSS = array();
 												$dir = opendir($d);
 												while ( $dir && ($f = readdir($dir)) ) {
 												
 													if( eregi("\.css$",$f) ){
-															if( $f==$style )
-															    	echo '<option selected="selected">'.$f.'</option>'."\n";
-															else
-																	echo '<option>'.$f.'</option>';																		
+														array_push($allCSS, $f);
 													}
+
 												}
+
+												sort($allCSS);
+												foreach ( $allCSS as $f ) {
+												
+													if( $f==$style )
+													    	echo '<option selected="selected">'.$f.'</option>'."\n";
+													else
+															echo '<option>'.$f.'</option>';																		
+												}
+												
 												
 											?></select>
 									<?php } ?>																				
@@ -131,7 +141,8 @@ if(!empty($_POST['save_css'])){
 							<tr height="200">
 								<td colspan="3">
 									<p class="ex"><?php _e('For comprehensive customization support you may choose to turn on <strong>label ID\'s</strong>. This way each input field label can be specifically addressed via CSS styles.', 'cforms') ?> </p>
-									<input type="submit" name="LabelIDs" class="allbuttons addfield" value="<?php if ( get_option('cforms_labelID')=='' || get_option('cforms_labelID')=='0' ) _e('Activate Label IDs', 'cforms'); else  _e('Deactivate Label IDs', 'cforms'); ?>" /> 
+									<input type="submit" name="LabelIDs" id="label-id" class="allbuttons addfield" value="<?php if ( get_option('cforms_labelID')=='' || get_option('cforms_labelID')=='0' ) _e('Activate Label IDs', 'cforms'); else  _e('Deactivate Label IDs', 'cforms'); ?>" />
+									<?php if ( get_option('cforms_labelID')=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt="">'; ?>
 								</td>
 							</tr>
 						</table>
