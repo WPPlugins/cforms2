@@ -36,7 +36,7 @@ for($i = 1; $i <= $field_count; $i++) {
 		$field_emailcheck = $field_stat[3];
 
 
-		// ommit certain fields
+		// ommit certain fields; validation only!
 		if( in_array($field_type,array('author','url','email')) ){
 			if ( $user->ID )
 				continue;
@@ -48,12 +48,22 @@ for($i = 1; $i <= $field_count; $i++) {
 		
 		if ( $custom_names ){
 			preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-			$current_field = stripslashes( $_POST[ str_replace(' ','_',$input_name[1]) ] );
+			$current_field = $_POST[ str_replace(' ','_',$input_name[1]) ];
+			if ( is_array($current_field) )
+				$current_field = $current_field;
+			else
+				$current_field = stripslashes($current_field);
+			
 		}
-		else
-			$current_field = stripslashes( $_POST['cf'.$no.'_field_' . ((int)$i+(int)$off)] );
-
-		//echo "***".$input_name[1].'***'.$current_field."***<br>";
+		else{
+			$current_field = $_POST['cf'.$no.'_field_' . ((int)$i+(int)$off)];
+			if ( is_array($current_field) )
+				$current_field = $current_field;
+			else
+				$current_field = stripslashes($current_field);
+		}
+		
+//		echo "***".('cf'.$no.'_field_' . ((int)$i+(int)$off)).'***'.$current_field."***<br>";
 		
 		if( $field_emailcheck ) {  // email field
 		
@@ -93,7 +103,7 @@ for($i = 1; $i <= $field_count; $i++) {
 						
 
 				}else if( $field_type=="checkbox" ) {
-//echo $current_field."<br>";
+
 							$validations[$i+$off] = !empty($current_field);
 
 				}else if( $field_type=="selectbox" || $field_type=="emailtobox" ) {
@@ -104,7 +114,7 @@ for($i = 1; $i <= $field_count; $i++) {
 				
 							// how many multiple selects ?
                             $all_options = $current_field;
-							if ( count($all_options) == 0 )                               
+							if ( count($all_options) <= 1 && $all_options[0]=='' )                               
 									$validations[$i+$off] = false;
                             else						    
 									$validations[$i+$off] = true;
@@ -262,6 +272,14 @@ if ( $err<>0 && $c_errflag )
 //
 if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
+		$sep = (strpos(__FILE__,'/')===false)?'\\':'/';
+		$CFfunctions = dirname(__FILE__).$sep.'my-functions.php';
+		if ( file_exists($CFfunctions) )
+			include_once($CFfunctions);
+
+		if( function_exists('my_cforms_filter') )
+			$_POST = my_cforms_filter($_POST);
+
 		if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 ){
 			$cflimit = 'reached';
 			return;
@@ -411,7 +429,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
  		    
             $all_options = $_POST[$current_field];
  		    if ( count($all_options) > 0)
-                $value = implode(',', $all_options);
+                $value = stripslashes(implode(',', $all_options));
             else
                 $value = '';
                 
@@ -522,13 +540,21 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	}
 
 	//
+	// allow the user to use form data for other apps
+	//
+	$trackf['id'] = $no;
+	$trackf['data'] = $track;
+	if( function_exists('my_cforms_action') )
+		my_cforms_action($trackf);
+
+	//
 	//set reply-to & watch out for T-A-F
 	//
 	$replyto = preg_replace( array('/;|#|\|/'), array(','), stripslashes(get_option('cforms'.$no.'_email')) );
 
 	// multiple recipients? and to whom is the email sent?
 	if ( get_option('cforms'.$no.'_tellafriend')=='2' ){
-			$to = get_userdata( $wpdb->get_var("SELECT post_author FROM $wpdb->posts WHERE ID = {$_POST['comment_post_ID']}") );		
+			$to = get_userdata( $wpdb->get_var("SELECT U.user_email FROM $wpdb->users as U, $wpdb->posts as P WHERE P.ID = {$_POST['comment_post_ID']} AND U.ID=P.post_author") );		
 			$to = ($to->user_email<>'')?$to->user_email:$replyto;
 	}
 	else if ( $to_one <> "-1" ) {
@@ -541,13 +567,6 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 		$replyto = "\"{$taf_yourname}\" <{$taf_youremail}>";
 
-
-	//
-	// allow the user to use form data for other apps
-	//
-	$trackf['id'] = $no;
-	$trackf['data'] = $track;
-	do_action('cforms_data',$trackf);
 	
 
 	//
@@ -782,6 +801,6 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 } //if isset & valid sendbutton
 
 function cforms_is_email($string){
-	return eregi("^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$", $string);
+	return eregi("^[_a-z0-9+-]+(\.[_a-z0-9+-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$", $string);
 }	
 ?>

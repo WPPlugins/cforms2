@@ -39,8 +39,8 @@
 }
 
 ol.cf-ol { 
-	margin:0; 
-	padding:0 10px; 
+	margin:0!important; 
+	padding:0 10px!important; 
 }
 ol.cf-ol li	{
 	background:none!important; 
@@ -93,13 +93,13 @@ label.cf-before span {
 label.cf-after 	{
 	font-size:10px;
 	letter-spacing:0pt;
-	margin:4px 0pt 4px 6px;
+	margin:4px 5px 4px 6px;
 	text-align:left;
-	width:100px;
+	width:45px;
 }
 
 label.cf-after span {
-	width:100px;
+	width:45px;
 	display:block;
 }
 

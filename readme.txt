@@ -1,10 +1,10 @@
-=== cforms II - contact form ===
+=== cformsII - contact form ===
 Contributors: olivers
 Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
-Tags: ajax, email, secure, visitor, input, order, form, contact, sidebar, order
+Tags: contact form, ajax, contact, form, input, comments, post, sidebar, spam, admin
 Requires at least: 2.0.2
 Tested up to: 2.3.2
-Stable tag: 7.3
+Stable tag: 7.4
 
 cforms II is an extremely customizable, flexible & powerful contact form plugin!
 
@@ -15,18 +15,16 @@ For **WHAT'S NEW** and a complete version history (new features, bug fixes etc.)
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
-= NOTE: PHPMAILER 2.0 is out =
-**Why bother?** Going forward I will include it in the cforms release (until WP catches up) which finally will allow you to make fully use of the **SMTP feature** + **TLS / SSL authentication/encryption**!
+= Attention!  =
+If you have been using the **do_action hook** previously, v7.4 will require a few minor changes (see Help for updated support of (post-)processing user input.
 
 = Upgrading Notes: =
 For all the new features, see the Help documentation. 
 
 = Some of the New Features =
-* **NEW:** added **{Author}** variable
-* **NEW:** **GeoMapLookup** support for tracked submissions
-* **NEW:** Improved **calendar navigation** (Year!)
-* **NEW:** Include **cforms HTML HEADER** only one specified pages (optional)
-* **OTHER & BUGFIXES:** *see version history*
+* **NEW:** CHANGED and improved "custom processing", action & filters (see /my-functions.php & Help)
+* **NEW:** New system variables referencing the currently logged in user (see Help)
+* **OTHER & BUGFIXES:** [*see version history*](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)
 
 [Check out the cforms CSS Guide and webcast on layout customization](http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1)
 

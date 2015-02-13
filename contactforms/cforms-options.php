@@ -378,7 +378,7 @@ if( strlen($fd)<=2 ) {
 							          echo '<input '.(($field_count<=1)?'disabled="disabled"':'').' class="'.(($field_count<=1)?'noxbutton':(($alternate<>'')?'altx':'xbutton')).'" type="submit" name="DeleteField'.$i.'" value="" title="'.__('Remove input field', 'cforms').'" alt="'.__('Remove input field', 'cforms').'" onfocus="this.blur()"/>';
 						            ?>
 								
-									<?php if( in_array($field_type,array('hidden','multiselectbox','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) ) : ?>
+									<?php if( in_array($field_type,array('hidden','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) ) : ?>
 										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
 									<?php else : ?>
 										<input class="fieldisreq chkfld" type="checkbox" name="field_<?php echo($i); ?>_required" value="required"  <?php echo($field_required == '1'?' checked="checked"':''); ?> />								

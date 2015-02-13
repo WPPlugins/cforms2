@@ -101,8 +101,8 @@ li#li--19,li#li-2-19,li#li-3-19,li#li-4-19{
 }
 
 ol.cf-ol { 
-	margin:0; 
-	padding:0; 
+	margin:0!important; 
+	padding:0!important; 
 }
 ol.cf-ol li	{
 	background:none!important; 
@@ -153,13 +153,13 @@ label.cf-before {
 label.cf-after 	{
 	display:-moz-inline-box; /*for mozilla*/
 	display:inline-block; /*for Opera & IE*/
-	margin:5px 0 0 6px;
-	width:200px;
+	margin:5px 8px 0 6px;
+	width:100px;
 	text-align:left;	
 }
 
 label.cf-after span {
-	width:200px;
+	width:100px;
 	display:block;
 }
 

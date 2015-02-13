@@ -116,7 +116,7 @@
 	update_option('cforms'.$no.'_action_page',   preg_replace("/\\\+/", "\\",$_REQUEST['cforms_action_page']));
 	update_option('cforms'.$no.'_tracking',      preg_replace("/\\\+/", "\\",$_REQUEST['cforms_tracking']));
 
-	if ( isset($_REQUEST['cforms_taftrick']) && get_option('cforms'.$no.'_tellafriend')==0 )
+	if ( isset($_REQUEST['cforms_taftrick']) && (get_option('cforms'.$no.'_tellafriend')==0 || get_option('cforms'.$no.'_tellafriend')==3) )
 		update_option('cforms'.$no.'_tellafriend', '3');		
 	else
 		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') );

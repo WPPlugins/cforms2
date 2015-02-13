@@ -46,8 +46,8 @@ ol.cf-ol li.infotext { font-size:0.9em; color:#de8a0c; }
 }
 
 ol.cf-ol { 
-	margin:0; 
-	padding:0; 
+	margin:0!important; 
+	padding:0!important; 
 }
 ol.cf-ol li	{
 	background:none!important; 

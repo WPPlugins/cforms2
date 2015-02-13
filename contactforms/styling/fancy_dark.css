@@ -31,8 +31,8 @@
 }
 
 ol.cf-ol { 
-	margin:0; 
-	padding:0;
+	margin:0!important; 
+	padding:0!important;
 }
 
 ol.cf-ol li	{
@@ -84,12 +84,12 @@ label.cf-before {
 
 label.cf-after 	{
 	margin:4px 0 0 6px;
-	width:200px;
+	width:75px;
 	text-align:left;
 }
 
 label.cf-after span {
-	width:200px;
+	width:75px;
 	display:block;
 }
 

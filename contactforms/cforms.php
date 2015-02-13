@@ -4,36 +4,36 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.3
+Version: 7.4
 Author URI: http://www.deliciousdays.com
 */
 
 /*
-Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
+Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
 ***
 *** PLEASE NOTE UPDATED "WP comment feature" code snippet, check with the HELP page
 ***
 
-WHAT's NEW in cforms II - v7.3
-*) feature: added {Author} default variable
-*) feature: added IP lookup (GeoMapLookup) to Tracking Table
-*) feature: calendar shows "Year" navigation
-*) feature: enable cforms only for specified pages, keeps your blog neat
-*) critical bugfix: anyone using "WP Cache enabled" *may* be affected by malefunctioning form deletion/duplication
-*) bugfix: line breaks in multi-line text fields are now displayed correctly in the (HTML) admin email
-*) bugfix: captcha reset link was corrupted
-*) other: CAPTCHA now case sensitive (supporting UPPER and lower case)!
-*) other: enabled structuring of drop down "select lists" with multiple " &nbsp; ", e.g.
-	item 1
-	&nbsp;&nbsp;item 1.1
-	item 2
-	&nbsp;&nbsp;item 2.1
-	&nbsp;&nbsp;&nbsp;item 2.1.1
+WHAT's NEW in cforms II - v7.4
+
+*) feature: CHANGED and improved "custom processing" (see /my-functions.php)
+	function my_cforms_action : gets triggered after user input validation and processing
+	function my_cforms_filter : after validation, before processing (nonAJAX)
+	function my_cforms_ajax_filter : after validation, before processing (AJAX)
+	
+*) feature: new system variables referencing the currently logged in user (see Help)
+*) bugfix: WP comment feature wasn't fully working for logged-in users
+*) bugfix: several, related to multi-selectbox (quotes in values, 'required' flag etc., ajax submission broken)
+*) bugfix: new option 'Extra variables' was reset under certain circumstances
+*) bugfix: general formatting issue with escaped input characters, e.g. ", \ etc.  - no one noticed??
+*) bugfix: email validity check now accepts the + character
+*) bugfix: removed bogus >>  echo"***WPCOMMENT";
+*) other: removed <br/> from radio boxes, now supporting inline radio-boxes
 */
 
-$localversion = '7.3';
+$localversion = '7.4';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -194,7 +194,7 @@ function get_current_page(){
 
 function check_default_vars($m,$no) {
 
-		global $subID, $Ajaxpid, $AjaxURL, $post, $wpdb;
+		global $subID, $Ajaxpid, $AjaxURL, $post, $wpdb, $wp_db_version;
 
 		if ( $_POST['comment_post_ID'.$no] )
 			$pid = $_POST['comment_post_ID'.$no];
@@ -218,15 +218,22 @@ function check_default_vars($m,$no) {
 		if ( get_option('cforms'.$no.'_tellafriend')=='2' ) // WP comment fix
 			$page = $permalink;
 
-		$find = $wpdb->get_row("SELECT p.post_title, p.post_excerpt, u.user_nicename FROM $wpdb->posts AS p LEFT JOIN ($wpdb->users AS u) ON p.post_author = u.ID WHERE p.ID='$pid'");
+		$find = $wpdb->get_row("SELECT p.post_title, p.post_excerpt, u.display_name FROM $wpdb->posts AS p LEFT JOIN ($wpdb->users AS u) ON p.post_author = u.ID WHERE p.ID='$pid'");
+
+		if ( $wp_db_version >= 3440 ) //&& function_exists( 'wp_get_current_user' )
+			$CurrUser = wp_get_current_user();
 		
 		$m 	= str_replace( '{Form Name}',	get_option('cforms'.$no.'_fname'), $m );
 		$m 	= str_replace( '{Page}',		$page, $m );
 		$m 	= str_replace( '{Date}',		$date, $m );
-		$m 	= str_replace( '{Author}',		$find->user_nicename, $m );
+		$m 	= str_replace( '{Author}',		$find->display_name, $m );
 		$m 	= str_replace( '{Time}',		$time, $m );
 		$m 	= str_replace( '{IP}',			cf_getip(), $m );
 		$m 	= str_replace( '{BLOGNAME}',	get_option('blogname'), $m );
+
+		$m 	= str_replace( '{CurUserID}',	$CurrUser->ID, $m );
+		$m 	= str_replace( '{CurUserName}',	$CurrUser->display_name, $m );
+		$m 	= str_replace( '{CurUserEmail}',$CurrUser->user_email, $m );
 		
 		$m 	= str_replace( '{Permalink}',	$permalink, $m );
 		$m 	= str_replace( '{Title}',		$find->post_title, $m );
@@ -269,7 +276,7 @@ $styles="<HEAD>\n<style><!--\n".
 //
 function cforms_submitcomment($content) {
 
-	global $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL;
+	global $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL, $wp_locale;
 
 	$content = explode('+++', $content);
 	$Ajaxpid = $content[1];
@@ -278,16 +285,42 @@ function cforms_submitcomment($content) {
 	$segments = explode('$#$', $content[0]);
 	$params = array();
 
-	$wpsettings = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-settings.php';
+	$sep = (strpos(__FILE__,'/')===false)?'\\':'/';
+	$WPpluggable = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-includes'.$sep.'pluggable.php';
+	if ( file_exists($WPpluggable) )
+		require_once($WPpluggable);
+	
+	$CFfunctions = dirname(__FILE__).$sep.'my-functions.php';
+	if ( file_exists($CFfunctions) )
+		include_once($CFfunctions);
 
-	if ( file_exists($wpsettings) )
-		include_once($wpsettings);
+/*
+	$wpconfig = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-config.php';
+	if ( file_exists($wpconfig) )
+		require_once($wpconfig);
+
+	$locale = get_locale();
+
+	$wplocale = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-includes/locale.php';
+	if ( file_exists($wplocale) )
+		include_once($wplocale);
+
+
+	if ( class_exists('WP_Locale') )
+		$wp_locale =& new WP_Locale();
+*/
 
 	for($i = 1; $i <= sizeof($segments); $i++)
 		$params['field_' . $i] = $segments[$i];
 
 	// fix reference to first form
-	if ( $segments[0]=='1' ) $no=''; else $no = $segments[0];
+	if ( $segments[0]=='1' )$params['id'] = $no = ''; else $params['id'] = $no = $segments[0];
+
+
+	// user filter ?
+	if( function_exists('my_cforms_ajax_filter') )
+		$params = my_cforms_ajax_filter($params);
+
 
 	// init variables
 	$formdata = '';
@@ -315,7 +348,7 @@ function cforms_submitcomment($content) {
 	$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
 
 
-	for($i = 1; $i <= sizeof($params)-1; $i++) {
+	for($i = 1; $i <= sizeof($params)-2; $i++) {
 
 			$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
 
@@ -401,9 +434,9 @@ function cforms_submitcomment($content) {
 	 		}
 			else {
 			    if ( strtoupper(get_option('blog_charset')) <> 'UTF-8' && function_exists('mb_convert_encoding'))
-        		    $value = mb_convert_encoding(utf8_decode($params ['field_' . $i]), get_option('blog_charset'));   // convert back and forth to support also other than UTF8 charsets
+        		    $value = mb_convert_encoding(utf8_decode( stripslashes( $params['field_' . $i] ) ), get_option('blog_charset'));   // convert back and forth to support also other than UTF8 charsets
                 else
-                    $value = $params ['field_' . $i];
+                    $value = stripslashes( $params['field_' . $i] );
             }
 
 			//only if hidden!
@@ -454,6 +487,14 @@ function cforms_submitcomment($content) {
 	$htmlformdata = '<div class=3D"datablock"><table width=3D"100%" cellpadding=3D"2">' . stripslashes( $htmlformdata ) . '</table></div><span class=3D"cforms">powered by <a href=3D"http://www.deliciousdays.com/cforms-plugin">cformsII</a></span>';
 
 
+	//
+	// allow the user to use form data for other apps
+	//
+	$trackf['id'] = $no;
+	$trackf['data'] = $track;
+	if( function_exists('my_cforms_action') )
+		my_cforms_action($trackf);
+
 	
 	//
 	//reply to all email recipients
@@ -471,13 +512,6 @@ function cforms_submitcomment($content) {
 	if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 		$replyto = "\"{$taf_yourname}\" <{$taf_youremail}>";
 
-
-	//
-	// allow the user to use form data for other apps
-	//
-	$trackf['id'] = $no;
-	$trackf['data'] = $track;
-	do_action('cforms_data',$trackf);
 
 
 	//
@@ -912,6 +946,11 @@ function cforms($args = '',$no = '') {
 	$c_errflag=false;
 	$custom_error='';
 	$usermessage_class='';
+
+	//??? check for WP2.0.2
+	if ( $wp_db_version >= 3440 )
+		$user = wp_get_current_user();
+
 	
 	if( isset($_POST['sendbutton'.$no]) ) {  /* alternative sending: both events r ok!  */
 
@@ -922,8 +961,8 @@ function cforms($args = '',$no = '') {
 	}
 
 
-	if ( get_option('cforms'.$no.'_tellafriend')=='2' && $send2author )
-		return;
+	if ( get_option('cforms'.$no.'_tellafriend')=='2' && $send2author ) //called from wp-comments-post ?
+		return $all_valid;
 
 
 	//
@@ -931,11 +970,10 @@ function cforms($args = '',$no = '') {
 	//
 	$success=false;
 	if ( ((isset($_GET['email']) && $_GET['email']=='sent') || (isset($_GET['cfemail']) && $_GET['cfemail']=='sent'))
-			&& get_option('cforms'.$no.'_tellafriend')=='2' ){ // fix for WP Comment
+			&& get_option('cforms'.$no.'_tellafriend')=='2' ){ // fix for WP Comment (loading after redirect)
 		$usermessage_class = ' success';
 		$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
 		$success=true;
-		echo"***WPCOMMENT";
 	}
 	
 	$break='<br />';
@@ -989,10 +1027,6 @@ function cforms($args = '',$no = '') {
 	$fscount = 1;
 	$ol = false;
 	global $dpflag;
-
-	//??? check for WP2.0.2
-	if ( $wp_db_version >= 3440 )
-		$user = wp_get_current_user();
 
 	for($i = 1; $i <= $field_count; $i++) {
 
@@ -1385,7 +1419,7 @@ function cforms($args = '',$no = '') {
                         $j++;
                     }
                         
-                    $field.= $nttt . $tab . '<option value="'. $opt[1] .'"'.$checked.'>'.$opt[0].'</option>';
+                    $field.= $nttt . $tab . '<option value="'. str_replace('"','&quot;',$opt[1]) .'"'.$checked.'>'.$opt[0].'</option>';
                     $second = true;
                     
 				}
@@ -1447,7 +1481,7 @@ function cforms($args = '',$no = '') {
 						
 						$field .= $nttt . $tab .
 								  '<input' . $readonly.$disabled . ' type="radio" id="'. $input_id . $id . '" name="'.$input_name.'" value="'.$opt[1].'"'.$checked.' class="cf-box-b'.(($second)?' cformradioplus':'').'"/>'.
-								  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>$break";
+								  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>";
 											
 						$second = true;
 					}

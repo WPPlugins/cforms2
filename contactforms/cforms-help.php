@@ -33,7 +33,7 @@ if(!current_user_can('manage_cforms')) {
 				<li><a href="#regexp" onclick="setshow(19)"><?php _e('Using regular expressions with form fields', 'cforms'); ?></a> &raquo;</li>
 			</ul></li>
 			<li><a href="#customerr" onclick="setshow(20)"><?php _e('Custom error messages', 'cforms'); ?></a> &raquo;</li>
-			<li><a href="#hook" onclick="setshow(21)"><?php _e('Advanced: Post-processing of submitted data', 'cforms'); ?></a> &raquo;</li>
+			<li><a href="#hook" onclick="setshow(21)"><?php _e('Advanced: (Post-)Processing of submitted data', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#dynamicforms" onclick="setshow(22)"><?php _e('Advanced: Real-time creation of dynamic forms', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#variables" onclick="setshow(23)"><?php _e('Using variables in email subjects &amp; messages', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#CSS" onclick="setshow(24)"><?php _e('Styling your forms', 'cforms'); ?></a> &raquo;</li>
@@ -903,37 +903,31 @@ if ( isset($_POST['send2author']) &amp;&amp; $_POST['send2author']=='1' ) { // c
 		</div>
 
 
-	    <h3 id="hook"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b21" class="blindminus" onfocus="this.blur()" onclick="toggleui(21);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">5.</span><?php _e('Advanced: Post-processing of submitted data', 'cforms'); ?></h3>
+	    <h3 id="hook"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b21" class="blindminus" onfocus="this.blur()" onclick="toggleui(21);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">5.</span><?php _e('Advanced: (Post-)Processing of submitted data', 'cforms'); ?></h3>
 
 		<div id="o21">
 			<p><?php _e('This is really for hard core deployments, where <em>real-time manipulation</em> of a form &amp; fields are required.', 'cforms'); ?></p>
 	
-			<p><?php _e('If you require the submitted data to be sent to a 3rd party or would like to make use of the data otherwise, here is how:', 'cforms'); ?></p>
-			<ol>
-				<li><?php _e('Edit your WP theme\'s <strong>functions.php</strong> file and add a <em>new action</em>', 'cforms');?></li>
-				<li><?php _e('Take the below code sample and modify as required', 'cforms');?></li>
-			</ol>
-	
-	        <strong><?php _e('Example:', 'cforms'); ?></strong>
-			<pre style="font-size: 11px;"><code>
-function process_data($cformsdata) {
+			<p><?php _e('If you require the submitted data to be manipulated, and or sent to a 3rd party or would like to make use of the data otherwise, here is how:', 'cforms'); ?></p>
+			<p class="ex"><?php _e('With v7.4 and forward, cforms comes with its own <strong>my-functions.php</strong> file (plugin root directory), including examples.', 'cforms');?></p>
 
-	$formID = $cformsdata['id'];      // <strong><?php _e('Note:', 'cforms'); ?></strong> <code>$formID</code> = <strong>''</strong><?php _e('(empty) for the first form!', 'cforms');?> 
-	$form   = $cformsdata['data'];    // &amp; form data
-	
-	if ( $formID == '3' ) {           // your third form (1st form would be '' !)
-		
-		foreach ( array_keys($form) as $key ) {                 // go through all keys (field names)
-			if ( $key=="Your Name" )                        // if specific one found, 
-				$form[$key] = 'Mr./Mrs. '.$form[$key];  // do someting with it
-		}
-		
-		// send to 3d party or do something else
-		
-	}
-	
-}
-add_action('cforms_data','process_data');</code></pre>
+			<table class="hf" cellspacing="2" border="4" width="95%">
+				<tr>
+					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Custom functions to (post-)process user input', 'cforms'); ?>"><?php _e('Available Functions', 'cforms'); ?></span></td>
+				</tr>
+				<tr>
+					<td class="bleft"><strong><code class="codehighlight">my_cforms_filter()</code></strong></td>
+					<td class="bright"><code><?php _e('function gets triggered <strong>after</strong> user input validation and cforms processing', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft"><strong><code class="codehighlight">my_cforms_ajax_filter()</code></strong></td>
+					<td class="bright"><code><?php _e('function gets called <strong>after</strong> input validation, but <strong>before	</strong> further processing', 'cforms'); ?> <?php _e('(nonAjax)', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft"><strong><code class="codehighlight">my_cforms_action()</code></strong></td>
+					<td class="bright"><code><?php _e('function gets called <strong>after</strong> input validation, but <strong>before</strong> further processing', 'cforms'); ?> <?php _e('(Ajax)', 'cforms'); ?></code></td>
+				</tr>
+			</table>
 		</div>
 
 
@@ -1119,6 +1113,19 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 					<td class="bleft">{ID}</td>
 					<td class="bright"><code><?php _e('Inserts a unique and referenceable form ID (provided that DB Tracking is enabled!)', 'cforms'); ?></code></td>
 				</tr>
+				<tr>
+					<td class="bleft">{CurUserID}</td>
+					<td class="bright"><code><?php _e('Inserts the ID of the currently logged-in user.', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft">{CurUserName}</td>
+					<td class="bright"><code><?php _e('Inserts the Name of the currently logged-in user.', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft">{CurUserEmail}</td>
+					<td class="bright"><code><?php _e('Inserts the Email Address of the currently logged-in user.', 'cforms'); ?></code></td>
+				</tr>
+
 				<tr>
 					<td class="bleft"><em><?php _e('Special:', 'cforms'); ?></em></td>
 					<td class="bright"><code><?php echo sprintf(__('A single %s (period) on a line inserts a blank line.', 'cforms'),'"<code>.</code>"'); ?></code></td>

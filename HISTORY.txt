@@ -1,6 +1,22 @@
 /*
-Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
+Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
+
+WHAT's NEW in cforms II - v7.4
+
+*) feature: CHANGED and improved "custom processing" (see /my-functions.php)
+	function my_cforms_action : gets triggered after user input validation and processing
+	function my_cforms_filter : after validation, before processing (nonAJAX)
+	function my_cforms_ajax_filter : after validation, before processing (AJAX)
+	
+*) feature: new system variables referencing the currently logged in user (see Help)
+*) bugfix: WP comment feature wasn't fully working for logged-in users
+*) bugfix: several, related to multi-selectbox (quotes in values, 'required' flag etc., ajax submission broken)
+*) bugfix: new option 'Extra variables' was reset under certain circumstances
+*) bugfix: general formatting issue with escaped input characters, e.g. ", \ etc.  - no one noticed??
+*) bugfix: email validity check now accepts the + character
+*) bugfix: removed bogus >>  echo"***WPCOMMENT";
+*) other: removed <br/> from radio boxes, now supporting inline radio-boxes
 
 WHAT's NEW in cforms II - v7.3
 *) feature: added {Author} default variable
