@@ -248,7 +248,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Enabling cforms for specific pages', 'cforms') ?></p>
 
 			<div id="o27">
-				<p><?php _e('Specific the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will onlcy be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
+				<p><?php _e('Specific the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will only be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_include"><strong><?php _e('Page/Post ID(s)', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_include" name="cforms_include" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_include') )); ?>"/><br /><?php _e('Leave empty to enable for your entire blog', 'cforms') ?></div>

@@ -1,10 +1,10 @@
 <?php
 /*
-Plugin Name: cforms II
+Plugin Name: cformsII
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
-Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
+Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.52
+Version: 7.53
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,15 +12,13 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cforms II - v7.52
-*) bugfix: fixed widget support (xHTML compliant again)
-*) bugfix: WP comment PHP session mgmt fixed (CAPTCHA issue)
-*) bugfix: dialog stalls: admin UI error (dialog) when only label is given for a single input field
-*) bugfix: improved session mgmt for WP comments feature
+WHAT's NEW in cformsII - v7.53
+*) bugfix: SMTP support for username/pw was only workign in conjunction with SSL/TSL
+*) bugfix: SMTP did not properly resolve multiple "TO:" admin addresses
 
 */
 
-$localversion = '7.52';
+$localversion = '7.53';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002

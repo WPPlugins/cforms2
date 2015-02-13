@@ -20,13 +20,13 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 
 		//$mail->SMTPDebug = true;
 
-		if ( $smtpsettings[2]<>'' && $smtpsettings[4]<>'' ){
-			$mail->SMTPAuth = true;         // turn on SMTP authentication
-
-			//secure stuff
+		if ( $smtpsettings[4]<>'' ){
 			$mail->SMTPSecure = $smtpsettings[4];   // sets the prefix to the servier
 			$mail->Port       = $smtpsettings[5];   // set the SMTP port 
-
+		}
+		
+		if ( $smtpsettings[2]<>'' ){
+			$mail->SMTPAuth = true;         	// turn on SMTP authentication
 			$mail->Username = $smtpsettings[2]; // SMTP username
 			$mail->Password = $smtpsettings[3]; // SMTP password
 		}
@@ -43,6 +43,7 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 			$mail->FromName = $temp[0];
 
 		$temp2=array();
+
 		//reply-to
 		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$field_email,$temp) ) {
 			if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$field_email,$temp2) )
@@ -62,13 +63,18 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 		//to
 		//if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',$to,$temp) )
 		//	$mail->AddAddress($temp[0]);
-		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$to,$temp) ) {
-			if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$to,$temp2) )
-				$mail->AddAddress($temp[0] ,str_replace('"','',$temp2[1]) );				
-			else
-				$mail->AddAddress($temp[0]);		
-		}
 
+		$addresses = explode(',',$to);
+		foreach( $addresses as $address ){
+		
+			if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$address,$temp) ) {
+				if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$address,$temp2) )
+					$mail->AddAddress($temp[0] ,str_replace('"','',$temp2[1]) );				
+				else
+					$mail->AddAddress($temp[0]);		
+			}
+
+		}
 
 		if ($htmlmessage<>'') {     // send as HTML
 			$htmlmessage = str_replace('=3D','=',$htmlmessage);  //remove 3D's

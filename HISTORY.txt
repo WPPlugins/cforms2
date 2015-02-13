@@ -2,6 +2,10 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v7.53
+*) bugfix: SMTP support for username/pw was only workign in conjunction with SSL/TSL
+*) bugfix: SMTP did not properly resolve multiple "TO:" admin addresses
+
 WHAT's NEW in cforms II - v7.52
 *) bugfix: fixed widget support (xHTML compliant again)
 *) bugfix: WP comment PHP session mgmt fixed (CAPTCHA issue)
