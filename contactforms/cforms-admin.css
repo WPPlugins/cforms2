@@ -28,6 +28,7 @@ span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
 .ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 10px 41px; }
 
 code.codehighlight 	{ background:#D8FFCC; }
+.hidden 	{ display:none!important; }
 /****************************************************************
   HELP page
 *****************************************************************/
@@ -35,7 +36,7 @@ code.codehighlight 	{ background:#D8FFCC; }
 a.helptop 	{ font-size:8px; float:right; margin:3px 10px 0 0; color:white!important; text-decoration:none; border-bottom:1px solid white;}
 
 .cflegend a.helptop, 
-h3 a.helptop { color:#666666!important; border-bottom:1px solid #666666; margin:8px 10px 0 0; }
+h3 a.helptop { color:#666666!important; border-bottom:1px solid #666666; margin:10px 10px 0 0; }
 
 .helpimg 	{ float:right; border:1px solid #e0e0e0; margin-left:20px; margin-right:30px; }
 
@@ -168,7 +169,7 @@ input.go			{ font-size:10px; height:22px; }
 #cforms_formdata_txt,
 #cforms_formdata_html,
 #cforms_popup1,
-#cforms_popup2			{ width:22px; margin-left:10px; margin-top:3px; }
+#cforms_popup2			{ width:22px; margin-left:10px; margin-top:3px;background:none; border:none;}
 #cforms_show_quicktag	{ width:16px; margin-top:7px; }
 #cforms_cc1,
 #cforms_cc2,
@@ -180,8 +181,10 @@ input.go			{ font-size:10px; height:22px; }
 #cforms_redirect,
 #cforms_action,
 #cforms_linklove,
+#cforms_admin_html,
+#cforms_user_html,
 #cforms_noattachments,
-#cforms_smtp_onoff		{ width:16px; margin-top:4px; background:none; }
+#cforms_smtp_onoff		{ width:16px; margin-top:4px; background:none; border:none; }
 
 #cforms_fromemail		{ background:#fdc4c4;}
 
@@ -241,6 +244,7 @@ BUTTONS
 .delbutton:active,
 .chgbuttonhi:active		{ background: #f4f4f4; border: 1px solid #ccc; border-left-color: #999; border-top-color: #999; }
 
+.updbutton 				{ float:right; margin-right:15px; margin-top:3px; }
 .addfieldbox			{ width:810px; margin:0 auto; text-align:right;}
 
 .addfield 				{ font-size:10px; font-weight: bold; }

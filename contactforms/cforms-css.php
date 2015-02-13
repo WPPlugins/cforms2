@@ -81,7 +81,7 @@ if(!empty($_POST['save_css'])){
 
 ?>
 
-<div class="wrap">
+<div class="wrap" id="top">
 <img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p5-title.jpg" alt=""/>
 
 	<p><?php _e('Please select a theme file that comes closest to what you\'re looking for and apply your own custom changes via the editor below.', 'cforms') ?></p>
@@ -172,7 +172,7 @@ if(!empty($_POST['save_css'])){
 	<form id="editcss" method="post" action="" name="editcss">
 	
 			 <fieldset class="cformsoptions">
-				<p class="cflegend" style="margin-top:10px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><?php _e('Basic CSS editor. Current style file: ', 'cforms'); echo '<span style="color:blue;">'.$style.'</span>' ?></p>
+				<p class="cflegend" style="margin-top:10px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="save_css" class="allbuttons updbutton" value="<?php _e('Update Changes &raquo;', 'cforms'); ?>"/><?php _e('Basic CSS editor. Current style file: ', 'cforms'); echo '<span style="color:blue;">'.$style.'</span>' ?></p>
 
 				<p><?php _e('Use this simple editor to further tailor your forms\' style to meet your requirements. Currently you\'re editing: ', 'cforms'); echo '<span style="color:blue;">'.$style.'</span>' ?></p>
 
@@ -190,9 +190,7 @@ if(!empty($_POST['save_css'])){
 					    echo __('Sorry. The file you are looking for doesn\'t exist.', 'cforms');
 
 				?></textarea>
-				
-				
-			<p class="updtsetting"><input type="submit" name="save_css" class="allbuttons updbutton" value="<?php _e('Update Changes &raquo;', 'cforms'); ?>"/></p>
+								
 		  </fieldset>
 	</form>
 

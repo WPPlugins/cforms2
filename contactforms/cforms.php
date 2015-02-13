@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more.
 Author: Oliver Seidel
-Version: 5.2
+Version: 5.3
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,17 +12,11 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-cforms II - v5.2
-*) feature: 	support for alternative SMTP server
-   !! Note:     Due to a obvious WP bug, class-smtp.php needs to be renamed to class.smtp.php
-*) feature:		post processing of submitted data (see documentation)
-*) enhancement: simplified, and this made non-HTML (=TXT) emails more robust
-*) enhancement: improved layout of textarea data (HTML) in admin emails	
-*) bugfix:      stopped leaking HTML in TXT part of message
-*) bugfix:      fixed CC: feature for non-Ajax submissions
-*) other:       re-implemented ajax support now utilizing POST to
-                avoid any input limitations (# of characters)
-*) other:       more robust email address/name processing
+cforms II - v5.3
+*) bugfix: admin HTML with non auto conf. TXT email would cause flawed HTML CC email
+*) bugfix: fixed mailer error messsages for ajax (they would not show)
+*) other:  improved/simplified UI
+*) other:  lots of clean up and making UI around email messaging more obvious, hopefully
 */
 
 load_plugin_textdomain('cforms');
@@ -50,8 +44,10 @@ if ( ABSPATH=='' || WPINC=='' ) {
 } 
 
 if ( $smtpsettings[0]=='1' ) {
-	if ( file_exists(ABSPATH . WPINC . '/class-phpmailer.php') )
+	if ( file_exists(ABSPATH . WPINC . '/class-phpmailer.php') ) {
 		require_once ABSPATH . WPINC . '/class-phpmailer.php';
+		require_once(dirname(__FILE__) . '/phpmailer/cforms_phpmailer.php');
+	}
 	else
 		$smtpsettings[0]=='0';
 }
@@ -142,6 +138,9 @@ function download_cforms() {
 
 					if ( $sub_id<>'' ) 
 						$buffer = substr($buffer,0,-1) . $br;
+
+					//if ( $buffer=='' ) 
+					//	$buffer=chr(255).chr(254);
 						
 					$sub_id = $entry->sub_id;
 
@@ -150,8 +149,11 @@ function download_cforms() {
 					$buffer .= '"Form: ' . get_option('cforms'.$entry->form_id.'_fname'). '"'. $format .'"'. $entry->sub_date .'"' . $format;
 				}
 
+				//$buffer .= '"' . str_replace('"','""', (stripslashes($entry->field_val))) . '"' . $format;
 				$buffer .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
-		
+				//$buffer .= '"' . str_replace('"','""', iconv ( 'UTF-8', 'UTF-16LE//IGNORE', ($entry->field_val) ) ) . '"' . $format;
+				//$buffer .= '"' . str_replace('"','""', mb_convert_encoding ( stripslashes($entry->field_val), 'UTF-16LE', 'UTF-8' ) ) . '"' . $format;
+				        
 			}
 	
 			header("Pragma: public");
@@ -159,7 +161,7 @@ function download_cforms() {
 			header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
 			header("Content-Type: application/force-download");
 			header("Content-Type: text/download");
-			header("Content-Type: text/csv");
+			header("Content-Type: text/csv;");
 			header("Content-Disposition: attachment; filename=\"formdata." . $_REQUEST['downloadformat'] . "\"");
 			header("Content-Transfer-Encoding: binary");
 			header("Content-Length: " .(string)(strlen($buffer)) );
@@ -171,89 +173,11 @@ function download_cforms() {
 }
 
 
+
 // do a couple of things necessary as part of plugin activation
 if (isset($_GET['activate']) && $_GET['activate'] == 'true') {
 
-		/*file upload*/
-		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__)) . '/attachments');
-		add_option('cforms_upload_ext', 'txt,zip,doc,rtf,xls');
-		add_option('cforms_upload_size', '1024');
-		
-		add_option('cforms_upload_err1', __('Generic file upload error. Please try again', 'cforms'));
-		add_option('cforms_upload_err2', __('File is empty. Please upload something more substantial.', 'cforms'));
-		add_option('cforms_upload_err3', __('Sorry, file is too large. You may try to zip your file.', 'cforms'));
-		add_option('cforms_upload_err4', __('File upload failed. Please try again or contact the blog admin.', 'cforms'));
-		add_option('cforms_upload_err5', __('File not accepted, file type not allowed.', 'cforms'));
-
-		/*for default form*/
-		add_option('cforms_count_field_1', __('My Fieldset$#$fieldsetstart$#$0$#$0$#$0$#$0', 'cforms'));
-		add_option('cforms_count_field_2', __('Your Name|Your Name$#$textfield$#$1$#$0$#$1$#$0', 'cforms'));
-		add_option('cforms_count_field_3', __('Email$#$textfield$#$1$#$1$#$0$#$0', 'cforms'));
-		add_option('cforms_count_field_4', __('Website|http://$#$textfield$#$0$#$0$#$0$#$0', 'cforms'));
-		add_option('cforms_count_field_5', __('Message$#$textarea$#$0$#$0$#$0$#$0', 'cforms'));
-
-		/*form verification questions*/
-		add_option('cforms_sec_qa', __('What color is snow?=white', 'cforms'). "\r\n" . __('The color of grass is=green', 'cforms'). "\r\n" . __('Ten minus five equals=five', 'cforms'));
-		add_option('cforms_formcount', '1');
-		add_option('cforms_show_quicktag', '1');
-		add_option('cforms_count_fields', '5');
-		add_option('cforms_required', __('(required)', 'cforms'));
-		add_option('cforms_emailrequired', __('(valid email required)', 'cforms'));
-
-		add_option('cforms_confirm', '0');
-		add_option('cforms_ajax', '1');
-		add_option('cforms_fname', __('Your default form', 'cforms'));
-		add_option('cforms_csubject', __('Re: Your note', 'cforms'));
-		add_option('cforms_cmsg', __('Dear {Your Name},', 'cforms') . "\n" . __('Thank you for your note!', 'cforms') . "\n". __('We will get back to you as soon as possible.', 'cforms') . "\n\n");
-		add_option('cforms_cmsg_html',  __('<div style="color:#ccc; border-bottom:1px solid #ccc"><strong>auto confirmation message, {Date}</strong></div> ', 'cforms') . "\n<br />\n" . __('<p><strong>Dear {Your Name},</strong></p>', 'cforms') . "\n". __('<p>Thank you for your note!</p>', 'cforms') . "\n". __('<p>We will get back to you as soon as possible.</p>', 'cforms') . "\n\n");
-		add_option('cforms_email', get_bloginfo('admin_email'));
-		add_option('cforms_fromemail', '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>' );
-		add_option('cforms_bcc', '');
-
-		add_option('cforms_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
-		add_option('cforms_header_html', '<p style="background:#fafafa; text-align:center; font:10px arial">' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '</p>' );		
-		add_option('cforms_formdata', '11');
-		add_option('cforms_space', '30');
-		add_option('cforms_noattachments', '0');
-
-		add_option('cforms_subject', __('A comment from {Your Name}', 'cforms'));
-		add_option('cforms_submit_text', __('Send Comment', 'cforms'));
-		add_option('cforms_success', __('Thank you for your comment!', 'cforms'));
-		add_option('cforms_failure', __('Please fill in all the required fields.', 'cforms'));
-		add_option('cforms_codeerr', __('Please double-check your verification code.', 'cforms'));
-		add_option('cforms_working', __('One moment please...', 'cforms'));
-		add_option('cforms_popup', 'nn');
-		add_option('cforms_showpos', 'yn');
-		add_option('cforms_database', '0');
-
-		add_option('cforms_css', 'cforms.css');
-		add_option('cforms_labelID', '0');
-//		add_option('cforms_linklove', '1');
-		
-		add_option('cforms_redirect', '0');
-		add_option('cforms_redirect_page', 'http://redirect.to.this.page');		
-		add_option('cforms_action', '0');
-		add_option('cforms_action_page', 'http://');		
-		
-		add_option('cforms_tracking', '');
-		
-		// updates existing tracking db
-		if ( $wpdb->get_var("show tables like '$wpdb->cformsdata'") == $wpdb->cformsdata ) {
-			// fetch table column structure from the database
-			$tablefields = $wpdb->get_results("DESCRIBE {$wpdb->cformsdata};");
-
-            $afield = array();
-			foreach($tablefields as $field)
-                array_push ($afield,$field->Field); 
-            
-            if ( !in_array('f_id', $afield) ) {
-    			$sql = "ALTER TABLE " . $wpdb->cformsdata . " 
-    					  ADD f_id int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    					  CHANGE field_name field_name varchar(100) NOT NULL default '';";
-    			$wpdb->query($sql);
-              	echo '<div id="message" class="updated fade"><p><strong>' . __('Existing cforms Tracking Tables updated.', 'cforms') . '</strong></p></div>';
-            }            
-        }
+	require_once(dirname(__FILE__) . '/lib_activate.php');
 
 }
 
@@ -319,93 +243,6 @@ function check_cust_vars($m,$t) {
 	return $m;
 	
 }
-
-// phpmailer support
-function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $message, $formdata, $htmlmessage, $htmlformdata, $fileext='' ) {	
-		global $smtpsettings;
-		
-		$mail = new PHPMailer();
-		$mail->ClearAllRecipients();
-		$mail->ClearAddresses();
-		$mail->ClearAttachments(); 
-
-		$mail->PluginDir=ABSPATH.WPINC.'/'; 
-
-		$mail->IsSMTP();                    // send via SMTP
-		$mail->Host     = $smtpsettings[1]; // SMTP servers
-		if ( $smtpsettings[2]<>''){
-			$mail->SMTPAuth = true;         // turn on SMTP authentication
-			$mail->Username = $smtpsettings[2]; // SMTP username
-			$mail->Password = $smtpsettings[3]; // SMTP password
-		}
-
-
-		//from
-		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$frommail,$temp) ) 
-			$mail->From     = $temp[0];
-		
-		if( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$frommail,$temp2) ) 
-			$mail->FromName = str_replace('"','',$temp2[1]);
-		else
-			$mail->FromName = $temp[0];
-		
-		//reply-to
-		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$field_email,$temp) ) {
-			if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$field_email,$temp2) )
-				$mail->AddReplyTo($temp[0] ,str_replace('"','',$temp2[1]) );				
-			else
-				$mail->AddReplyTo($temp[0]);		
-		}
-
-		//bcc
-		if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',stripslashes(get_option('cforms'.$no.'_bcc')),$temp) )
-			$mail->AddBCC($temp[0]);
-
-		//to
-		if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',$to,$temp) )
-			$mail->AddAddress($temp[0]);
-
-
-		if ($htmlmessage<>'') {     // send as HTML
-			$htmlmessage = str_replace('=3D','=',$htmlmessage);  //remove 3D's
-			$htmlformdata = str_replace('=3D','=',$htmlformdata);  //remove 3D's, 
-			$mail->IsHTML(true);        
-			$mail->Body     =  "<HTML>\n".$styles."<BODY>".stripslashes($htmlmessage).((substr(get_option('cforms'.$no.'_formdata'),1,1)=='1'&&$htmlformdata<>'')?$eol.$htmlformdata:'')."\n</BODY></HTML>\n";
-			$mail->AltBody  =  stripslashes($message).((substr(get_option('cforms'.$no.'_formdata'),0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
-		}
-		else
-			$mail->Body     =  stripslashes($message).((substr(get_option('cforms'.$no.'_formdata'),0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
-		
-		// possibly add attachment with indiv. mime types
-		if ( $fileext<>'' && count($_FILES['cf_uploadfile'.$no]['tmp_name']) > 0 && isset($_FILES['cf_uploadfile'.$no]) && !get_option('cforms'.$no.'_noattachments') ) {
-
-		 		$all_mime = array("txt"=>"text/plain", "htm"=>"text/html", "html"=>"text/html", "gif"=>"image/gif", "png"=>"image/x-png",
-		 						 "jpeg"=>"image/jpeg", "jpg"=>"image/jpeg", "tif"=>"image/tiff", "bmp"=>"image/x-ms-bmp", "wav"=>"audio/x-wav",
-		 						 "mpeg"=>"video/mpeg", "mpg"=>"video/mpeg", "mov"=>"video/quicktime", "avi"=>"video/x-msvideo",
-		 						 "rtf"=>"application/rtf", "pdf"=>"application/pdf", "zip"=>"application/zip", "hqx"=>"application/mac-binhex40",
-		 						 "sit"=>"application/x-stuffit", "exe"=>"application/octet-stream", "ppz"=>"application/mspowerpoint",
-								 "ppt"=>"application/vnd.ms-powerpoint", "ppj"=>"application/vnd.ms-project", "xls"=>"application/vnd.ms-excel",
-								 "doc"=>"application/msword");
-
-				for ( $filefield=0; $filefield < count($_FILES['cf_uploadfile'.$no][name]); $filefield++) {
-					if ( $_FILES['cf_uploadfile'.$no]['size'][$filefield] > 0 ){
-						$mime = (!$all_mime[$fileext[$filefield]])?'application/octet-stream':$all_mime[$fileext[$filefield]];
-						$mail->AddAttachment($_FILES['cf_uploadfile'.$no]['tmp_name'][$filefield], $_FILES['cf_uploadfile'.$no]['name'][$filefield],'base64',$mime); // optional name 
-					}				
-					
-				}
-			
- 		}
-		
-		$mail->Subject  = $vsubject;		
-		$sentadmin      = $mail->Send();
-		
-		if ($sentadmin) 
-			return true;
-		else 
-			return $mail->ErrorInfo;
-}
-
 
 
 // Common HTML message information 
@@ -531,14 +368,17 @@ function cforms_submitcomment($content) {
 			$track[trim($field_name)] = $value;
 
 			//for all equal except textareas!
-			$htmlvalue = $value;
+			//$htmlvalue = $value;
+			$htmlvalue = str_replace("=","=3D",$value);
+
 			$htmlfield_name = $field_name;
 
 			// just for looks: break for textarea
  			if ( $field_type == "textarea" ) {
 					$field_name = "\n" . $field_name;
 					$value = "\n" . $value . "\n";
-					$htmlvalue = str_replace("\n","<br/>\n",$value);
+					//$htmlvalue = str_replace("\n","<br/>\n",$value);
+					$htmlvalue = str_replace(array("=","\n"),array("=3D","<br/>\n"),$value);
 			}
 
 			// just for looks:rest
@@ -607,7 +447,8 @@ function cforms_submitcomment($content) {
 	// email header 
 	//
 
-	$htmlmessage = get_option('cforms'.$no.'_header_html');
+	$html_show = ( substr(get_option('cforms'.$no.'_formdata'),2,1)=='1' )?true:false;
+	
 	$fmessage='';
 	
 	$eol = "\n";
@@ -621,7 +462,7 @@ function cforms_submitcomment($content) {
 	    $headers.= "Bcc: " . $tempBcc . $eol;
 
 	$headers.= "MIME-Version: 1.0"  .$eol;
-	if ($htmlmessage<>'') {
+	if ($html_show) {
 		$headers.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 		$fmessage = "This is a multi-part message in MIME format."  . $eol;
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -645,7 +486,7 @@ function cforms_submitcomment($content) {
 
 
 	// HTML text
-	if ($htmlmessage<>'') {
+	if ($html_show) {
 	
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
@@ -694,13 +535,14 @@ function cforms_submitcomment($content) {
 						$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 					
 					// HTML message part?
-					$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
+					$html_show_ac = ( substr(get_option('cforms'.$no.'_formdata'),3,1)=='1' )?true:false;
+
 					$automessage = '';
 
 					$headers2 = "From: ". $frommail . $eol;
 					$headers2.= "Reply-To: " . $replyto . $eol;
 					$headers2.= "MIME-Version: 1.0"  .$eol;
-					if( $cmsghtml<>'' ){
+					if( $html_show_ac || ($html_show && $ccme) ){
 						$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 						$automessage = "This is a multi-part message in MIME format."  . $eol;
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -720,9 +562,10 @@ function cforms_submitcomment($content) {
 					$automessage .= $cmsg  . $eol;
 
 					// HTML text
-					if ( $cmsghtml<>'' ) {
+					if ( $html_show_ac ) {
 					
 						// actual user message
+						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 						$cmsghtml = check_default_vars($cmsghtml,$no);
 						$cmsghtml = check_cust_vars($cmsghtml,$track);
 
@@ -740,25 +583,34 @@ function cforms_submitcomment($content) {
 				    $subject2 = get_option('cforms'.$no.'_csubject');
 					$subject2 = check_default_vars($subject2,$no);
 					$subject2 = check_cust_vars($subject2,$track);
+					
+					// different cc & ac subjects?
+					$t=explode('$#$',$subject2);
+					$t[1] = ($t[1]<>'') ? $t[1] : $t[0];
+
 
 					// email tracking via 3rd party?
 					$field_email = (get_option('cforms'.$no.'_tracking')<>'')?$field_email.get_option('cforms'.$no.'_tracking'):$field_email;
 
 					if ( $ccme ) {
 						if ( $smtpsettings[0]=='1' )
-							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($subject2), $message, $formdata, $htmlmessage, $htmlformdata );
+							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata );
 						else
-							$sent = @mail($field_email, stripslashes($subject2), stripslashes($fmessage), $headers2); //takes $message!!
+							$sent = @mail($field_email, stripslashes($t[1]), stripslashes($fmessage), $headers2); //takes $message!!
 					}
 					else {
 						if ( $smtpsettings[0]=='1' )
-							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($subject2) , $cmsg , '', $cmsghtml, '' );
+							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '' );
 						else
-							$sent = @mail($field_email, stripslashes($subject2), stripslashes($automessage), $headers2);
+							$sent = @mail($field_email, stripslashes($t[0]), stripslashes($automessage), $headers2);
 					}
 					
-		  		if( $sent<>'1' )
-		  			return "Error occured while sending the auto confirmation message ($sent)";
+		  		if( $sent<>'1' ) {
+					$err = __('Error occured while sending the auto confirmation message: ','cforms') . ($smtpsettings[0]?" ($sent)":'');
+				    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
+				    return $pre . $err .'|'.'<root><text>'.$err.'</text></root>';
+		  			
+		  		}
 	    } // cc
 
 		// redirect to a different page on suceess?
@@ -768,12 +620,17 @@ function cforms_submitcomment($content) {
 
 		// return success msg
 	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
-	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success'))).'|'.
+	    return $pre . preg_replace ( '|\r\n|', '<br/>', stripslashes(get_option('cforms'.$no.'_success'))).'|'.
 						'<root>'.preg_replace ( '/(.*)(\r\n|$)/', '<text>\1</text>', stripslashes(get_option('cforms'.$no.'_success'))).'</root>';
 
 	} // no admin mail sent!
+
 	else {
-		return "Error occured while sending the message." . $smtpsettings[0]?'<br/>('.$sentadmin.')':'';
+
+		// return error msg
+		$err = __('Error occured while sending the message: ','cforms') . ($smtpsettings[0]?'<br/>'.$sentadmin:'');
+	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
+	    return $pre . $err .'|'.'<root>'.preg_replace ( '/(.*)(<br\/>|$)/', '<text>\1</text>', $err).'</root>!!!';
 	}
 
 } //function
@@ -792,24 +649,14 @@ if (!isset($SAJAX_INCLUDED)) {
 	$GLOBALS['sajax_remote_uri'] = '';
 	$GLOBALS['sajax_failure_redirect'] = '';
 	 
-	//
-	// Initialize the Sajax library.
-	//
 	function sajax_init() {
 	}
 	
-	//
-	// Helper function to return the script's own URI. 
-	// 
 	function sajax_get_my_uri() {
 		return $_SERVER["REQUEST_URI"];
 	}
 	$sajax_remote_uri = sajax_get_my_uri();
 	
-	//
-	// Helper function to return an eval()-usable representation
-	// of an object in JavaScript.
-	// 
 	function sajax_get_js_repr($value) {
 		$type = gettype($value);
 		
@@ -823,11 +670,6 @@ if (!isset($SAJAX_INCLUDED)) {
 			return "parseFloat($value)";
 		} 
 		elseif ($type == "array" || $type == "object" ) {
-			//
-			// XXX Arrays with non-numeric indices are not
-			// permitted according to ECMAScript, yet everyone
-			// uses them.. We'll use an object.
-			// 
 			$s = "{ ";
 			if ($type == "object") {
 				$value = get_object_vars($value);
@@ -1180,13 +1022,12 @@ function cforms($args = '',$no = '') {
 				break;
 	}
 
-
 	$usermessage_class = $all_valid?'success':'failure';
+	
 	
 	//
 	// all valid? get ready to send
 	//
-
 	if( (isset($_POST['sendbutton'.$no]) ) && $all_valid ) {
 
 			$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
@@ -1329,14 +1170,16 @@ function cforms($args = '',$no = '') {
 			$track[$trackname] = $value;
 
 			//for all equal except textareas!
-			$htmlvalue = $value;
+			//$htmlvalue = $value;
+			$htmlvalue = str_replace("=","=3D",$value);
 			$htmlfield_name = $field_name;
 			
 			// just for looks: break for textarea
  			if ( $field_type == "textarea" ) {
 					$field_name = "\n" . $field_name;
 					$value = "\n" . $value . "\n";
-					$htmlvalue = str_replace("\n","<br/>\n",$value);
+					//$htmlvalue = str_replace("\n","<br/>\n",$value);
+					$htmlvalue = str_replace(array("=","\n"),array("=3D","<br/>\n"),$value);
 			}
 
 
@@ -1444,9 +1287,9 @@ function cforms($args = '',$no = '') {
 
 
 		// HTML message part?
-		$htmlmessage = get_option('cforms'.$no.'_header_html');
+		$html_show = ( substr(get_option('cforms'.$no.'_formdata'),2,1)=='1' )?true:false;
 
-		if ($htmlmessage<>'') {
+		if ($html_show) {
 			$fmessage .= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_sub_message\"" . $eol . $eol;
 			$fmessage .= "------MIME_BOUNDRY_sub_message"  . $eol;
 			$fmessage .= "Content-Type: text/plain; charset=\"" . get_option('blog_charset') . "\"" . $eol;
@@ -1463,7 +1306,7 @@ function cforms($args = '',$no = '') {
 
 
 		// HTML text
-		if ( $htmlmessage<>'' ) {
+		if ( $html_show ) {
 		
 			// actual user message
 			$htmlmessage = get_option('cforms'.$no.'_header_html');					
@@ -1506,7 +1349,7 @@ function cforms($args = '',$no = '') {
 								 "ppt"=>"application/vnd.ms-powerpoint", "ppj"=>"application/vnd.ms-project", "xls"=>"application/vnd.ms-excel",
 								 "doc"=>"application/msword");
 
-				if ( $htmlmessage<>'' )
+				if ( $html_show )
 					$fmessage .= "------MIME_BOUNDRY_sub_message--"  . $eol;
 
 				for ( $filefield=0; $filefield < count($_FILES['cf_uploadfile'.$no][name]); $filefield++) {
@@ -1526,13 +1369,12 @@ function cforms($args = '',$no = '') {
  		}
 
 
-
 		//
 		// finally send mails
 		//
 		
 		//either use configured subject or user determined
-		// now replace the left over {xyz} variables with the input data
+		//now replace the left over {xyz} variables with the input data
 		$vsubject = get_option('cforms'.$no.'_subject');
 		$vsubject = check_default_vars($vsubject,$no);
 		$vsubject = check_cust_vars($vsubject,$track);
@@ -1551,14 +1393,14 @@ function cforms($args = '',$no = '') {
 								$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
 							
 							// HTML message part?
-							$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
+							$html_show_ac = ( substr(get_option('cforms'.$no.'_formdata'),3,1)=='1' )?true:false;
 							$automsg = '';
 
 							$headers2 = "From: ". $frommail . $eol;
 							$headers2.= "Reply-To: " . $replyto . $eol;
 							$headers2.= "MIME-Version: 1.0"  .$eol;
 
-							if( $cmsghtml<>'' ){
+							if( $html_show_ac || ($html_show && $ccme ) ){
 								$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 								$automsg .= "This is a multi-part message in MIME format."  . $eol;
 								$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -1579,9 +1421,10 @@ function cforms($args = '',$no = '') {
 							$automsg .= $cmsg . $eol;
 		
 							// HTML text
-							if ( $cmsghtml<>'' ) {
+							if ( $html_show_ac ) {
 							
 								// actual user message
+								$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 								$cmsghtml = check_default_vars($cmsghtml,$no);
 								$cmsghtml = check_cust_vars($cmsghtml,$track);
 		
@@ -1599,25 +1442,29 @@ function cforms($args = '',$no = '') {
 							$subject2 = check_default_vars($subject2,$no);
 							$subject2 = check_cust_vars($subject2,$track);
 
+							// different cc & ac subjects?
+							$t=explode('$#$',$subject2);
+							$t[1] = ($t[1]<>'') ? $t[1] : $t[0];
+
 							// email tracking via 3rd party?
 							$field_email = (get_option('cforms'.$no.'_tracking')<>'')?$field_email.get_option('cforms'.$no.'_tracking'):$field_email;
 	    
 
 							if ( $ccme ) {
 								if ( $smtpsettings[0]=='1' )
-									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($subject2), $message, $formdata, $htmlmessage, $htmlformdata, '' );
+									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata, '' );
 								else
-									$sent = @mail($field_email, stripslashes($subject2), stripslashes($fmessage), $headers2); //the admin one
+									$sent = @mail($field_email, stripslashes($t[1]), stripslashes($fmessage), $headers2); //the admin one
 							}
 							else {
 								if ( $smtpsettings[0]=='1' )
-									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($subject2) , $cmsg , '', $cmsghtml, '' );
+									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '' );
 								else
-									$sent = @mail($field_email, stripslashes($subject2), stripslashes($automsg), $headers2); //takes the above
+									$sent = @mail($field_email, stripslashes($t[0]), stripslashes($automsg), $headers2); //takes the above
 							}
 					
 			  		if( $sent<>'1' )
-				  			$usermessage_text = "Error occured while sending the auto confirmation message ($sent)";
+				  			$usermessage_text = __('Error occured while sending the auto confirmation message.','cforms')." ($sent)";
 			    }
 
 			// redirect to a different page on suceess?
@@ -1631,9 +1478,10 @@ function cforms($args = '',$no = '') {
 			
 	  	} // if first email already failed
 		else
-			$usermessage_text = "Error occured while sending the message: ".$sentadmin;
+			$usermessage_text = __('Error occured while sending the message: ','cforms') . '<br/>'. $smtpsettings[0]?'<br/>'.$sentadmin:'';
 
 	} //if isset & valid sendbutton
+
 
 	//
 	// paint form
@@ -1641,7 +1489,6 @@ function cforms($args = '',$no = '') {
 	$break='<br />';
 	$nl="\n";
 	$tab="\t";
-
 
 	//either show message above or below
 	if( substr(get_option('cforms'.$no.'_showpos'),0,1)=='y' ) {

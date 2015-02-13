@@ -4,29 +4,19 @@ Donate link: http://www.deliciousdays.com/
 Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.2.1
-Stable tag: 5.2
+Stable tag: 5.3
 
-cforms II is an extremely customizable, flexible & powerful contact form plugin!
+cforms II is an extremely customizable, flexible & powerful contact form plugin.
 
 == Description ==
 
-For a complete version history (new features, bug fixes etc.), see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)!
+For a complete version history (new features, bug fixes etc.), see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
 
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
-= PATCHED on July 15th: =
-Sorry for the post-release patches, but these were important:
-
-* **AJAX bug fixed** that may have caused your form/blog to stall on submission
-* Fixed redirection issue (to the current page) when using cforms **in the sidebar** && **in non-ajax mode**.
-* Fixed the use of **special characters** (language dependend) in **Q&A's** (visitor verification).
-
 = Upgrading Note: =
-5.2 introduces a more robust handling of email addresses (it's more forgiving) - however, when upgrading to 5.2 please double and triple check your **admin email settings** and **auto confirmation** options.
-
-= Note: =
-5.2 fixes the issue with ajax submitted forms that resulted in an error caused by too much user data in input fields.
+With v5.2 a more robust handling of email addresses (read: more forgiving) was introduced - however, as part of upgrading to 5.2+ please double and triple check your **admin email settings** and **auto confirmation** options.
 
 = Plugin Features =
 * **NEW: support for alternative SMTP server (in case you can't use *PHP mail()*)**
@@ -83,6 +73,7 @@ cforms has been revised to fully support WP localization. If you'd like to contr
 	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
 	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
 	* **Hungarian** \* Author: [Ungv&aacute;ri B&eacute;la](http://www.deliciousdays.com/download/cformsII-hu_hu.zip)
+	* **French** \* Author: [La maison de l&rsquo;informatiqu](http://www.deliciousdays.com/download/contactforms-fr_FR.zip)
 
 == Installation ==
 

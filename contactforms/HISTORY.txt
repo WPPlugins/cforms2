@@ -2,6 +2,12 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+cforms II - v5.3
+*) bugfix: admin HTML with non auto conf. TXT email would cause flawed HTML CC email
+*) bugfix: fixed mailer error messsages for ajax (they would not show)
+*) other:  improved/simplified UI
+*) other:  lots of clean up and making UI around email messaging more obvious, hopefully
+
 cforms II - v5.2
 *) feature: 	support for alternative SMTP server
    !! Note:     Due to a obvious WP bug, class-smtp.php needs to be renamed to class.smtp.php

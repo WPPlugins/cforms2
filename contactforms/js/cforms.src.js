@@ -507,29 +507,32 @@ function cforms_submitcomment(no) {
 
 function cforms_setsuccessmessage(message) {
 
-		if ( !message.match(/<root>/) && message.match(/http:/))
-			location.href = message;
+		result="success";
 
 		var offset = message.indexOf('*$#');
-
 		var no = message.substring(0,offset);
-		var pop = message.charAt(offset+3); // check with return val from php call!
-		
+		var pop    = message.charAt(offset+3); // check with return val from php call!
+
 		if ( no == '1' ) no='';
 
 		document.getElementById('cforms'+no+'form').reset();
-		//temp. turn send button back on
 		document.getElementById('sendbutton'+no).style.cursor = "auto";
 		document.getElementById('sendbutton'+no).disabled = false;
 
+		if ( !message.match(/<root>/) && message.match(/http:/))
+			location.href = message;
+		else if ( message.match(/!!!/) )
+			result = " mailerr";
+
+
 		stringXHTML = message.substring(offset+4,message.indexOf('|'));
-		stringDOM = message.substring(message.indexOf('|')+1);
+		stringDOM   = message.substring(message.indexOf('|')+1);
 
 		// for both message boxes		
 	  	if ( document.getElementById('usermessage'+no+'a') )
-			document.getElementById('usermessage'+no+'a').className = "info success";
+			document.getElementById('usermessage'+no+'a').className = "info "+result;
 	  	if ( document.getElementById('usermessage'+no+'b') )
-			document.getElementById('usermessage'+no+'b').className = "info success";
+			document.getElementById('usermessage'+no+'b').className = "info "+result;
 
 		doInnerXHTML('usermessage'+no, stringXHTML, stringDOM);
 
