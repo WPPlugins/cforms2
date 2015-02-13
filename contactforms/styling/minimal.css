@@ -222,19 +222,6 @@ p.cf-sb {
 	border-top-color:#ececec!important;
 }
 
-
-/*                                                    */
-/*   formatting for invalid user inputs               */
-/*                                                    */
-.cform .cf_error { 
-	color:red; 
-	border:1px solid #FF0000; 
-}
-.mailerr,
-.cform .cf_errortxt {
-	color:red; 
-}
-
 /*                                                    */
 /*   FORM FIELDS enhanced error display               */
 /*                                                    */
@@ -347,6 +334,21 @@ div.failure {
 	border-color:#DF7D7D;
 	border-style:solid;
 	border-width:1px 0pt;
+}
+
+/*                                                    */
+/*   formatting for invalid user inputs               */
+/*                                                    */
+.cform .cf_error { 
+	color:red; 
+	border:1px solid #FF0000; 
+}
+div.mailerr {
+	display:block;
+}
+.mailerr,
+.cform .cf_errortxt {
+	color:red; 
 }
 
 /*                                                    */

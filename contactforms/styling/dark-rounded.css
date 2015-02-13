@@ -233,19 +233,6 @@ p.cf-sb {
 }
 
 
-/*                                                    */
-/*   formatting for invalid user inputs               */
-/*                                                    */
-
-.cform .cf_error {
-	color:#ad2929;
-	border:2px solid #ad2929;
-}
-.cform .cf_errortxt,
-.mailerr {
-	color:#ad2929;
-}
-
 
 /*                                                    */
 /*   FORM FIELDS enhanced error display               */
@@ -371,6 +358,21 @@ div.failure {
 	border-width:1px 0pt;
 }
 
+/*                                                    */
+/*   formatting for invalid user inputs               */
+/*                                                    */
+
+.cform .cf_error {
+	color:#ad2929;
+	border:2px solid #ad2929;
+}
+.cform .cf_errortxt,
+div.mailerr {
+	color:#ad2929;
+}
+div.mailerr {
+	display:block;
+}
 /*                                                    */
 /* disabled fields [disabled] does not work on IE!    */
 /*                                                    */

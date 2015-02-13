@@ -252,17 +252,6 @@ p.cf-sb {
 
 
 /*                                                    */
-/*   formatting for invalid user inputs               */
-/*                                                    */
-.cform .cf_error { 
-	color:#ad2929; 
-}
-.mailerr,
-.cform .cf_errortxt {
-	color:#ad2929; 
-}
-
-/*                                                    */
 /*   FORM FIELDS enhanced error display               */
 /*                                                    */
 ol.cf-ol li.cf_li_err {
@@ -381,6 +370,20 @@ div.success {
 div.failure {
 	display:block;
 	background:#FFDFDF url(li-err-bg.png) repeat!important;
+}
+
+/*                                                    */
+/*   formatting for invalid user inputs               */
+/*                                                    */
+.cform .cf_error { 
+	color:#ad2929; 
+}
+div.mailerr {
+	display:block;
+}
+.mailerr,
+.cform .cf_errortxt {
+	color:#ad2929; 
 }
 
 /*                                                    */

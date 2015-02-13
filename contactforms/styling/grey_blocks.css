@@ -236,26 +236,6 @@ p.cf-sb {
 
 
 /*                                                    */
-/*   formatting for invalid user inputs               */
-/*                                                    */
-.cform input.cf_error,
-.cform input.cf_error:hover {
-	color:#d13d3d;
-	border-right:6px solid #d13d3d; 
-	width:225px;
-}
-.cform select.cf_error,
-.cform select.cf_error:hover {
-	color:#d13d3d;
-	border-right:6px solid #d13d3d; 
-}
-
-.mailerr,
-.cform .cf_errortxt {
-	color:#d13d3d;
-}
-
-/*                                                    */
 /*   FORM FIELDS enhanced error display               */
 /*                                                    */
 ol.cf-ol li.cf_li_err {
@@ -359,6 +339,28 @@ div.failure {
 	border-width:1px 0pt;
 }
 
+/*                                                    */
+/*   formatting for invalid user inputs               */
+/*                                                    */
+.cform input.cf_error,
+.cform input.cf_error:hover {
+	color:#d13d3d;
+	border-right:6px solid #d13d3d; 
+	width:225px;
+}
+.cform select.cf_error,
+.cform select.cf_error:hover {
+	color:#d13d3d;
+	border-right:6px solid #d13d3d; 
+}
+
+div.mailerr {
+	display:block;
+}
+.mailerr,
+.cform .cf_errortxt {
+	color:#d13d3d;
+}
 /*                                                    */
 /* disabled fields [disabled] does not work on IE!    */
 /*                                                    */
