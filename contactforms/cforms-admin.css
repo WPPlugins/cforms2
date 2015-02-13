@@ -170,11 +170,10 @@ input.go              { font-size:10px; width:23px; height:22px; }
 * html .addbutton { width:60px!important; }
 * html .dupbutton { width:90px!important; }
 * html .delbutton	{ }
-* html .backupbutton	{ width:125px!important; }
+* html .backupbutton  { width:125px!important; }
 * html .restorebutton { width:145px!important; }
 
-.addfieldbox 				{ width:378px; margin:0 0 0 128px; text-align:left; display:inline; }
-* html .addfieldbox { margin:0 0 0 107px; }
+.addfieldbox          { width:730px; margin:0 auto; text-align:right;  }
 
 .addfield 	{	width:130px; font-size:10px; font-weight: bold; }
 .updbutton	{ width:130px; }

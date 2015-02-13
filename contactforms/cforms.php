@@ -4,13 +4,20 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms offers convenient deployment of multiple contact forms throughout your blog or even on the same page. The form submission utilizes AJAX, however, falls back to a standard method in case AJAX/Javascript is not supported. <strong>Help</strong> and <strong>Configuration options</strong> can be found under 'Options' in wp-admin.
 Author: Oliver Seidel
-Version: 3.3
+Version: 3.4
 Author URI: http://www.deliciousdays.com
 */
 
 /*
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
+
+v3.4
+*) feature: multi-select fields
+*) feature: dynamic forms (form creation at run-time)
+*) bugfix: minor display bug on admin page: "add new field" button
+*) bugfix: fixed a CSS bug to better support 3 column WP themes 
+   (w/ middle column not floated)
 
 v3.3
 *) feature: "file upload field" can now be mandatory
@@ -395,7 +402,7 @@ function cforms_submitcomment($content) {
 			}
 
 			// special case: select & radio
-			if ( $field_type == "selectbox" || $field_type == "radiobuttons" ) {
+			if ( $field_type == "multiselectbox" || $field_type == "selectbox" || $field_type == "radiobuttons" ) {
 			  $field_name = explode('#',$field_name);
 			  $field_name = $field_name[0];
 			}
@@ -422,7 +429,7 @@ function cforms_submitcomment($content) {
 
 	 		}
 			else
-			  $value = mb_convert_encoding(utf8_decode($params ['field_' . $i]), get_option('blog_charset'));
+			  $value = mb_convert_encoding(utf8_decode($params ['field_' . $i]), get_option('blog_charset'));   // convert back and forth to support also other than UTF8 charsets
 			//	$value = rawurldecode($params ['field_' . $i]);
 
 
@@ -591,14 +598,23 @@ function cf_sajax_export() {
 
 function cforms($args = '',$no = '') {
 
+	global $wpdb;
 	parse_str($args, $r);	// parse all args, and if not specified, initialize to defaults
 
-	global $wpdb;
-
+	//custom fields support
+	if ( !(strpos($no,'+') === false) ) {
+	    $no = substr($no,0,-1);
+		$customfields = build_fstat($args);
+		$field_count = count($customfields);
+		$custom=true; 
+	} else {
+		$custom=false;
+		$field_count = get_option('cforms'.$no.'_count_fields');
+	}
+	
 	$content = '';
 	$indent .= "\t";
 
-	$field_count = get_option('cforms'.$no.'_count_fields');
 
 	$err=0;
 	
@@ -614,12 +630,20 @@ function cforms($args = '',$no = '') {
 		//
 		for($i = 1; $i <= $field_count; $i++) {
 		
-					$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
+					if ( !$custom ) 
+						$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
+					else
+						$field_stat = explode('$#$', $customfields[((int)$i+(int)$off) - 1]);
 
 					// filter non input fields
 					while ( $field_stat[1] == 'fieldsetstart' || $field_stat[1] == 'fieldsetend' || $field_stat[1] == 'textonly' ) {
 							$off++;
-							$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
+
+							if ( !$custom ) 
+                                $field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
+                            else
+                                $field_stat = explode('$#$', $customfields[((int)$i+(int)$off) - 1]);
+                                
 							if( $field_stat[1] == '')
 									break 2; // all fields searched, break both while & for
 					}
@@ -661,6 +685,15 @@ function cforms($args = '',$no = '') {
 
 									// textfields empty ?
 									$validations[$i+$off] = !($_POST['cf'.$no.'_field_' . ((int)$i+(int)$off)] == '-' );
+
+						}else if( $field_type=="multiselectbox" ) {
+						
+									// how many multiple selects ?
+                                    $all_options = $_POST['cf'.$no.'_field_' . ((int)$i+(int)$off)];
+									if ( count($all_options) == 0 )                               
+        									$validations[$i+$off] = false;
+                                    else						    
+        									$validations[$i+$off] = true;
 
 						}else if( $field_type=="upload" ) {  // prelim upload check
 
@@ -796,7 +829,11 @@ function cforms($args = '',$no = '') {
 
 			for($i = 1; $i <= $field_count; $i++) {
 
-				$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
+				if ( !$custom ) 
+					$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
+				else
+					$field_stat = explode('$#$', $customfields[$i-1]);
+
 
 				// filter non input fields
 				while ( $field_stat[1] == 'fieldsetstart' || $field_stat[1] == 'fieldsetend' ) {
@@ -809,7 +846,12 @@ function cforms($args = '',$no = '') {
 
 						//get next in line...
 						$i++;
-						$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
+
+						if ( !$custom ) 
+      						$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
+						else
+           					$field_stat = explode('$#$', $customfields[$i-1]);
+
 						if( $field_stat[1] == '')
 								break 2; // all fields searched, break both while & for
 				}
@@ -828,7 +870,7 @@ function cforms($args = '',$no = '') {
 
 
 				// special case: select box & radio box
-				if ( $field_type == "selectbox" || $field_type == "radiobuttons" ) { //only needed for field name
+				if ( $field_type == "multiselectbox" || $field_type == "selectbox" || $field_type == "radiobuttons" ) { //only needed for field name
 				  $field_name = explode('#',$field_name);
 				  $field_name = $field_name[0];
 				}
@@ -846,17 +888,26 @@ function cforms($args = '',$no = '') {
 
 			if ( $field_type == "emailtobox" ){  				//special case where the value needs to bet get from the DB!
 
-			  $field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
-			  $to_one 		= $_POST['cf'.$no.'_field_' . $i];
-		    
-				$off = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
-
-				$value 			= $field_name[(int)$to_one+$off];  // values start from 0 or after!
-			  $field_name = $field_name[0];
+                $field_name = explode('#',$field_stat[0]);  //can't use field_name, since '|' check earlier
+                $to_one 		= $_POST['cf'.$no.'_field_' . $i];
+                
+                $off = (strpos($field_name[1],'|')===false) ? 1 : 2; // names come usually right after the label
+                
+                $value 			= $field_name[(int)$to_one+$off];  // values start from 0 or after!
+                $field_name = $field_name[0];
 	 		}
 	 		else if ( $field_type == "upload" ){
+	 		
 	 			$value = $file['name'];
-	 		}
+	 		}	 		
+	 		else if ( $field_type == "multiselectbox" ){
+	 		    
+	 		    if ( count($all_options) > 0)
+                    $value = implode(',', $all_options);
+                else
+                    $value = '';
+                    
+            }	 		
 			else
 				$value = $_POST['cf'.$no.'_field_' . $i];       // covers all other fields' values
 
@@ -1022,7 +1073,10 @@ function cforms($args = '',$no = '') {
 	
 	for($i = 1; $i <= $field_count; $i++) {
 
-		$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i));
+		if ( !$custom ) 
+      		$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i));
+		else
+    		$field_stat = explode('$#$', $customfields[$i-1]);
 		
 		$field_name = $field_stat[0];
 		$field_type = $field_stat[1];
@@ -1031,9 +1085,9 @@ function cforms($args = '',$no = '') {
 
 
 		//special treatment for selectboxes  
-		if (  in_array($field_type,array('selectbox','radiobuttons','checkbox','ccbox','emailtobox'))  ){
+		if (  in_array($field_type,array('multiselectbox','selectbox','radiobuttons','checkbox','ccbox','emailtobox'))  ){
 			$options = explode('#', stripslashes(htmlspecialchars($field_name)) );
-      $field_name = $options[0];
+            $field_name = $options[0];
 		}
 		
 		
@@ -1041,7 +1095,7 @@ function cforms($args = '',$no = '') {
 		//visitor verification
 		if ( !$verification && $field_type == 'verification' ) {
 			srand(microtime()*1000003);
-     	$qall = explode( "\r\n", get_option('cforms_sec_qa') );
+        	$qall = explode( "\r\n", get_option('cforms_sec_qa') );
 			$n = rand(0,(count(array_keys($qall))-1));
 			$q = $qall[ $n ];
 			$q = explode( '=', $q );  //  q[0]=qestion  q[1]=answer
@@ -1057,7 +1111,7 @@ function cforms($args = '',$no = '') {
 		    // check if default val & regexp are set
 		    $obj = explode('|', $field_name,3);
 
-				if ( $obj[2] <> '')	$reg_exp = stripslashes($obj[2]); else $reg_exp='';
+			if ( $obj[2] <> '')	$reg_exp = stripslashes($obj[2]); else $reg_exp='';
 		    if ( $obj[1] <> '')	$defaultvalue = stripslashes(htmlspecialchars($obj[1]));
 
 				$field_name = $obj[0];
@@ -1096,7 +1150,11 @@ function cforms($args = '',$no = '') {
 		// an error ocurred:
 		if(! $all_valid){
 			$field_class .= ($validations[$i]==1)?'':' error';  //error ?
-			$field_value = stripslashes(htmlspecialchars($_POST['cf'.$no.'_field_' . $i]));
+			if ( $field_type == 'multiselectbox' ){
+			     $field_value = $_POST['cf'.$no.'_field_' . $i];  // in this case it's an array! will do the stripping later
+			}
+			else
+			     $field_value = stripslashes(htmlspecialchars($_POST['cf'.$no.'_field_' . $i]));
 		}
 		
 		if ( $field_value=='' && $defaultvalue<>'' ) // if not reloaded (due to err) then use default values
@@ -1170,6 +1228,29 @@ function cforms($args = '',$no = '') {
 
 				break;
 
+			case "multiselectbox":
+				$field = '<select multiple="multiple" name="cf'.$no.'_field_' . $i . '[]" id="cf'.$no.'_field_' . $i . '" class="cformselectmulti ' . $field_class . '">';
+				array_shift($options);
+				$second = false;
+				$j=0;
+				foreach( $options as $option  ) {
+                    //supporting names & values
+                    $opt = explode('|', $option,2);
+                    if ( $opt[1]=='' ) $opt[1] = $opt[0];
+                    
+                    $checked = '';
+                    if ( $opt[1]==stripslashes(htmlspecialchars($field_value[$j])) )  {
+                        $checked = 'selected="selected"';
+                        $j++;
+                    }
+                        
+                    $field.= '<option value="'. $opt[1] .'" '.$checked.'>'.$opt[0].'</option>';
+                    $second = true;
+                    
+				}
+				$field.= '</select>';
+				break;
+
 			case "emailtobox":
 			case "selectbox":
 				$field = '<select name="cf'.$no.'_field_' . $i . '" id="cf'.$no.'_field_' . $i . '" class="cformselect ' . $field_class . '">';
@@ -1236,7 +1317,7 @@ function cforms($args = '',$no = '') {
 		// adding "required" text if needed
 		if($field_emailcheck == 1)
 			$content .= '<span class="emailreqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_emailrequired')).'</span>';
-		else if($field_required == 1 && $field_type <> 'checkbox' && $field_type <> 'selectbox' && $field_type <> 'upload' )
+		else if($field_required == 1 && $field_type <> 'checkbox' && $field_type <> 'multiselectbox' && $field_type <> 'selectbox' && $field_type <> 'upload' )
 			$content .= '<span class="reqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
 		
 		// no <br/> after fieldsets or text paragraphs
@@ -1254,9 +1335,9 @@ function cforms($args = '',$no = '') {
 
 	// rest of the form
 
-	if ( get_option('cforms'.$no.'_ajax')=='1' && !$upload )   // ajax enabled & no upload file field!
+	if ( get_option('cforms'.$no.'_ajax')=='1' && !$upload && !$custom)   // ajax enabled & no upload file field!
 		$ajaxenabled = ' onclick="return cforms_validate(\''.$no.'\', false)"';
-	else if ( $upload )
+	else if ( $upload || $custom )
 		$ajaxenabled = ' onclick="return cforms_validate(\''.$no.'\', true)"';
 	else
 		$ajaxenabled = '';
@@ -1348,10 +1429,23 @@ function cforms_footer() {
 <?php 
 }
 
+//build field_stat string from array (for custom forms)
+function build_fstat($fields) {	
+    $cfarray = array();
+    for($i=0; $i<count($fields['label']); $i++) {
+        if ( $fields['type'][$i] == '') $fields['type'][$i] = 'textfield';
+        if ( $fields['isreq'][$i] == '') $fields['isreq'][$i] = '0';
+        if ( $fields['isemail'][$i] == '') $fields['isemail'][$i] = '0';
+        $cfarray[$i]=$fields['label'][$i].'$#$'.$fields['type'][$i].'$#$'.$fields['isreq'][$i].'$#$'.$fields['isemail'][$i];
+    }
+    return $cfarray;
+}
+
 // inserts a cform anywhere you want
 function insert_cform($no='') {	echo cforms('',$no); }
 
-
+// inserts a custom cform anywhere you want
+function insert_custom_cform($fields='',$no='') { echo cforms($fields,$no.'+'); }
 
 
 // Set 'manage_database' Capabilities To Administrator

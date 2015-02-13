@@ -373,7 +373,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				}
 
 						
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','selectbox','emailtobox','upload')) ) {
+				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload')) ) {
 					$required = 1;
 				}
 				
@@ -637,6 +637,7 @@ $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go"  
 													<option value="textarea" <?php echo($field_type == 'textarea'?' selected="selected"':''); ?> ><?php _e('Multiple lines of text', 'cforms'); ?></option>
 													<option value="checkbox" <?php echo($field_type == 'checkbox'?' selected="selected"':''); ?> ><?php _e('Check Box', 'cforms'); ?></option>
 													<option value="selectbox" <?php echo($field_type == 'selectbox'?' selected="selected"':''); ?> ><?php _e('Select Box', 'cforms'); ?></option>
+													<option value="multiselectbox" <?php echo($field_type == 'multiselectbox'?' selected="selected"':''); ?> ><?php _e('Multi Select Box', 'cforms'); ?></option>
 													<option value="radiobuttons" <?php echo($field_type == 'radiobuttons'?' selected="selected"':''); ?> ><?php _e('Radio Buttons', 'cforms'); ?></option>
 													<?php if ( !$ccboxused || $field_type=="ccbox" ) : ?>
 													<option value="ccbox" <?php echo($field_type == 'ccbox'?' selected="selected"':''); ?> ><?php _e('CC: option for user', 'cforms'); ?></option>
@@ -661,10 +662,10 @@ $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go"  
 										<li class="fieldisreq">
 											<?php if( !in_array($field_type,array('radiobuttons','fieldsetstart','fieldsetend','ccbox','verification','textonly')) ) {
 													?><input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_required" value="required"  <?php echo($field_required == '1'?' checked="checked"':''); ?> /><?php
-														} else if ( !in_array($field_type,array('checkbox','selectbox','radiobuttons','fieldsetstart','fieldsetend','ccbox','verification','textonly')) ) { echo('Required <input type="hidden" name="field_' . $i . '_required" value="required" />'); } ?>
+														} else if ( !in_array($field_type,array('checkbox','multiselectbox','selectbox','radiobuttons','fieldsetstart','fieldsetend','ccbox','verification','textonly')) ) { echo('Required <input type="hidden" name="field_' . $i . '_required" value="required" />'); } ?>
 										&nbsp;</li>
 										<li class="fieldisemail">
-											<?php if( in_array($field_type,array('upload','textarea','checkbox','selectbox','radiobuttons','fieldsetstart','fieldsetend','ccbox','emailtobox','verification','textonly')) ) echo '&nbsp;'; else { ?>
+											<?php if( in_array($field_type,array('upload','textarea','checkbox','multiselectbox','selectbox','radiobuttons','fieldsetstart','fieldsetend','ccbox','emailtobox','verification','textonly')) ) echo '&nbsp;'; else { ?>
 														<input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_emailcheck" value="required"  <?php echo($field_emailcheck == '1'?' checked="checked"':''); ?> /><?php }?>
 										&nbsp;</li>
 									</ul>

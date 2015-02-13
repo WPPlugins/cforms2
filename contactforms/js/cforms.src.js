@@ -190,7 +190,7 @@ function cforms_validate(no, upload) {
 
 								} else if ( temp.match(/cformselect/) ) {
 
-											if ( objColl[i].value=='-' ){
+											if ( objColl[i].value=='' || objColl[i].value=='-' ){
 														newclass = newclass + ' error';
 														all_valid=false;
 											}
@@ -324,9 +324,18 @@ function cforms_submitcomment(no) {
 
 						if ( typ == "checkbox" ) {
 								params = params + prefix + (objColl[i].checked?"X":"-");
-				 		}	else
+				 		} else
 						if ( typ == "radio" && objColl[i].checked ) {
 								params = params + prefix + objColl[i].value;
+					 	} else
+						if ( typ == "select-multiple" ) {
+        						all_child_obj='';
+						        for (j=0;j<objColl[i].length; j++) {
+						              if (objColl[i].childNodes[j].selected)
+            						        all_child_obj = all_child_obj + objColl[i].childNodes[j].value.replace(regexp, '$') + ','
+								}
+						        params = params + prefix + all_child_obj.substring(0,all_child_obj.length-1);
+								
 					 	} else
 						if ( typ != "hidden" && typ != "submit" && typ != "radio") {
 								params = params + prefix + objColl[i].value.replace(regexp, '$');
