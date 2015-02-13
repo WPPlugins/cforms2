@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.1
+Version: 7.2
 Author URI: http://www.deliciousdays.com
 */
 
@@ -16,20 +16,24 @@ Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 *** PLEASE NOTE UPDATED "WP comment feature" code snippet, check with the HELP page
 ***
 
-WHAT's NEW in cforms II - v7.1
-*) feature: 4 additional themes (monospace light&dark, fancy white/blue)
-*) bugfix: WP comment feature - broken in v7.0
-*) bugfix: WP comment feature - success message now being displayed when sending email
-*) bugfix: WP comment feature - comment label points to right input field
-*) bugfix: fixed and enhanced dynamic form feature
-*) bugfix: fixed upload path config error (upload was still working though)
-*) bugfix: fixed possible issues with existing WP jQuery (1.1.4) library
-*) other: more CSS theme enhancements
-*) other: WP 2.3.2 certififed
-*) other: Turkish language pack available
+WHAT's NEW in cforms II - v7.2
+*) feature: system {variables} can now be used for the "default values"
+*) feature: "jump to error" (javascript) can now be turned off
+*) feature: added option to turn off CSS (styling) completely
+*) feature: added support for full CAPTCHA customization
+*) bugfix: fixed hidden field support for Ajax
+*) bugfix: added CharSet=utf-8 to SMTP mailer support
+*) bugfix: fixed support for complex field labels,e.g. "Your Name<span class="req">*</span>"
+*) bugfix: frozen widget panel corrected
+*) bugfix: minor XHTML tweak to fix STRICT compliance
+*) bugfix: corrected extra <li> when using cform's "WP COMMENT FEATURE"
+*) other: modified handling of unset/unknown {variables}, in v7x unset variables would be printed as such
+*) other: adjusted tracked time of submissions to reflect blog settings (offset)
+*) other: Show Message "below form" can be activated in "form HIDE mode"
+*) other: removed rawurldecode() for hidden fields
 */
 
-$localversion = '7.1';
+$localversion = '7.2';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -74,7 +78,7 @@ $AjaxURL = '';
 ### need this for captchas
 add_action('template_redirect', 'start_cforms_session');
 function start_cforms_session() {
-	@session_cache_limiter('private');
+	@session_cache_limiter('private, must-revalidate');
 	@session_cache_expire(0);
 	@session_start();
 }
@@ -151,8 +155,8 @@ function write_tracking_record($no,$field_email){
 
 			$page = (get_option('cforms'.$no.'_tellafriend')=='2')?$_POST['cforms_pl'.$no]:get_current_page(); // WP comment fix
 
-			$wpdb->query("INSERT INTO $wpdb->cformssubmissions (form_id,email,ip) VALUES ".
-						 "('" . $no . "', '" . $field_email . "', '" . cf_getip() . "');");
+			$wpdb->query("INSERT INTO $wpdb->cformssubmissions (form_id,email,ip,sub_date) VALUES ".
+						 "('" . $no . "', '" . $field_email . "', '" . cf_getip() . "', '".gmdate('Y-m-d H:i:s', current_time('timestamp'))."');");
 	
     		$subID = $wpdb->get_row("select LAST_INSERT_ID() as number from $wpdb->cformsdata;");
     		$subID = ($subID->number=='')?'1':$subID->number;
@@ -192,15 +196,25 @@ function check_default_vars($m,$no) {
 
 		global $subID, $Ajaxpid, $AjaxURL, $post, $wpdb;
 
-		$pid = ($_POST['comment_post_ID'.$no])?$_POST['comment_post_ID'.$no]:$Ajaxpid;
+		if ( $_POST['comment_post_ID'.$no] )
+			$pid = $_POST['comment_post_ID'.$no];
+		else if ( $Ajaxpid<>'' )
+			$pid = $Ajaxpid;
+		else if ( function_exists('get_the_ID') )
+			$pid = get_the_ID();
+
+		if ( $_POST['cforms_pl'.$no] )
+			$permalink = $_POST['cforms_pl'.$no];
+		else if ( $Ajaxpid<>'' )
+			$permalink = $AjaxURL;
+		else if ( function_exists('get_permalink') && function_exists('get_userdata') )
+			$permalink = get_permalink($pid);
 				
 		// special fields: {Form Name}, {Date}, {Page}, {IP}, {PERMALINK}, {TITLE}, {EXCERPT},{BLOGNAME}
 		$date = mysql2date(get_option('date_format'), current_time('mysql'));
 		$time = gmdate(get_option('time_format'), current_time('timestamp'));
 		$page = get_current_page();
 				
-		$permalink = ($_POST['cforms_pl'.$no])?$_POST['cforms_pl'.$no]:$AjaxURL;
-
 		if ( get_option('cforms'.$no.'_tellafriend')=='2' ) // WP comment fix
 			$page = $permalink;
 
@@ -230,8 +244,9 @@ function check_cust_vars($m,$t) {
 	preg_match_all('/\\{([^\\{]+)\\}/',$m,$findall);
 	
 	if ( count($findall[1]) > 0 ) {
+		$allvars = array_keys($t);
 		foreach ( $findall[1] as $fvar ) {
-			if( $t[$fvar] <> '')
+			if( in_array($fvar,$allvars ) )
 				$m = str_replace('{'.$fvar.'}', $t[$fvar], $m);
 		}
 	}
@@ -589,7 +604,7 @@ function cforms_submitcomment($content) {
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 						$cmsghtml = check_default_vars($cmsghtml,$no);
-						$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track));
+						$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track) );
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -831,7 +846,7 @@ sajax_handle_client_request();
 //
 function reset_captcha( $no = '' ){
     @session_start();
-	$_SESSION['turing_string_'.$no] = rc(4,5);
+	$_SESSION['turing_string_'.$no] = rc();
 		
 	//fix for windows!!!
 	if ( strpos(__FILE__,'\\') ){
@@ -843,7 +858,7 @@ function reset_captcha( $no = '' ){
 	
 	$path = get_bloginfo('wpurl') . $path;
 	
-	$newimage = md5(strtolower($_SESSION['turing_string_'.$no])) . '|' . $no . '|' . $path  . '/cforms-captcha.php?ts='.$no;	 
+	$newimage = md5(strtolower($_SESSION['turing_string_'.$no])) . '|' . $no . '|' . $path  . '/cforms	-captcha.php?ts='.$no.get_captcha_uri();	 
 	return $newimage;
 }
 
@@ -903,10 +918,12 @@ function cforms($args = '',$no = '') {
 	//
 	// paint form
 	//
+	$success=false;
 	if ( ((isset($_GET['email']) && $_GET['email']=='sent') || (isset($_GET['cfemail']) && $_GET['cfemail']=='sent'))
 			&& get_option('cforms'.$no.'_tellafriend')=='2' ){ // fix for WP Comment
 		$usermessage_class = ' success';
 		$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
+		$success=true;
 	}
 	
 	$break='<br />';
@@ -1058,7 +1075,7 @@ function cforms($args = '',$no = '') {
 		    $obj = explode('|', $obj[0],3);
 
 			if ( $obj[2] <> '')	$reg_exp = str_replace('"','&quot;',stripslashes($obj[2])); else $reg_exp='';
-		    if ( $obj[1] <> '')	$defaultvalue = stripslashes(($obj[1]));
+		    if ( $obj[1] <> '')	$defaultvalue = check_default_vars(stripslashes(($obj[1])),$no);
 
 			$field_name = $obj[0];
 		}
@@ -1213,11 +1230,11 @@ function cforms($args = '',$no = '') {
 		    	$verification=true;
 				break;
 
-			case "captcha":
-				$_SESSION['turing_string_'.$no] = rc(4,5);
+			case "captcha":			
+				$_SESSION['turing_string_'.$no] = rc();
 				
 				$field = '<input type="text" name="'.$input_name.'" id="cforms_captcha'.$no.'" class="secinput' . $field_class . '" value=""/>'.
-						 '<img id="cf_captcha_img'.$no.'" class="captcha" src="'.$cforms_root.'/cforms-captcha.php?ts='.$no.'" alt=""/>'.
+						 '<img id="cf_captcha_img'.$no.'" class="captcha" src="'.$cforms_root.'/cforms-captcha.php?ts='.$no.get_captcha_uri().'" alt=""/>'.
 						 '<a title="'.__('reset captcha image', 'cforms').'" href="javascript:reset_captcha(\''.$no.'\')"><img class="captcha-reset" src="'.$cforms_root.'/images/spacer.gif" alt="Captcha"/></a>';
 		    	$captcha=true;
 				break;
@@ -1261,7 +1278,7 @@ function cforms($args = '',$no = '') {
 					}
 				}
 				
-				$field .= $nttt . '<li class="cf_hidden"><input type="hidden" name="'.$input_name.'" id="'.$input_id.'" value="' . rawurlencode($field_value)  . '"/></li>';
+				$field .= $nttt . '<li class="cf_hidden"><input type="hidden" class="cfhidden" name="'.$input_name.'" id="'.$input_id.'" value="' . $field_value  . '"/></li>';
 				break;
 
 			case "comment":
@@ -1432,7 +1449,7 @@ function cforms($args = '',$no = '') {
 			$content .= '<span class="reqtxt">'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
 
 		//close out li item
-		if ( ! in_array($field_type,array('hidden','fieldsetstart','fieldsetend','radiobuttons','checkbox','checkboxgroup','ccbox','textonly')) )
+		if ( ! in_array($field_type,array('hidden','fieldsetstart','fieldsetend','radiobuttons','checkbox','checkboxgroup','ccbox','textonly','send2author')) )
 			$content .= '</li>';
 		
 	} //all fields
@@ -1454,7 +1471,7 @@ function cforms($args = '',$no = '') {
 
 
 	// just to appease "strict"
-	$content .= $ntt . '<fieldset class="cf_hidden">';
+	$content .= $ntt . '<fieldset class="cf_hidden">'.$nttt.'<legend>&nbsp;</legend>';
 
 	// if visitor verification turned on:
 	if ( $verification )
@@ -1463,7 +1480,7 @@ function cforms($args = '',$no = '') {
 	if ( $captcha )
 		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5(strtolower($_SESSION['turing_string_'.$no])) . '"/>';
 
-	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).$custom_error;
+	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).substr(get_option('cforms'.$no.'_showpos'),4,1).$custom_error;
 
 	if ( get_option('cforms'.$no.'_tellafriend')>0 ){
 		if ( get_option('cforms'.$no.'_tellafriend')==2 ) 
@@ -1497,20 +1514,41 @@ function cforms($args = '',$no = '') {
 	
 
 	//either show message above or below
-	if( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' )
+	if( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' && !($success&&get_option('cforms'.$no.'_redirect')==2))
 		$content .= $tt . '<div id="usermessage'.$no.'b" class="cf_info ' . $usermessage_class . '" >' . $usermessage_text . '</div>' . $nl;
 
 	return $content;
 }
 
 
-// captcha random code
-function rc($min,$max) 
+// prep captcha get call
+function get_captcha_uri() 
 {
-	$src = 'abcdefghijkmnpqrstuvwxyz';   
-	$src .= '23456789';         
-	$srclen = strlen($src)-1;
-	
+	$captcha = get_option('cforms_captcha_def'); 
+	$h = ( $captcha['h']<>'' ) ? stripslashes(htmlspecialchars( $captcha['h'] )) : 25;
+	$w = ( $captcha['w']<>'' ) ? stripslashes(htmlspecialchars( $captcha['w'] )) : 115;
+	$c = ( $captcha['c']<>'' ) ? stripslashes(htmlspecialchars( $captcha['c'] )) : '000066';
+	$l = ( $captcha['l']<>'' ) ? stripslashes(htmlspecialchars( $captcha['l'] )) : '000066';
+	$f = ( $captcha['f']<>'' ) ? stripslashes(htmlspecialchars( $captcha['f'] )) : 'font4.ttf';
+	$a1 = ( $captcha['a1']<>'' ) ? stripslashes(htmlspecialchars( $captcha['a1'] )) : -12;
+	$a2 = ( $captcha['a2']<>'' ) ? stripslashes(htmlspecialchars( $captcha['a2'] )) : 12;
+	$f1 = ( $captcha['f1']<>'' ) ? stripslashes(htmlspecialchars( $captcha['f1'] )) : 17;
+	$f2 = ( $captcha['f2']<>'' ) ? stripslashes(htmlspecialchars( $captcha['f2'] )) : 19;
+	$bg = ( $captcha['bg']<>'' ) ? stripslashes(htmlspecialchars( $captcha['bg'] )) : '1.gif';
+		
+	return "&w={$w}&h={$h}&c={$c}&l={$l}&f={$f}&a1={$a1}&a2={$a2}&f1={$f1}&f2={$f2}&b={$bg}";
+}
+
+
+// captcha random code
+function rc() 
+{
+	$captcha = get_option('cforms_captcha_def'); 
+	$min = ( $captcha['c1']<>'' ) ? stripslashes(htmlspecialchars( $captcha['c1'] )) : 4;
+	$max = ( $captcha['c2']<>'' ) ? stripslashes(htmlspecialchars( $captcha['c2'] )) : 5;
+	$src = ( $captcha['ac']<>'' ) ? stripslashes(htmlspecialchars( $captcha['ac'] )) : 'abcdefghijkmnpqrstuvwxyz23456789';
+
+	$srclen = strlen($src)-1;	
 	$length = mt_rand($min,$max);
 	$Code = '';
 	
@@ -1518,7 +1556,6 @@ function rc($min,$max)
 		$Code .= substr($src, mt_rand(0, $srclen), 1);
 	
 	return $Code;
-
 }
 
 
@@ -1526,7 +1563,8 @@ function rc($min,$max)
 function cforms_style() {
 	global $cforms_root, $localversion;
 	echo "\n<!-- Start Of Script Generated By cforms v".$localversion." [Oliver Seidel | www.deliciousdays.com] -->\n";
-	echo '<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/styling/' . get_option('cforms_css') . '" />'."\n";
+	if( get_option('cforms_no_css')<>'1' )
+		echo '<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/styling/' . get_option('cforms_css') . '" />'."\n";
 	echo '<script type="text/javascript" src="' . $cforms_root. '/js/cforms.js"></script>'."\n";
 	if( get_option('cforms_datepicker')=='1' ){
 		echo '<script type="text/javascript" src="' . $cforms_root. '/js/simplecalendar.js"></script>'."\n";

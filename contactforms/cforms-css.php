@@ -46,6 +46,9 @@ if(isset($_POST['label-ids'])){
 else if(isset($_POST['li-ids'])){
 	update_option( 'cforms_liID', get_option('cforms_liID')?'0':'1' );
 }
+else if(isset($_POST['no-css'])){
+	update_option( 'cforms_no_css', get_option('cforms_no_css')?'0':'1' );
+}
 
 //
 // Select new CSS?
@@ -149,6 +152,10 @@ if(!empty($_POST['save_css'])){
 									<br />
 									<input type="submit" name="li-ids" id="li-ids" class="allbuttons" value="<?php if ( get_option('cforms_liID')=='' || get_option('cforms_liID')=='0' ) _e('Activate List Element IDs', 'cforms'); else  _e('Deactivate List Element IDs', 'cforms'); ?>" />
 									<?php if ( get_option('cforms_liID')=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt="">'; ?>
+									<br />
+									<br />
+									<input type="submit" name="no-css" id="no-css" class="allbuttons deleteall" style="height:30px" value="<?php if ( get_option('cforms_no_css')=='' || get_option('cforms_no_css')=='0' ) _e('Deactivate CSS styling altogether!', 'cforms'); else  _e('Reactivate CSS styling!', 'cforms'); ?>" />
+									<?php if ( get_option('cforms_no_css')=='1' ) echo __('Theme is disabled', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt="">'; ?>
 
 								</td>
 							</tr>

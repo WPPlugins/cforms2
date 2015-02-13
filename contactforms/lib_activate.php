@@ -51,7 +51,7 @@
 		add_option('cforms_codeerr', __('Please double-check your verification code.', 'cforms'));
 		add_option('cforms_working', __('One moment please...', 'cforms'));
 		add_option('cforms_popup', 'nn');
-		add_option('cforms_showpos', 'ynyy');
+		add_option('cforms_showpos', 'ynyyy');
 		add_option('cforms_database', '0');
 
 		add_option('cforms_css', 'cforms.css');

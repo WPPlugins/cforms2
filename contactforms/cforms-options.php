@@ -526,6 +526,12 @@ if( strlen($fd)<=2 ) {
 				</div>
 
 				<div class="optionsbox" style="margin-top:10px;">
+					<div class="optionsboxL"><label for="cforms_jump"><strong><?php _e('Jump to Error', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR">
+						<input type="checkbox" id="cforms_jump" name="cforms_jump" <?php if(substr(get_option('cforms'.$no.'_showpos'),4,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_jump"><?php _e('(Only Javascript)', 'cforms'); ?></label>
+					</div>
+				</div>
+				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_errorLI"><strong><?php _e('Fancy Error messages', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR">
 						<input type="checkbox" id="cforms_errorLI" name="cforms_errorLI" <?php if(substr(get_option('cforms'.$no.'_showpos'),2,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_errorLI"><?php _e('Enhanced display of errors (see also new theme CSS declarations)', 'cforms'); ?></label>

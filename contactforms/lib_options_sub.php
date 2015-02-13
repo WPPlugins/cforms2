@@ -75,12 +75,13 @@
 	update_option('cforms'.$no.'_ajax',       $_REQUEST['cforms_ajax']?'1':'0');
 	update_option('cforms'.$no.'_popup',     ($_REQUEST['cforms_popup1']?'y':'n').($_REQUEST['cforms_popup2']?'y':'n') );
 
-	if ( $_REQUEST['cforms_redirect']=='2' ){
+/*	if ( $_REQUEST['cforms_redirect']=='2' ){
 		$tmp = substr(get_option('cforms'.$no.'_showpos'),2);
 		update_option('cforms'.$no.'_showpos', 'yn'.$tmp );
 	}
 	else
-		update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n') );
+*/
+	update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n').($_REQUEST['cforms_jump']?'y':'n') );
 
 	update_option('cforms'.$no.'_fname',    preg_replace("/\\\+/", "\\",$_REQUEST['cforms_fname']));	
 	update_option('cforms'.$no.'_csubject', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']).'$#$'.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_ccsubject']) );

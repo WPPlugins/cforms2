@@ -2,6 +2,25 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cforms II - v7.2
+*) feature: system {variables} can now be used for the "default values"
+*) feature: "jump to error" (javascript) can now be turned off
+*) feature: added option to turn off CSS (styling) completely
+*) feature: added support for full CAPTCHA customization
+*) bugfix: fixed hidden field support for Ajax
+*) bugfix: added CharSet=utf-8 to SMTP mailer support
+*) bugfix: fixed support for complex field labels,e.g. "Your Name<span class="req">*</span>"
+*) bugfix: frozen widget panel corrected
+*) bugfix: minor XHTML tweak to fix STRICT compliance
+*) bugfix: corrected extra <li> when using cform's "WP COMMENT FEATURE"
+*) other: modified handling of unset/unknown {variables}, in v7x unset variables would be printed as such
+*) other: adjusted tracked time of submissions to reflect blog settings (offset)
+*) other: Show Message "below form" can be activated in "form HIDE mode"
+*) other: removed rawurldecode() for hidden fields
+
+WHAT's NEW in cforms II - v7.11
+*) critical fix: some server / browser combos caused the site to stall
+
 WHAT's NEW in cforms II - v7.1
 *) feature: 4 additional themes (monospace light&dark, fancy white/blue)
 *) bugfix: WP comment feature - broken in v7.0

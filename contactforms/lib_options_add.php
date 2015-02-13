@@ -43,7 +43,7 @@
 	add_option('cforms'.$no.'_limittxt', __('<strong>No more submissions accepted at this time.</strong>', 'cforms'));
 	add_option('cforms'.$no.'_working', __('One moment please...', 'cforms'));
 	add_option('cforms'.$no.'_popup', 'nn');
-	add_option('cforms'.$no.'_showpos', 'ynyy');
+	add_option('cforms'.$no.'_showpos', 'ynyyy');
 	
 	add_option('cforms'.$no.'_redirect', '0');
 	add_option('cforms'.$no.'_redirect_page', __('http://redirect.to.this.page', 'cforms'));		
