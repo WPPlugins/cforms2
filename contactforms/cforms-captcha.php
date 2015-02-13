@@ -14,11 +14,11 @@ $fontUsed  = 0;
 $font_url  = 'captchafonts/font4.ttf';   // 1,16,31
 $fonts_dir = 'captchafonts';
 
-$min_font_size = 13; $max_font_size = 17;
+$min_font_size = 17; $max_font_size = 19;
 
-$min_angle = -13; $max_angle = 13;
+$min_angle = -12; $max_angle = 12;
 
-$col_txt_type = 4;  $col_txt_r = 206; $col_txt_g = 227; $col_txt_b = 253; 
+$col_txt_type = 4;  $col_txt_r = 0; $col_txt_g = 0; $col_txt_b = 102; 
 
 $char_padding = 2;
 
@@ -28,7 +28,7 @@ $output_type='png';
 //
 // dont't change anything below this comment
 //
-session_start();
+@session_start();
 
 $no     = ($_REQUEST['ts']<>'')?$_REQUEST['ts']:'';
 $turing = $_SESSION['turing_string_'.$no];
@@ -192,12 +192,16 @@ ImageRectangle($im, 0, 0, $image_width-1, $image_height-1, $color_border);
   
 	switch ($output_type) {
 			 case 'jpeg':
+					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
+					  Header('Cache-Control: no-cache, must-revalidate');
 					  Header('Content-type: image/jpeg');
 					  ImageJPEG($im,NULL,100);
 					  break;
 			
 			 case 'png':
 			 default:
+					  Header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
+					  Header('Cache-Control: no-cache, must-revalidate');
 					  Header('Content-type: image/png');
 					  ImagePNG($im);
 					  break;

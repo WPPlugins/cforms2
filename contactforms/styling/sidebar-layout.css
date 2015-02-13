@@ -137,6 +137,8 @@ label.cf-group-after span {
 }
 
 .cform textarea {
+	font-family: arial;
+	font-size: 0.9em;
 	height:5em;
 	overflow:auto;
 	display:block;
@@ -247,9 +249,15 @@ img.captcha	{
 	margin:0 0 0 2px!important;
 	padding:0!important;
 	border:none!important;
+	float:none!important;
 }
 
-
+img.captcha-reset {
+	background:	url(../images/captcha_reset_grey.jpg) no-repeat;
+	margin-left:3px;
+	width:21px;
+	height:21px;
+}
 /*                                                    */
 /* change formatting of response msgs here            */
 /*                                                    */
@@ -293,7 +301,7 @@ p.failure 	{
 .linklove {
 	margin:0 0 10px 0!important;
 	padding:0!important;	
-	text-align:center!important;;
+	text-align:center!important;
 }
 .linklove a,
 .linklove a:visited {
@@ -333,7 +341,7 @@ p.failure 	{
 	padding-top:25px; 
 }
 * html img.captcha	{
-	margin-top:1px;
+	margin-top:1px!important;
 }
 *+html input.cf-box-a,
 *+html input.cf-box-b,

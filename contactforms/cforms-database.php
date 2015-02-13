@@ -117,7 +117,7 @@ if ( isset($_POST['sqlwhere']) ){
 //
 // load a specific entry
 //
-if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sqlwhere'])) && !isset($_POST['delete']) && !isset($_POST['downloadselectedcforms']) && !$reorder ) {
+if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sqlwhere'])) && !isset($_POST['filter_x']) && !isset($_POST['delete']) && !isset($_POST['downloadselectedcforms']) && !$reorder ) {
 
 	if ( isset($_POST['showselected']) && isset($_POST['entries']) )
 		$sub_id = implode(',', $_POST['entries']);
@@ -193,12 +193,31 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 } else {
 
+	$WHERE = 'WHERE ';
+	$WHERE .= ( isset($_POST['filter_form']) && $_POST['filter_form']<>'*')?" form_id='{$_POST['filter_form']}' AND":"";
+	$WHERE .= ($_POST['filter_email']<>'')?" email LIKE '%{$_POST['filter_email']}%' AND":"";
+	$WHERE .= ($_POST['filter_ip']<>'')?" ip LIKE '%{$_POST['filter_ip']}%' AND":"";
+	$WHERE .= ($_POST['filter_date1']<>'' && $_POST['filter_date1']<>'from')?" sub_date >= '{$_POST['filter_date1']}' AND":"";
+	$WHERE .= ($_POST['filter_date2']<>'' && $_POST['filter_date1']<>'to')?" sub_date <= '{$_POST['filter_date2']}' AND":"";
 
+	$WHERE = substr( $WHERE,0,strrpos($WHERE, 'AND') );
+			
 	//
 	// load entries
 	//
-	$sql="SELECT * FROM {$wpdb->cformssubmissions} ORDER BY $order $orderdir";
+	$sql="SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY $order $orderdir";
 	$entries = $wpdb->get_results($sql);
+
+	$formselect  = '<select align="right" type="text" name="filter_form" id="filter_form">';
+	$formselect .= '<option value="*" '.( (!isset($_POST['filter_form']))?'selected="selected"':'' ).'>**all forms**</option>';
+
+	for ($i=1; $i <= get_option('cforms_formcount'); $i++){
+		$n = ( $i==1 )?'':$i; 
+		$selected = ( isset($_POST['filter_form']) && $_POST['filter_form']==$n )?'selected="selected"':'';
+		$formselect .= '<option value="'.$n.'" '.$selected.'>'.get_option('cforms'.$n.'_fname').'</option>';
+	}
+	
+	$formselect .= '</select>';
 
 	?>
 
@@ -208,6 +227,8 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 		<?php if ($entries) :?>
 
 		<p><?php _e('Keep track of all form submissions & data entered, view individual entries or a whole bunch and download as TAB or CSV formatted file. Attachments can be accessed in the details section. When deleting entries, associated attachments will be removed, too! ', 'cforms') ?></p>
+
+		<p><?php echo str_replace('[url]', $cforms_root.'/images/search_icon.gif',__('Use the below filter fields <img src="[url]" alt="filter" title="Click to filter"> to narrow down the number of shown entries.', 'cforms')) ?></p>
 
 		<form id="cformsdata" name="form" method="post" action="">
 				<input type="hidden" name="showid" value=""/>
@@ -228,17 +249,17 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 				<ul class="sortheader">
 					<li class="col0">#</li>
-					<li class="col1"><?php _e('?') ?></li>
-					<li class="col2"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('form_id');"><?php _e('Form','cforms') ?></a></span></li>
-					<li class="col3"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('email');"><?php _e('Who','cforms') ?></a></span></li>
-					<li class="col4"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('sub_date');"><?php _e('When','cforms') ?></a></span></li>
-					<li class="col5"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);" onclick="sort_entries('ip');"><?php _e('IP','cforms') ?></a></span></li>
+					<li class="col1"><?php _e('?') ?><br /><input type="image" id="filterbutton" name="filter" src="<?php echo $cforms_root; ?>/images/search_icon.gif" title="<?php _e('Search','cforms') ?>" alt="<?php _e('Search','cforms') ?>"/></li>
+					<li class="col2"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);sort_entries('form_id');"><?php _e('Form','cforms') ?></a></span><br/><?php echo $formselect; ?></li>
+					<li class="col3"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);sort_entries('email');"><?php _e('Who','cforms') ?></a></span><br/><input type="text" name="filter_email" id="filter_email" value="<?php echo $_POST['filter_email']; ?>"/></li>
+					<li class="col4"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);sort_entries('sub_date');"><?php _e('When','cforms') ?></a></span><br/><input type="text" name="filter_date1" id="filter_date1" value="<?php echo (($_POST['filter_date1']=='')?__('from','cforms'):$_POST['filter_date1']); ?>"/><br/><input type="text" name="filter_date2" id="filter_date2" value="<?php echo (($_POST['filter_date2']=='')?__('to','cforms'):$_POST['filter_date2']); ?>"/></li>
+					<li class="col5"><span class="abbr" title="<?php _e('click to sort', 'cforms'); ?>"><a href="javascript:void(0);sort_entries('ip');"><?php _e('IP','cforms') ?></a></span><br/><input type="text" name="filter_ip" id="filter_ip" value="<?php echo $_POST['filter_ip']; ?>"/></li>
 				</ul>
 
 
 				<ul class="selectrow" style="margin-top:5px;">
 					<li>
-						<label for="allchktop"><input type="checkbox" id="allchktop" name="allchktop" onClick="javascript:checkonoff('form','entries[]');"/><strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
+						<label for="allchktop"><input type="checkbox" id="allchktop" name="allchktop" onClick="javascript:checkonoff('form','entries[]');"/> <strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
 					</li>
 				</ul>
 
@@ -248,14 +269,14 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 				{
 					$class = ('alternate' == $class) ? '' : 'alternate'; ?>
 
-					<ul class="datarow <?php echo $class; ?>" onclick="checkentry('e<?php echo $entry->id; ?>')">
+					<ul class="datarow <?php echo $class; ?>">
 						<li class="col0"><?php echo $entry->id; ?></li>
 						<li class="col1"><input type="checkbox" name="entries[]" id="e<?php echo $entry->id; ?>" value="<?php echo $entry->id; ?>" /></li>
-						<li class="col2"><?php echo get_option('cforms'.$entry->form_id.'_fname'); ?></li>
-						<li class="col3"><?php echo $entry->email; ?></li>
-						<li class="col4"><?php echo $entry->sub_date; ?></li>
-						<li class="col5"><?php echo $entry->ip; ?></li>
-						<li class="col6"><?php echo '<a href="#" onclick="document.form.showid.value=\''.$entry->id.'\';document.form.submit();">'; ?><?php _e('view', 'cforms') ?></a></li>
+						<li class="col2" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo get_option('cforms'.$entry->form_id.'_fname'); ?></li>
+						<li class="col3" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->email; ?></li>
+						<li class="col4" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->sub_date; ?></li>
+						<li class="col5" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->ip; ?></li>
+						<li class="col6" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo '<a href="#" onclick="document.form.showid.value=\''.$entry->id.'\';document.form.submit();">'; ?><?php _e('view', 'cforms') ?></a></li>
 					</ul>
 
 				<?php
@@ -264,7 +285,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 				<ul class="selectrow">
 					<li>
-						<label for="allchkbottom"><input type="checkbox" id="allchkbottom" name="allchkbottom" onClick="javascript:checkonoff('form','entries[]');"/><strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
+						<label for="allchkbottom"><input type="checkbox" id="allchkbottom" name="allchkbottom" onClick="javascript:checkonoff('form','entries[]');"/> <strong><?php _e('select/deselect all', 'cforms') ?></strong></label>
 					</li>
 				</ul>
 

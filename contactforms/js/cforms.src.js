@@ -154,36 +154,55 @@ function x_cforms_submitcomment() {
 		x_cforms_submitcomment.arguments);
 }
 
+// wrapper for reset_captcha		
+function x_reset_captcha() {
+	sajax_do_call("reset_captcha",
+		x_reset_captcha.arguments);
+}
 
 
 //
 // core cforms functions
 //
 
-function call_err(no,err,popFlag){
 
-		//temp. turn send button back on
-		document.getElementById('sendbutton'+no).style.cursor = "auto";
-		document.getElementById('sendbutton'+no).disabled = false;
+function reset_captcha(no){
+		x_reset_captcha(no, reset_captcha_done);
+}
 
-		err = unescape(decodeURI( err.value ));
-		//err = err.value;
+function reset_captcha_done(newimage){
+		no = newimage.split('|');
+		document.getElementById('cf_captcha_img'+no[1]).src = no[2]+'&rnd='+Math.round(Math.random()*999999);
+		document.getElementById('cforms_cap'+no[1]).value = no[0];
+}
 
-		stringDOM = '<root>' + err.replace(/(.*)(\r\n|$)/g, '<text>$1</text>') + '</root>';
-		stringXHTML = err.replace(/(\r\n)/g, '<br/>');
 
-		msgbox = 'usermessage'+no;
-		if( document.getElementById(msgbox+'a') )
-			document.getElementById(msgbox+'a').className = "info failure";
-		if( document.getElementById(msgbox+'b') )
-			document.getElementById(msgbox+'b').className = "info failure";
+function call_err(no,err,custom_error,popFlag){
 
-		doInnerXHTML(msgbox, stringXHTML.replace(/\\/g,""), stringDOM.replace(/\\/g,""));
+	//temp. turn send button back on
+	document.getElementById('sendbutton'+no).style.cursor = "auto";
+	document.getElementById('sendbutton'+no).disabled = false;
 
-		//popup error
+	err = unescape(decodeURI( err.value )) + custom_error;
+
+	stringXHTML = err.replace(/(\r\n)/g, '<br />');
+
+	msgbox = 'usermessage'+no;
+	if( document.getElementById(msgbox+'a') )
+		document.getElementById(msgbox+'a').className = "info failure";
+	if( document.getElementById(msgbox+'b') )
+		document.getElementById(msgbox+'b').className = "info failure";
+
+	doInnerXHTML(msgbox, stringXHTML.replace(/\\/g,""), '');
+
+	//popup error
     err = err.replace(/\\/g,"");
-		if ( document.getElementById('cf_popup'+no).value.charAt(popFlag) == 'y')
-					alert( err );
+	if ( document.getElementById('cf_popup'+no).value.charAt(popFlag) == 'y'){
+		err = err.replace(/<br.?\/>/g,'\r\n');
+		err = err.replace(/<.?strong>/g,'*');
+		err = err.replace(/(<([^>]+)>)/ig, '');
+		alert( err );
+	}
 }
 
 
@@ -210,6 +229,20 @@ function cforms_validate(no, upload) {
 		
 	waiting = decodeURI(document.getElementById('cf_working'+no).value);
 	waiting = waiting.replace(/\\/g,"");
+
+	var all_custom_error = new Array();
+
+	var error_container = decodeURIComponent( document.getElementById('cf_customerr'+no).value );
+		error_container = error_container.split('|');
+
+	for ( i=0; i<error_container.length; i++ ) {
+		 keyvalue = error_container[i].split('$#$');
+		 all_custom_error[keyvalue[0]] = keyvalue[1];
+		 //alert(keyvalue[0]+'***'+keyvalue[1]);
+	}
+
+	custom_error = '';
+	var regexp_field_id = new RegExp('^.*field_([0-9]{1,3})$');
 
 	if( doInnerXHTML(msgbox, waiting) ) {
 
@@ -259,15 +292,20 @@ function cforms_validate(no, upload) {
 								if ( temp.match(/cf-box-./) ) {
 
 											if ( objColl[i].checked==false ) {
+														
+														if ( all_custom_error[objColl[i].id] &&  all_custom_error[objColl[i].id]!='' )
+															custom_error = custom_error + '<br />' + all_custom_error[objColl[i].id];
+											
 														newclass = newclass + ' error';
 
 														if ( all_valid )
 														    objColl[i].focus();
-													// we can't change the checkbox much but the text on the side!
-													if( n && n.nodeName.toLowerCase()=="label" && !n.className.match(/errortxt/) )
-															n.className = n.className + " errortxt";
-													else if ( p && p.nodeName.toLowerCase()=="label" && !p.className.match(/errortxt/) )
-															p.className = p.className + " errortxt";
+														    
+														// we can't change the checkbox much but the text on the side!
+														if( n && n.nodeName.toLowerCase()=="label" && !n.className.match(/errortxt/) )
+																n.className = n.className + " errortxt";
+														else if ( p && p.nodeName.toLowerCase()=="label" && !p.className.match(/errortxt/) )
+																p.className = p.className + " errortxt";
 
 
 														all_valid=false;
@@ -287,12 +325,19 @@ function cforms_validate(no, upload) {
 											if ( objColl[i].value=='' || objColl[i].value=='-' ){
 														newclass = newclass + ' error';
 														all_valid=false;
+														
+														if ( all_custom_error[objColl[i].id] &&  all_custom_error[objColl[i].id]!='' )
+															custom_error = custom_error + '<br />' + all_custom_error[objColl[i].id];
+
 											}
 
 								} else if ( objColl[i].value=='' || regexp==null ) {
 
 											newclass = newclass + ' error';
 											all_valid=false;
+
+											if ( all_custom_error[objColl[i].id] && all_custom_error[objColl[i].id]!='' )
+												custom_error = custom_error + '<br />' + all_custom_error[objColl[i].id];
 
 								}
 
@@ -302,10 +347,15 @@ function cforms_validate(no, upload) {
 								if (objColl[i].value=='' || !objColl[i].value.match(regexp_e)) {
 										newclass = newclass + ' error';
 										all_valid=false;
+
+										if ( all_custom_error[objColl[i].id] &&  all_custom_error[objColl[i].id]!='' )
+											custom_error = custom_error + '<br />' + all_custom_error[objColl[i].id];
+										
 					 			}
 					} //else
 
 					objColl[i].className = newclass;
+					
 				} // if fields
 
 		} // for
@@ -318,6 +368,8 @@ function cforms_validate(no, upload) {
 				all_valid = false;
 				code_err = true;
 			}
+			if ( all_custom_error['cforms_q'+no] &&  all_custom_error['cforms_q'+no]!='' )
+				custom_error = custom_error + '<br />' + all_custom_error['cforms_q'+no];
 		}
 
 		//captcha verification turned on?
@@ -327,6 +379,8 @@ function cforms_validate(no, upload) {
 				all_valid = false;
 				code_err = true;
 			}
+			if ( all_custom_error['cforms_captcha'+no] &&  all_custom_error['cforms_captcha'+no]!='' )
+				custom_error = custom_error + '<br />' + all_custom_error['cforms_captcha'+no];
 		}
 
 		//all good?  if "upload file" field included, don't do ajax
@@ -341,12 +395,12 @@ function cforms_validate(no, upload) {
 			}
 
 		if ( !all_valid && !code_err ){
-			call_err(no,document.getElementById('cf_failure'+no),1);
+			call_err(no,document.getElementById('cf_failure'+no),custom_error,1);
 			return false
 		}
 
 		if ( !all_valid ){
-			call_err(no,document.getElementById('cf_codeerr'+no),1);
+			call_err(no,document.getElementById('cf_codeerr'+no),custom_error,1);
 			return false
 		}
 
@@ -361,87 +415,19 @@ function cforms_validate(no, upload) {
 
 
 function doInnerXHTML(elementId, stringXHTML, stringDOM) {
+
 	try {
-		var elem = document.getElementById(123);  //test manual error
-		if ( !stringDOM )
-		    stringDOM = '<root><text>'+stringXHTML+'</text></root>';
-
-
-  		stringDOM = html_escape(stringDOM);
-
-	  	if ( document.getElementById(elementId+'a') ) {
-			var elem = document.getElementById(elementId+'a');
-
-			var children =  elem.childNodes;
-	
-			for (var i = 0; i < children.length; i++) {
-				elem.removeChild(children[i]);
-			}
-	
-			if (window.ActiveXObject) {
-					var nodes = new ActiveXObject("Microsoft.XMLDOM");
-					nodes.loadXML(stringDOM);
-			} else {
-					var nodes = new DOMParser().parseFromString(stringDOM, 'text/xml');
-			}
-	
-			var ergebnisse = nodes.getElementsByTagName("text");
-			var span = document.createElement("span");
-			// alert("made it"); //debug
-	
-			elem.appendChild(span);
-	
-			for (var i = 0; i < ergebnisse.length; i++) {
-				span.appendChild(document.createTextNode(ergebnisse[i].firstChild.nodeValue));
-				if (i < ergebnisse.length) span.appendChild(document.createElement("br"));
-			}
-		}
-		
-
-	  	if ( document.getElementById(elementId+'b') ) {
-			var elem = document.getElementById(elementId+'b');
-
-			var children =  elem.childNodes;
-	
-			for (var i = 0; i < children.length; i++) {
-				elem.removeChild(children[i]);
-			}
-	
-			if (window.ActiveXObject) {
-					var nodes = new ActiveXObject("Microsoft.XMLDOM");
-					nodes.loadXML(stringDOM);
-			} else {
-					var nodes = new DOMParser().parseFromString(stringDOM, 'text/xml');
-			}
-	
-			var ergebnisse = nodes.getElementsByTagName("text");
-			var span = document.createElement("span");
-			// alert("made it"); //debug
-	
-			elem.appendChild(span);
-	
-			for (var i = 0; i < ergebnisse.length; i++) {
-				span.appendChild(document.createTextNode(ergebnisse[i].firstChild.nodeValue));
-				if (i < ergebnisse.length) span.appendChild(document.createElement("br"));
-			}
-		}
-					
+	 	// alert("debug innerhtml");  //debug
+	  	if ( document.getElementById(elementId+'a') )
+			document.getElementById(elementId+'a').innerHTML = stringXHTML;
+	  	if ( document.getElementById(elementId+'b') )
+			document.getElementById(elementId+'b').innerHTML = stringXHTML;
 		return true;
-
-	} catch (e) {
-
-		try {
-		 	 //alert("debug");  //debug
-		  	if ( document.getElementById(elementId+'a') )
-				document.getElementById(elementId+'a').innerHTML = stringXHTML;
-		  	if ( document.getElementById(elementId+'b') )
-				document.getElementById(elementId+'b').innerHTML = stringXHTML;
-			return true;
-		}
-		catch(ee) {
-			return false;
-		}
 	}
+	catch(ee) {
+		return false;
+	}
+	
 }
 
 
@@ -466,16 +452,27 @@ function cforms_submitcomment(no) {
 							if ( objColl[i].name.match(/\[\]/) ){
 								group='';
 								
-								while ( !(objColl[i].tagName.toLowerCase()!='span' && objColl[i].nextSibling==null) && !(objColl[i].textContent && objColl[i].textContent.match(/\n/)) && i < j ){
-
+								//while ( !(objColl[i].tagName.toLowerCase()!='span' && objColl[i].nextSibling==null) && !(objColl[i].textContent && objColl[i].textContent.match(/\n/)) && i < j ){
+								while ( i<j && !(objColl[i].nextSibling && objColl[i].nextSibling.nodeType && objColl[i].nextSibling.nodeType=='3')  ){
 									if ( objColl[i].type == 'checkbox' && objColl[i].name.match(/\[\]/) && objColl[i].checked ) {
-										group = group + objColl[i].value + ',';
+										group = group + objColl[i].value + ',';										
 									}
+
+									/* debug stuff */
+									/*alert(objColl[i].nodeName + ':' +objColl[i].id);
+									tmp='';
+									if ( objColl[i].nextSibling!=null && objColl[i].nextSibling.nodeType!=null ) {
+										tmp = objColl[i].nextSibling.nodeType;
+										alert('node val: '+tmp);
+									}
+									*/
+
 									i++;
 								}
 									
-								params = params + prefix + group.substring(0,group.length-1);
-								i=i-1;
+								if ( group.length > 1 )
+									params = params + prefix + group.substring(0,group.length-1);
+								//i=i-1;
 							}
 							else
 								params = params + prefix + (objColl[i].checked?"X":"-");
@@ -494,6 +491,14 @@ function cforms_submitcomment(no) {
 						        params = params + prefix + all_child_obj.substring(0,all_child_obj.length-1);
 								
 					 	} else
+						if ( typ == "hidden" && objColl[i].name.match(/cforms_pid/) ) {
+								params = params + '+++' + objColl[i].value;
+					 	
+					 	} else
+						if ( typ == "hidden" && objColl[i].name.match(/cforms_pl/) ) {
+								params = params + '+++' + objColl[i].value;
+					 	
+					 	} else
 						if ( typ != "hidden" && typ != "submit" && typ != "radio") {
 								params = params + prefix + objColl[i].value.replace(regexp, '$');
 					 	}
@@ -507,11 +512,20 @@ function cforms_submitcomment(no) {
 
 function cforms_setsuccessmessage(message) {
 
-		result="success";
-
+		if ( message.indexOf('*$#')==-1 && message.match(/http:/))
+			location.href = message;
+		else if ( message.match(/!!!/) ) {
+			result = " mailerr";
+			end = message.indexOf('|');
+		}
+		else {
+			result = "success";
+			end = message.length;
+		}
+		
 		var offset = message.indexOf('*$#');
 		var no = message.substring(0,offset);
-		var pop    = message.charAt(offset+3); // check with return val from php call!
+		var pop = message.charAt(offset+3); // check with return val from php call!
 
 		if ( no == '1' ) no='';
 
@@ -519,14 +533,8 @@ function cforms_setsuccessmessage(message) {
 		document.getElementById('sendbutton'+no).style.cursor = "auto";
 		document.getElementById('sendbutton'+no).disabled = false;
 
-		if ( !message.match(/<root>/) && message.match(/http:/))
-			location.href = message;
-		else if ( message.match(/!!!/) )
-			result = " mailerr";
 
-
-		stringXHTML = message.substring(offset+4,message.indexOf('|'));
-		stringDOM   = message.substring(message.indexOf('|')+1);
+		stringXHTML = message.substring(offset+4,end);
 
 		// for both message boxes		
 	  	if ( document.getElementById('usermessage'+no+'a') )
@@ -534,10 +542,14 @@ function cforms_setsuccessmessage(message) {
 	  	if ( document.getElementById('usermessage'+no+'b') )
 			document.getElementById('usermessage'+no+'b').className = "info "+result;
 
-		doInnerXHTML('usermessage'+no, stringXHTML, stringDOM);
+		doInnerXHTML('usermessage'+no, stringXHTML, '');
 
-		if (pop == 'y')
-				alert( stringXHTML.replace(/<br\/>/g,'\r\n') );  //debug
+		if (pop == 'y'){
+			stringXHTML = stringXHTML.replace(/<br.?\/>/g,'\r\n');
+			stringXHTML = stringXHTML.replace(/(<.?strong>|<.?b>)/g,'*');
+			stringXHTML = stringXHTML.replace(/(<([^>]+)>)/ig, '');
+			alert( stringXHTML );  //debug
+		}
 }
 
 

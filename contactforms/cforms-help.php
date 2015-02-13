@@ -33,6 +33,7 @@ if(!current_user_can('manage_cforms')) {
 				<li><?php echo str_replace('[url]','#hfieldsets',__('<a href="[url]">Fieldsets &raquo;</a>', 'cforms')); ?></li>
 				<li><?php echo str_replace('[url]','#regexp',__('<a href="[url]">Using regular expressions with form fields &raquo;</a>', 'cforms')); ?></li>
 			</ul>
+			<li><?php echo str_replace('[url]','#customerr',__('<a href="[url]">Custom error messages &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#hook',__('<a href="[url]">Advanced: Post-processing of submitted data &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#dynamicforms',__('<a href="[url]">Advanced: Real-time creation of dynamic forms &raquo;</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#variables',__('<a href="[url]">Using variables in email subjects & messages &raquo;</a>', 'cforms')); ?></li>
@@ -63,7 +64,7 @@ if(!current_user_can('manage_cforms')) {
 	    <h3 id="inserting" style="margin-top:55px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">2.</span><?php _e('Inserting a form', 'cforms'); ?></h3>
 
 		<p><strong><?php _e('In posts and pages:', 'cforms'); ?></strong></p>
-		<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-global-settings.php',__('Please use <code class="codehighlight">&lt;!--cforms--&gt;</code> for the first form and/or <code class="codehighlight">&lt;!--cforms<span style="color:red; font-weight:bold;">X</span>--&gt;</code> for your other forms to include them in your <em>Pages/Posts</em>. You can apply the aforementioned code either manually or via the editor button (if turned in the <a href="[url]">Plugin Settings</a>).', 'cforms')); ?></p>
+		<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-global-settings.php',__('Please use <code class="codehighlight">&lt;!--cforms--&gt;</code> for the first form and/or <code class="codehighlight">&lt;!--cforms<span style="color:red; font-weight:bold;">X</span>--&gt;</code> for your other forms to include them in your <em>Pages/Posts</em>. You can apply the aforementioned <strong><u>code</u></strong> either manually or via the editor button (if turned in the <a href="[url]">Plugin Settings</a>).', 'cforms')); ?></p>
 		<p><strong><?php _e('Via PHP function call:', 'cforms'); ?></strong></p>
 		<p><?php _e('Alternatively, you can specifically insert a form (into the sidebar for instance etc.) per the PHP function call <code class="codehighlight">insert_cform();</code> for the default/first form and/or <code class="codehighlight">insert_cform(\'<span style="color:red; font-weight:bold;">X</span>\');</code> for any other form. ', 'cforms'); ?></p>
 		<p><?php _e('Note: "<span style="color:red; font-weight:bold;">X</span>" represents the number of the form, starting with <span style="color:red; font-weight:bold;">2</span>, 3,4 ..and so forth.', 'cforms'); ?></p>
@@ -72,7 +73,7 @@ if(!current_user_can('manage_cforms')) {
 
 	    <h3 id="fields"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">3.</span><?php _e('Supported form input fields', 'cforms'); ?></h3>
 
-		<p><?php _e('All supported input fields are listed below, highlighting the expected <em>formats</em> for their associated <em>Field Names</em>.', 'cforms'); ?></p>
+		<p><?php _e('All supported input fields are listed below, highlighting the expected <em>formats</em> for their associated <em>Field Names</em>. Form labels (<em>Field Names</em>) permit the use of <strong>HTML</strong>, see examples below.', 'cforms'); ?></p>
 		<p class="ex"><?php _e('Note: While the <em>Field Names</em> are usually just the label of a field (e.g. "Your Name"), they can contain additional information to support special functionality (e.g. default values, regular expressions for extended field validation etc.):', 'cforms'); ?></p>
 		
 		<ul style="margin:10px 0 0 100px; list-style:square;">
@@ -87,6 +88,7 @@ if(!current_user_can('manage_cforms')) {
 			<li><?php echo str_replace('[url]','#qa',__('SPAM protection: <a href="[url]">Q&A</a> input field', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#captcha',__('SPAM protection: <a href="[url]">Captcha</a> input field', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#upload',__('<a href="[url]">File attachments / upload</a>', 'cforms')); ?></li>
+			<li><?php echo str_replace('[url]','#taf',__('<a href="[url]">Special <em>Tell A Friend</em> input fields</a>', 'cforms')); ?></li>
 		</ul>
 
 
@@ -106,6 +108,12 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright"><code class="codehighlight"><?php _e('Please make sure...|mytextclass|font-size:9x; font-weight:bold;', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright"><code class="codehighlight"><?php _e('Check &lt;a href="http://mysite.com"&gt;here&lt;/a&gt; for more info.||font-size:9x;', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2"><?php _e('HTML: the <code class="codehighlight">text paragraph</code> supports HTML. If you need actual &lt;, &gt; in your text please use the proper HTML entity.', 'cforms'); ?></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2"><?php _e('The above expression applies the custom class "<code class="codehighlight">mytextclass</code>" <strong>AND</strong> the specific styles "<code class="codehighlight">font-size:9x; font-weight:bold;</code>" to the paragraph.', 'cforms'); ?></td>
@@ -135,8 +143,17 @@ if(!current_user_can('manage_cforms')) {
 					<code class="codehighlight"><?php _e('Reference #|xxx-xx-xxx|^[0-9A-Z-]+$', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('Your &lt;u&gt;Full&lt;/u&gt; Name||^[A-Za-z- \.]+$', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('&lt;acronym title="We need your email address for confirmation."&gt;Your EMail&lt;/acronym&gt;', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
 				<td class="ball" colspan="2">
-					<?php _e('If you need to omit the <em>default value</em>, the syntax would be: <code class="codehighlight">Your name||^[a-zA-Z \.]+$</code>', 'cforms'); ?>
+					<?php _e('You can of course omit the <em>default value</em>, the syntax would as in Example 2.', 'cforms'); ?>
 				</td>
 			</tr>
 		</table>
@@ -199,6 +216,10 @@ if(!current_user_can('manage_cforms')) {
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
 					<code class="codehighlight"><?php _e('Pick#red#blue#green#yellow#orange', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('&lt;strong&gt;Select&lt;/strong&gt;#Today#Tomorrow#This Week#Next Month#Never', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -405,6 +426,10 @@ if(!current_user_can('manage_cforms')) {
 					<code class="codehighlight"><?php _e('Enter code', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('Spam Protection|err:Please enter the CAPTCHA code correctly! If text is unreadable, try reloading.', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
 				<td class="ball" colspan="2">
 					<?php _e('Alternatively or in addition to the above <strong>Visitor verification</strong> feature, you can have the visitor provide a captcha response.', 'cforms'); ?>
 				</td>
@@ -434,6 +459,128 @@ if(!current_user_can('manage_cforms')) {
 			<tr>
 				<td class="ball" colspan="2">
 					<?php echo str_replace('[url]','?page='.$plugindir.'/cforms-global-settings.php#upload',__('Please double-check the <a href="[url]">general settings</a> for proper configuration of the <code class="codehighlight">File Upload</code> functionality (allowed extensions, file size etc.).', 'cforms')); ?>
+				</td>
+			</tr>
+		</table>
+
+
+		<br style="clear:both;"/>
+		
+		
+		<h4 id="taf">
+			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
+			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
+			<?php _e('Tell a Friend input fields', 'cforms'); ?>
+		</h4>
+		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-t-a-f.png"  alt=""/>
+		<table class="hf" cellspacing="2" border="4">
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Entry format for Field Name', 'cforms'); ?>"><?php _e('Format:<br />of all 4 fields', 'cforms'); ?></span></td>
+				<td class="bright"><?php _e('field name<span style="color:red; font-weight:bold;"> | </span>default value<span style="color:red; font-weight:bold;"> | </span><a href="#regexp">regular expression</a>', 'cforms'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Fields:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><strong><?php _e('T-A-F * Your Name', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('T-A-F * Your Email <em>(make sure it\'s checked \'Is Email\')</em>', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('T-A-F * Friend\'s Email <em>(make sure it\'s checked \'Is Email\')</em>', 'cforms'); ?></strong></code>
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>To get it working:</strong>', 'cforms'); ?>
+					<ol>
+						<li><?php echo str_replace(array('[url]'),array('?page='.$plugindir.'/cforms-options.php#tellafriend'),__('The <a href="[url]">Tell A Friend feature</a> needs to be <strong>enabled for the respective form</strong> (<em>check if it\'s the right one!</em>), otherwise you won\'t see the above input fields in the [<em>Field Type</em>] select box.', 'cforms')); ?></li>
+						<li><?php echo str_replace(array('[url2]'),array('?page='.$plugindir.'/cforms-options.php#cforms_cmsg'),__('The <a href="[url2]">auto confirmation</a> message will be used as a <strong>message template</strong> and needs to be defined. See example below.', 'cforms')); ?></li>
+						<li><?php echo str_replace(array('[url1]','[url2]'),array('#tafvariables','?page='.$plugindir.'/cforms-options.php#cforms_cmsg'),__('There a <a href="[url1]">three additional</a>, <em>predefined variables</em> that can be used in the <a href="[url2]">message template</a>.', 'cforms')); ?></li>
+						<li><?php echo _e('<strong>Add the form</strong> to your post/page php templates (see deployment options further below).', 'cforms'); ?></li>
+						<li><img style="float:right;" src="<?php echo $cforms_root; ?>/images/example-t-a-f2.png"  alt=""/><?php echo _e('Tell-A-Friend <strong>enable your posts/pages</strong> by checking the T-A-F field in the WP post (page) editor.', 'cforms'); ?></li>
+					</ol>
+					
+				</td>
+			</tr>
+		</table>
+		<br/>
+		<table class="hf" cellspacing="2" border="4">			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php echo str_replace(array('[url]'),array('?page='.$plugindir.'/cforms-options.php#cforms_cmsg'),__('Here is an example of how to setup the TXT part of the <a href="[url]">auto confirmation message</a> as a Tell-A-friend template:', 'cforms')); ?>
+	
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<code class="codehighlight">
+					<?php _e('Hello {Friend\'s Name}','cforms'); ?>,<br />
+					<?php  _e('{Your Name} left you this message:','cforms'); ?><br />		
+					<?php  _e('{Optional Comment}','cforms'); ?><br />
+					<?php  _e('The message was sent in reference to {Title}:','cforms'); ?><br />
+					<?php  _e('{Excerpt}','cforms'); ?><br />
+					<?php  _e('{Permalink}','cforms'); ?><br />
+					--<br />
+					<?php  _e('This email is sent, as a courtesy of website.com, located at http://website.com. The person who sent this email to you, {Your Name}, gave an email address of {Your Email}. {Your Name} logged into website.com from IP {IP}, and sent the email at {Time}.','cforms'); ?><br />
+					</code>
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>Note:</strong> In addition to the above TXT message you can, of course, add an HTML counterpart.', 'cforms'); ?>
+				</td>
+			</tr>
+		</table>
+		<br/>
+		<table class="hf" cellspacing="2" border="4">			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>Recommended Implementation Options:</strong>.', 'cforms'); ?>
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<em> Alternative 1:</em> The actual form will not show on the WP front page, but in the individual post/page view.', 'cforms'); ?>
+					<ol>
+						<li><?php echo str_replace(array('[url]'),array('#inserting'),__('Simply add a <code class="codehighlight">&lt;?php insert_cform(<em>#</em>); ?&gt;</code> (# = <a href="[url]">your form id</a>) to your existing <code class="codehighlight">single.php</code> and/or <code class="codehighlight">page.php</code> template, e.g:', 'cforms'));?>
+
+<code class="codehighlight" style="font-size: 11px;"><br/ >
+[...]<br/ >
+&lt;?php the_content('&lt;p&gt;Read the rest of this entry &raquo;&lt;/p&gt;'); ?&gt;<br/ >
+<strong style="color:red;">&lt;?php if ( is_tellafriend( $post-&gt;ID ) ) insert_cform(#); ?&gt;</strong><br/ >
+[...]
+</code>
+						</li>				
+						<li><?php echo _e('Suggestion: For a less crowded layout, optionally add some Javascript code to show/hide the form.', 'cforms'); ?></li>
+					</ol>
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<em> Alternative 2:</em> A Tell-A-Friend link is shown under every eligible post/page, displayed both on the blog\'s front page & individual post & page view.', 'cforms'); ?>
+					<ol>
+						<li><?php  _e('This requires a new WP page created (make note of the page ID or permalink), with its own page template (a clone of page.php will do). Add the following code to the new <strong>page template</strong>:', 'cforms'); ?>
+
+<code class="codehighlight" style="font-size: 11px;"><br/ >
+[...]<br/ >
+&lt;?php the_content('&lt;p&gt;Read the rest of this page &raquo;&lt;/p&gt;'); ?&gt;<br/ >
+<strong style="color:red;">&lt;h3&gt &lt;?php echo 'E-Mail "'.get_the_title( $_GET['pid'] ).'" to a friend:'; ?&gt; &lt;/h3&gt;<br/ >
+&lt;?php if ( is_tellafriend( $_GET['pid'] ) ) insert_cform(#); ?&gt;</strong><br/ >
+[...]
+</code>
+						</li>				
+						<li><?php echo _e('In <em>single.php &	 index.php</em> and/or <em>page.php</em> add beneath the "the_content()" call the link to the new page created above, e.g.:', 'cforms'); ?>
+
+<code class="codehighlight" style="font-size: 11px;"><br/ >
+[...]<br/ >
+&lt;?php the_content('&lt;p&gt;Read the rest of this entry &raquo;&lt;/p&gt;'); ?&gt;<br/ >
+<strong style="color:red;">&lt;?php <br/ >
+if ( is_tellafriend( $post-&gt;ID ) ) <br/ >
+ &nbsp; &nbsp; echo '&lt;a href="[your-new-page]?&pid='.$post-&gt;ID.'" title="Tell-A-Friend form"&gt;Tell a friend!&lt;/a&gt;'; <br/ >
+?&gt;</strong><br/ >
+[...]<br/ >
+</code>
+						</li>				
+						<li><?php echo _e('Replace <strong>[your-new-page]</strong> with <strong>the permalink</strong> of your newly created page.', 'cforms'); ?></li>
+					</ol>
+
 				</td>
 			</tr>
 		</table>
@@ -540,9 +687,41 @@ if(!current_user_can('manage_cforms')) {
 			</tr>			
 		</table>
 		
+		
+	    <h3 id="customerr"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">4.</span><?php _e('Custom error messages', 'cforms'); ?></h3>
+
+		<p>
+			<?php echo str_replace(array('[url1]','[url2]'), array('?page=' . $plugindir . '/cforms-options.php#cforms_success','?page=' . $plugindir . '/cforms-options.php#cforms_failure'),__('If you like to add custom error messages (next to your generic <a href="[url1]">success</a> and <a href="[url2]">error</a> messages) for your input fields, simply append a <code class="codehighlight">|err:XXX</code> to a given <em>field name</em>. HTML is supported.', 'cforms')); ?> 			
+		</p>
+		
+		<table class="hf" cellspacing="2" border="4" width="95%">
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Extended entry format for the Field Name', 'cforms'); ?>"><?php _e('Format:', 'cforms'); ?></span></td>
+				<td class="bright"><?php _e('field name<span style="color:red; font-weight:bold;"> |err: <em>your error message</em></span>', 'cforms'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example 1:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('<code class="codehighlight">Your Name|err: please enter your full name.</code>', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example 2:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('<code class="codehighlight">Your age#12-18|kiddo#19 to 30|young#31 to 45#45+ |older|err: your age is &lt;strong&gt;important&lt;/strong&gt; to us.</code>', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>NOTE:</strong>', 'cforms'); ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>Custom error messages</strong> can be applied to any input field that can be flagged "<strong>Is Required</strong>".', 'cforms'); ?>
+				</td>
+			</tr>			
+		</table>
 
 
-	    <h3 id="hook"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">4.</span><?php _e('Advanced: Post-processing of submitted data', 'cforms'); ?></h3>
+
+	    <h3 id="hook"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">5.</span><?php _e('Advanced: Post-processing of submitted data', 'cforms'); ?></h3>
 
 		<p><?php _e('This is really for hard core deployments, where <em>real-time manipulation</em> of a form & fields are required.', 'cforms'); ?></p>
 
@@ -574,7 +753,7 @@ function process_data($cformsdata) {
 add_action('cforms_data','process_data');</pre></code>
 
 
-	    <h3 id="dynamicforms"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">5.</span><?php _e('Advanced: Real-time creation of dynamic forms', 'cforms'); ?></h3>
+	    <h3 id="dynamicforms"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">6.</span><?php _e('Advanced: Real-time creation of dynamic forms', 'cforms'); ?></h3>
 
 		<p><?php _e('Again, this is for the advanced user who requires ad-hoc creation of forms.', 'cforms'); ?></p>
 
@@ -600,7 +779,7 @@ add_action('cforms_data','process_data');</pre></code>
             $fields['isdisabled'][n] = true|false;             default: false;
 
             n = 0,1,2...</pre></code></li>
-    		</ol>
+    	</ol>
 
 
         <strong><?php _e('Form input field types (\'type\'):', 'cforms'); ?></strong>
@@ -708,7 +887,7 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 
 
 
-	    <h3 id="variables"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">6.</span><?php _e('Using variables in email subject and messages', 'cforms'); ?></h3>
+	    <h3 id="variables"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">7.</span><?php _e('Using variables in email subject and messages', 'cforms'); ?></h3>
 		<p>
 			<?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#anchoremail',__('Email <strong>subjects and messages</strong> for emails both to the <a href="[url]">form admin</a> as well as to the ', 'cforms')); ?>
 			<?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#autoconf',__('<a href="[url]">visitor</a> (auto confirmation, CC:) support insertion of pre-defined variables and/or any of the form input fields.', 'cforms')); ?>
@@ -729,7 +908,11 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('{Date}', 'cforms'); ?></td>
-				<td class="bright"><code class="codehighlight"><?php _e('Inserts date & time of form submission (per your general WP settings).', 'cforms'); ?></code></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts the date of form submission (per your general WP settings).', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('{Time}', 'cforms'); ?></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts the time of form submission (per your general WP settings).', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('{IP}', 'cforms'); ?></td>
@@ -744,6 +927,21 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 				<td class="bright"><code class="codehighlight"><?php _e('A single "<code class="codehighlight">.</code>" (period) on a line inserts a blank line.', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
+			<tr id="tafvariables">
+				<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><?php _e('Predefined variables for Tell-A-Friend forms:', 'cforms'); ?></span></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('{Permalink}', 'cforms'); ?></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts the URL of the WP post/page.', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('{Title}', 'cforms'); ?></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts the WP post or page title.', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('{Excerpt}', 'cforms'); ?></td>
+				<td class="bright"><code class="codehighlight"><?php _e('Inserts the WP post or page excerpt.', 'cforms'); ?></code></td>
+			</tr>
 				<td class="ball" colspan="2">
 					<?php _e('Alternatively, you can also include any of your form input fields by referring to the exact (!) <strong>field name</strong>:<br /><u>Example:</u> The default form comes with a <span style="font-weight:bold; background:#f2f2f2;">Your Name</span> and <span style="font-weight:bold; background:#f2f2f2;">Website</span> field.', 'cforms'); ?>
 					<br />
@@ -827,13 +1025,13 @@ insert_custom_cform($fields,5);    //<?php _e('call form #5 with new fields (4)'
 			</tr>			
 		</table>
 
-	    <h3 id="CSS"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">7.</span><?php _e('Styling Your Forms (CSS theme files)', 'cforms'); ?></h3>
+	    <h3 id="CSS"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">8.</span><?php _e('Styling Your Forms (CSS theme files)', 'cforms'); ?></h3>
 		<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-css.php',__('Please see the <a href="[url]">Styling page</a> for theme selection and editing options.', 'cforms')); ?></p>
 		<p><?php _e('cforms comes with a few theme examples (some of the may require adjustments to work with <strong>your</strong> forms!) but you can of course create your own theme file -based on the default <strong>cforms.css</strong> file- and put it in the <code class="codehighlight">/styling</code> directory.', 'cforms'); ?></p>
 		<p class="ex"><?php _e('Your form <strong>doesn\'t</strong> look like the preview image, or your individual changes don\'t take effect, check your global WP theme CSS! It may overwrite some or many cforms CSS declarations. If you don\'t know how to trouble shoot, take a look at the Firefox extension "Firebug" - an excellent CSS troubleshooting tool!', 'cforms'); ?></p>
 
 
-	    <h3 id="troubles"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">8.</span><?php _e('Need more help?', 'cforms'); ?></h3>
+	    <h3 id="troubles"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><span class="h3title-no">9.</span><?php _e('Need more help?', 'cforms'); ?></h3>
 		<p><?php _e('For up-to-date information check the <a href="http://www.deliciousdays.com/cforms-forum">cforms forum</a> and comment section on the plugin homepage.', 'cforms'); ?></p>
 
 

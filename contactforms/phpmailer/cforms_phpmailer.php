@@ -45,8 +45,14 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 			$mail->AddBCC($temp[0]);
 
 		//to
-		if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',$to,$temp) )
-			$mail->AddAddress($temp[0]);
+		//if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',$to,$temp) )
+		//	$mail->AddAddress($temp[0]);
+		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$to,$temp) ) {
+			if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$to,$temp2) )
+				$mail->AddAddress($temp[0] ,str_replace('"','',$temp2[1]) );				
+			else
+				$mail->AddAddress($temp[0]);		
+		}
 
 
 		if ($htmlmessage<>'') {     // send as HTML

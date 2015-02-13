@@ -108,8 +108,7 @@ label.cf-group-after span {
 	border: 1px solid #aaa; 
 	font:0.9em Trebuchet MS,sans-serif;
 	color:#888;
-	background:#ffffff url(../images/field-bg-top.gif) repeat-x top left; 
-
+	background:#ffffff url(../images/field-bg-top.gif) repeat-x top left;
 
 }
 .cform input:hover,
@@ -139,6 +138,8 @@ label.cf-group-after span {
 }
 
 .cform textarea {
+	font-family: arial;
+	font-size: 0.9em;
 	overflow:auto;
 }
 
@@ -253,6 +254,14 @@ img.captcha	{
 	margin:0 0 0 10px!important;
 	padding:0!important;
 	border:none!important;
+	float:none!important;
+}
+
+img.captcha-reset {
+	background:	url(../images/captcha_reset_white.jpg) no-repeat;
+	margin-left:3px;
+	width:21px;
+	height:21px;
 }
 
 
@@ -299,7 +308,7 @@ p.failure 	{
 .linklove {
 	margin:10px 0 10px 50px!important;
 	padding:0!important;	
-	text-align:center!important;;
+	text-align:center!important;
 }
 .linklove a,
 .linklove a:visited {
@@ -334,7 +343,7 @@ p.failure 	{
 	padding-top:25px; 
 }
 * html img.captcha	{
-	margin-top:1px;
+	margin-top:1px!important;
 }
 *+html input.cf-box-a,
 *+html input.cf-box-b {

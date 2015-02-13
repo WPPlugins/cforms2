@@ -60,6 +60,7 @@
 		add_option('cforms_action_page', 'http://');		
 		
 		add_option('cforms_tracking', '');
+		add_option('cforms_tellafriend', '0');
 		
 		// updates existing tracking db
 		if ( $wpdb->get_var("show tables like '$wpdb->cformsdata'") == $wpdb->cformsdata ) {
