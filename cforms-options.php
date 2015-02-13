@@ -600,7 +600,7 @@ if( strlen($fd)<=2 ) {
 				<?php endif; ?>
 
 				
-				<p class="infotxt ex" id="it4"><?php _e('This feature replaces the default NAMEs/IDs (e.g. <strong>cf_field_12</strong>) with <em>custom ones</em>, derived from the field label you have provided. This will for instance help to feed data to third party systems (requiring certain input field names in the $_POST variable).', 'cforms') ?></p>
+				<p class="infotxt ex" id="it4"><?php _e('This feature replaces the default NAMEs/IDs (e.g. <strong>cf_field_12</strong>) with <em>custom ones</em>, either derived from the field label you have provided or by specifically declaring it via <strong>[id:XYZ]</strong>,e.g. <em>Your Name[id:the-name]</em>. This will for instance help to feed data to third party systems (requiring certain input field names in the $_POST variable).', 'cforms') ?></p>
 
 				<div class="optionsbox" style="margin-top:20px;">
 					<div class="optionsboxL"><label for="cforms_customnames"><strong><?php _e('Use custom input<br />field NAMES &amp; ID\'s', 'cforms') ?></strong></label></div>

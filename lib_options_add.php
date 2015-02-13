@@ -42,7 +42,7 @@
 	add_option('cforms'.$no.'_submit_text', __('Submit', 'cforms'));
 	add_option('cforms'.$no.'_success', __('Thank you for your comment!', 'cforms'));
 	add_option('cforms'.$no.'_failure', __('Please fill in all the required fields.', 'cforms'));
-	add_option('cforms'.$no.'_limittxt', '<strong>'.__('No more submissions accepted at this time.'.'</strong>', 'cforms'));
+	add_option('cforms'.$no.'_limittxt', '<strong>'.__('No more submissions accepted at this time.', 'cforms').'</strong>');
 	add_option('cforms'.$no.'_working', __('One moment please...', 'cforms'));
 	add_option('cforms'.$no.'_popup', 'nn');
 	add_option('cforms'.$no.'_showpos', 'ynyyy');

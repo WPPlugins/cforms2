@@ -31,7 +31,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 		$track = array();
 		$trackinstance = array();
-
+		
   		$to_one = "-1";
 		$ccme = false;
 		$field_email = '';
@@ -68,9 +68,10 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
 						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
 						
-						if ( $field_stat[1] == 'fieldsetstart' )
+						if ( $field_stat[1] == 'fieldsetstart' ){
+							$track['$$$'.$i] = 'Fieldset'.$fieldsetnr;
 							$track['Fieldset'.$fieldsetnr++] = $field_stat[0];
-						
+						}
 					}
 					
 					//get next in line...
@@ -90,8 +91,21 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 
 			if ( $custom_names ){
+
 				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-				$current_field = str_replace(' ','_',$input_name[1]);
+
+				if ( strpos($input_name[1],'[id:')!==false ){
+					$idPartA = strpos($input_name[1],'[id:');
+					$idPartB = strpos($input_name[1],']',$idPartA);
+					$customTrackingID = substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4);
+					$current_field = str_replace(' ','_', $customTrackingID );
+					
+					$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
+				} else{
+					$current_field = str_replace(' ','_',$input_name[1]);
+					$customTrackingID='';
+				}
+
 			}
 			else
 				$current_field = 'cf'.$no.'_field_' . $i;
@@ -229,7 +243,11 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 				$trackinstance[$trackname]=2;
 			$inc = '___'.($trackinstance[$trackname]++);
 		}
+		
+		$track['$$$'.$i] = $trackname.$inc;
 		$track[$trackname.$inc] = $value;
+		if( $customTrackingID<>'' )
+			$track['$$$'.$customTrackingID] = $trackname.$inc;
 
 		//for all equal except textareas!
 		$htmlvalue = str_replace("=","=3D",$value);
@@ -333,7 +351,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	// prep message text, replace variables
 	$message	= get_option('cforms'.$no.'_header');
 	$message	= check_default_vars($message,$no);
-	$message	= check_cust_vars($message,$track);
+	$message	= check_cust_vars($message,$track,$no);
 	
 	// text & html message
 	$fmessage = "This is a multi-part message in MIME format."  . $eol;
@@ -365,7 +383,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
 		$htmlmessage = check_default_vars($htmlmessage,$no);
-		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track) ) );
+		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track,$no) ) );
 
 
 		$fmessage .= "------MIME_BOUNDRY_sub_message"  . $eol;	
@@ -431,7 +449,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	//now replace the left over {xyz} variables with the input data
 	$vsubject = get_option('cforms'.$no.'_subject');
 	$vsubject = check_default_vars($vsubject,$no);
-	$vsubject = stripslashes( check_cust_vars($vsubject,$track) );
+	$vsubject = stripslashes( check_cust_vars($vsubject,$track,$no) );
 
 	// SMTP server or native PHP mail() ?
 	if ( $smtpsettings[0]=='1' )
@@ -472,7 +490,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						// actual user message
 						$cmsg = get_option('cforms'.$no.'_cmsg');					
 						$cmsg = check_default_vars($cmsg,$no);
-						$cmsg = check_cust_vars($cmsg,$track);
+						$cmsg = check_cust_vars($cmsg,$track,$no);
 	
 				
 						// text text
@@ -484,7 +502,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 							// actual user message
 							$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 							$cmsghtml = check_default_vars($cmsghtml,$no);
-							$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track));
+							$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track,$no));
 	
 							$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
 							$automsg .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -498,7 +516,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						
 					 	$subject2 = get_option('cforms'.$no.'_csubject');
 						$subject2 = check_default_vars($subject2,$no);
-						$subject2 = check_cust_vars($subject2,$track);
+						$subject2 = check_cust_vars($subject2,$track,$no);
 
 						// different cc & ac subjects?
 						$t=explode('$#$',$subject2);

@@ -51,8 +51,18 @@ for($i = 1; $i <= $field_count; $i++) {
 		$custom_names = (get_option('cforms'.$no.'_customnames')=='1')?true:false;
 		
 		if ( $custom_names ){
+			
 			preg_match('/^([^#\|]*).*/',$field_name,$input_name);
-			$current_field = $_REQUEST[ str_replace(' ','_',$input_name[1]) ];
+
+			if ( strpos($input_name[1],'[id:')!==false ){
+				$idPartA = strpos($input_name[1],'[id:');
+				$idPartB = strpos($input_name[1],']',$idPartA);
+				$current_field = $_REQUEST[ str_replace(' ','_', substr($input_name[1],$idPartA+4,($idPartB-$idPartA)-4) ) ];
+				
+				$field_name = substr_replace($input_name[1],'',$idPartA,($idPartB-$idPartA)+1);
+			} else
+				$current_field = $_REQUEST[ str_replace(' ','_',$input_name[1]) ];
+			
 			if ( is_array($current_field) )
 				$current_field = $current_field;
 			else

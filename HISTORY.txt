@@ -2,6 +2,22 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.4
+
+*) added feature: success message is now being parsed for {default} and {custom} variables 
+*) added feature: custom variables (referencing input field) can now be written as {_fieldXY}
+	with XY being the input field no. as it appears in the admin form configuration, e.g
+	{_field2}  =  2nd form field
+	or even as {ID}  where id = [id:ID] when using custom IDS for your input fields
+*) added feature: enhanced custom input field names: if "[id:]" present in field name string,
+	e.g. Your Name[id:fullname]|Your Name
+	then what's given as the 'id' is being used for the fields id/name
+*) other: changed focus to first missing/invalid input field, used to be the last field in 
+	the form
+*) bugfix: checkboxgroup ID bug resolved (thanks Stephen!)
+*) other: included a fix for other plugins that unnecessarily impose "prototpye" on all plugin
+	pages
+	
 WHAT's NEW in cformsII - v8.3
 
 *) feature: Completely revised Tracking/Edit UI

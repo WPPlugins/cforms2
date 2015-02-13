@@ -118,8 +118,10 @@ function cforms_submitcomment($content) {
 							$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
 							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
 							
-							if ( $field_stat[1] == 'fieldsetstart' )
+							if ( $field_stat[1] == 'fieldsetstart' ){
+								$track['$$$'.((int)$i+(int)$off)] = 'Fieldset'.$fieldsetnr;
 								$track['Fieldset'.$fieldsetnr++] = $field_stat[0];
+							}
 
 					}
 					
@@ -136,9 +138,18 @@ function cforms_submitcomment($content) {
 			while ( in_array($field_stat[1],array('cauthor','email','url')) && $user->ID ) {
  
 			 		switch( $field_stat[1] ){
-						case 'cauthor': $track['cauthor'] = $user->display_name; break; 
-						case 'email': $track['email'] = $field_email = $user->user_email; break; 
-						case 'url': $track['url'] = $user->user_url; break;
+						case 'cauthor': 
+							$track['cauthor'] = $user->display_name;
+							$track['$$$'.((int)$i+(int)$off)] = 'cauthor';
+							break; 
+						case 'email':
+							$track['email'] = $field_email = $user->user_email;
+							$track['$$$'.((int)$i+(int)$off)] = 'email';
+							break; 
+						case 'url':
+							$track['url'] = $user->user_url;
+							$track['$$$'.((int)$i+(int)$off)] = 'url';
+							break;
 					}					
 					$formdata .= stripslashes( $field_stat[1] ). ': '. $space . $track[$field_stat[1]] . "\n";
 					$htmlformdata .= '<tr><td class=3D"data-td">' . $field_stat[1] . '</td><td>' . $track[$field_stat[1]] . '</td></tr>';
@@ -153,6 +164,17 @@ function cforms_submitcomment($content) {
 			$field_name = $field_stat[0];
 			$field_type = $field_stat[1];
 
+			### remove [id: ] first
+			if ( strpos($field_name,'[id:')!==false ){
+				$idPartA = strpos($field_name,'[id:');
+				$idPartB = strpos($field_name,']',$idPartA);
+				$customTrackingID = substr($field_name,$idPartA+4,($idPartB-$idPartA)-4);
+				$field_name = substr_replace($field_name,'',$idPartA,($idPartB-$idPartA)+1);
+			} 
+			else
+				$customTrackingID='';
+
+		
 			// check if fields needs to be cleared
 		    $obj = explode('|', $field_name,3);
 			$defaultval = stripslashes($obj[1]);
@@ -242,7 +264,11 @@ function cforms_submitcomment($content) {
 					$trackinstance[$trackname]=2;
 				$inc = '___'.($trackinstance[$trackname]++);
 			}
+
+			$track['$$$'.(int)($i+$off)] = $trackname.$inc;
 			$track[$trackname.$inc] = $value;
+			if( $customTrackingID<>'' )
+				$track['$$$'.$customTrackingID] = $trackname.$inc;
 
 			//for all equal except textareas!
 			$htmlvalue = str_replace("=","=3D",$value);
@@ -366,7 +392,7 @@ function cforms_submitcomment($content) {
 	// prep message text, replace variables
 	$message = get_option('cforms'.$no.'_header');
 	$message = check_default_vars($message,$no);
-	$message = stripslashes( check_cust_vars($message,$track) );
+	$message = stripslashes( check_cust_vars($message,$track,$no) );
 
 	// text text
 	$fmessage .= $message . $eol;
@@ -382,7 +408,7 @@ function cforms_submitcomment($content) {
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
 		$htmlmessage = check_default_vars($htmlmessage,$no);
-		$htmlmessage = str_replace(array("=","\n"),array("=3D","<br />\n"), stripslashes( check_cust_vars($htmlmessage,$track) ) );
+		$htmlmessage = str_replace(array("=","\n"),array("=3D","<br />\n"), stripslashes( check_cust_vars($htmlmessage,$track,$no) ) );
 
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 		$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -407,7 +433,7 @@ function cforms_submitcomment($content) {
 	//either use configured subject or user determined
 	$vsubject = get_option('cforms'.$no.'_subject');
 	$vsubject = check_default_vars($vsubject,$no);
-	$vsubject = stripslashes( check_cust_vars($vsubject,$track) );
+	$vsubject = stripslashes( check_cust_vars($vsubject,$track,$no) );
 
 
 	// SMTP server or native PHP mail() ?
@@ -451,7 +477,7 @@ function cforms_submitcomment($content) {
 					// actual user message
 					$cmsg = get_option('cforms'.$no.'_cmsg');					
 					$cmsg = check_default_vars($cmsg,$no);
-					$cmsg = check_cust_vars($cmsg,$track);
+					$cmsg = check_cust_vars($cmsg,$track,$no);
 					
 					// text text
 					$automessage .= $cmsg  . $eol;
@@ -462,7 +488,7 @@ function cforms_submitcomment($content) {
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 						$cmsghtml = check_default_vars($cmsghtml,$no);
-						$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track) );
+						$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track,$no) );
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -477,7 +503,7 @@ function cforms_submitcomment($content) {
 					// replace variables
 				    $subject2 = get_option('cforms'.$no.'_csubject');
 					$subject2 = check_default_vars($subject2,$no);
-					$subject2 = check_cust_vars($subject2,$track);
+					$subject2 = check_cust_vars($subject2,$track,$no);
 					
 					// different cc & ac subjects?
 					$t = explode('$#$',$subject2);
@@ -523,7 +549,11 @@ function cforms_submitcomment($content) {
 
 		// return success msg
 	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
-	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success'))) . $hide;
+		
+		$successMsg	= check_default_vars(stripslashes(get_option('cforms'.$no.'_success')),$no);
+		$successMsg	= check_cust_vars($successMsg,$track,$no);
+
+	    return $pre . preg_replace ( '|\r\n|', '<br />', $successMsg) . $hide;
 
 	} // no admin mail sent!
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-04-18 10:27+0200\n"
+"POT-Creation-Date: 2008-04-24 18:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,7 @@ msgstr ""
 #: cforms-help.php:488 cforms-help.php:518 cforms-help.php:544
 #: cforms-help.php:665 cforms-help.php:735 cforms-help.php:779
 #: cforms-help.php:848 cforms-help.php:886 cforms-help.php:914
-#: cforms-help.php:1056 cforms-help.php:1233 cforms-help.php:1243
+#: cforms-help.php:1056 cforms-help.php:1267 cforms-help.php:1277
 #: cforms-options.php:418 cforms-options.php:465 cforms-options.php:570
 #: cforms-options.php:625 cforms-options.php:675 cforms-options.php:690
 #: cforms-options.php:734 cforms-options.php:774 cforms-options.php:808
@@ -320,7 +320,7 @@ msgstr ""
 #: cforms-global-settings.php:579 cforms-global-settings.php:612
 #: cforms-help.php:44 cforms-help.php:66 cforms-help.php:82
 #: cforms-help.php:848 cforms-help.php:886 cforms-help.php:914
-#: cforms-help.php:1056 cforms-help.php:1233 cforms-help.php:1243
+#: cforms-help.php:1056 cforms-help.php:1267 cforms-help.php:1277
 #: cforms-options.php:418 cforms-options.php:465 cforms-options.php:570
 #: cforms-options.php:625 cforms-options.php:675 cforms-options.php:690
 #: cforms-options.php:734 cforms-options.php:774 cforms-options.php:808
@@ -502,7 +502,7 @@ msgid ""
 msgstr ""
 
 #: cforms-global-settings.php:327 cforms-help.php:709 cforms-help.php:840
-#: cforms-help.php:1143
+#: cforms-help.php:1177
 msgid "Important:"
 msgstr ""
 
@@ -887,7 +887,7 @@ msgstr ""
 msgid "Styling your forms"
 msgstr ""
 
-#: cforms-help.php:40 cforms-help.php:1243
+#: cforms-help.php:40 cforms-help.php:1277
 msgid "Need more help?"
 msgstr ""
 
@@ -990,7 +990,7 @@ msgstr ""
 
 #: cforms-help.php:78 cforms-help.php:86 cforms-help.php:402
 #: cforms-help.php:599 cforms-help.php:724 cforms-help.php:874
-#: cforms-help.php:1175 cforms-help.php:1201 cforms-options.php:612
+#: cforms-help.php:1209 cforms-help.php:1235 cforms-options.php:612
 #: cforms-options.php:668
 msgid "Note:"
 msgstr ""
@@ -1130,6 +1130,7 @@ msgstr ""
 #: cforms-help.php:413 cforms-help.php:437 cforms-help.php:441
 #: cforms-help.php:467 cforms-help.php:498 cforms-help.php:502
 #: cforms-help.php:528 cforms-help.php:697 cforms-help.php:748
+#: cforms-help.php:1167
 msgid "Example:"
 msgstr ""
 
@@ -2246,7 +2247,7 @@ msgstr ""
 msgid "Note that the variable names are case sensitive!"
 msgstr ""
 
-#: cforms-help.php:1066 cforms-help.php:1114
+#: cforms-help.php:1066 cforms-help.php:1119 cforms-help.php:1144
 msgid "Case sensitive!"
 msgstr ""
 
@@ -2305,169 +2306,206 @@ msgstr ""
 msgid "A single %s (period) on a line inserts a blank line."
 msgstr ""
 
-#: cforms-help.php:1114
+#: cforms-help.php:1119
 msgid "Predefined variables for Tell-A-Friend forms:"
 msgstr ""
 
-#: cforms-help.php:1118
+#: cforms-help.php:1123
 msgid "Inserts the URL of the WP post/page."
 msgstr ""
 
-#: cforms-help.php:1122
+#: cforms-help.php:1127
 msgid "Inserts the Author's name (<em>Nickname</em>)."
 msgstr ""
 
-#: cforms-help.php:1126
+#: cforms-help.php:1131
 msgid "Inserts the WP post or page title."
 msgstr ""
 
-#: cforms-help.php:1130
+#: cforms-help.php:1135
 msgid "Inserts the WP post or page excerpt."
 msgstr ""
 
-#: cforms-help.php:1134
-#, php-format
-msgid ""
-"Alternatively, you can also include any of your form input fields by "
-"referring to the exact (!) <strong>field name</strong>:<br /><u>Example:</u> "
-"The default form comes with a %1$sYour Name%2$s and %1$sWebsite%2$s field."
+#: cforms-help.php:1144
+msgid "Custom variables (referencing input fields):"
 msgstr ""
 
-#: cforms-help.php:1136
-#, php-format
+#: cforms-help.php:1149
 msgid ""
-"The corresponding variables to be used would be: %1$s{Your Name}%2$s &amp; %1"
-"$s{Website}%2$s."
+"Alternatively to the cforms predefined variables, you can also reference "
+"data of any of your form's input fields by one of the 3 ways described below."
 msgstr ""
 
-#: cforms-help.php:1143
+#: cforms-help.php:1153
+msgid "field label"
+msgstr ""
+
+#: cforms-help.php:1154
+msgid ""
+"With <em>field label</em> being the <u>exact</u> field label as it is being "
+"tracked and sent in the admin email!"
+msgstr ""
+
+#: cforms-help.php:1157
+msgid "XYZ"
+msgstr ""
+
+#: cforms-help.php:1158
+msgid ""
+"In case you're using the <u>custom input field NAMES & ID's</u>, the "
+"reference is the <u>id:</u> of the field."
+msgstr ""
+
+#: cforms-help.php:1162
+msgid ""
+"With <em>NN</em> being the position of the field on the form configuration "
+"page."
+msgstr ""
+
+#: cforms-help.php:1168
+#, php-format
+msgid "Suppose this is the input field definition string: %sYour Website%s"
+msgstr ""
+
+#: cforms-help.php:1169
+msgid "The corresponding variables would be:"
+msgstr ""
+
+#: cforms-help.php:1170
+#, php-format
+msgid ""
+"%1$s{Your Website}%2$s , %1$s{homepage}%2$s, or %1$s%3$s%2$s (assuming it is "
+"on the 4th position) respectively."
+msgstr ""
+
+#: cforms-help.php:1177
 msgid ""
 "If you are using multiple input fields with <strong>the same</strong> "
 "recorded field label (you can always check the \"Tracking\" menu tab for how "
 "the fields are stored), e.g:"
 msgstr ""
 
-#: cforms-help.php:1151
+#: cforms-help.php:1185
 #, php-format
 msgid ""
 "Results in the first field labeled %1$s to be addressed with %2$s. The "
 "second instance of %1$s can be addressed by %3$s, and so on..."
 msgstr ""
 
-#: cforms-help.php:1158
+#: cforms-help.php:1192
 #, php-format
 msgid ""
 "Here is an example for a simple <a href=\"%s\" %s>Admin HTML message</a> <em>"
 "(you can copy and paste the below code or change to your liking)</em>:"
 msgstr ""
 
-#: cforms-help.php:1163 cforms-help.php:1187 cforms-help.php:1213
+#: cforms-help.php:1197 cforms-help.php:1221 cforms-help.php:1247
 msgid "HTML code:"
 msgstr ""
 
-#: cforms-help.php:1164
+#: cforms-help.php:1198
 #, php-format
 msgid "a form has been submitted on %s, via: %s [IP %s]"
 msgstr ""
 
-#: cforms-help.php:1169 cforms-help.php:1193 cforms-help.php:1222
+#: cforms-help.php:1203 cforms-help.php:1227 cforms-help.php:1256
 msgid "Output:"
 msgstr ""
 
-#: cforms-help.php:1170
+#: cforms-help.php:1204
 msgid ""
 "a form has been submitted on June 13, 2007 @ 9:38 pm, via: / [IP "
 "184.153.91.231]"
 msgstr ""
 
-#: cforms-help.php:1175
+#: cforms-help.php:1209
 msgid ""
 "With this limited message you'd want to enable the option \"Include pre "
 "formatted form data table in HTML part\""
 msgstr ""
 
-#: cforms-help.php:1182
+#: cforms-help.php:1216
 #, php-format
 msgid ""
 "Here is another example for a more detailed <a href=\"%s\" %s>Admin HTML "
 "message</a>:"
 msgstr ""
 
-#: cforms-help.php:1188
+#: cforms-help.php:1222
 msgid ""
 "{Your Name} just submitted {Form Name}. You can get in touch with him/her "
 "via &lt;a href=\"mailto:{Email}\"&gt;{Email}&lt;/a&gt; and might want to "
 "check out his/her web page at &lt;a href=\"{Website}\"&gt;{Website}&lt;/a&gt;"
 msgstr ""
 
-#: cforms-help.php:1188 cforms-help.php:1195
+#: cforms-help.php:1222 cforms-help.php:1229
 msgid "The message is:"
 msgstr ""
 
-#: cforms-help.php:1188
+#: cforms-help.php:1222
 msgid "{Message}"
 msgstr ""
 
-#: cforms-help.php:1194
+#: cforms-help.php:1228
 msgid ""
 "John Doe just submitted MY NEW FORM. You can get in touch with him/her via "
 "<a href=\"mailto:#\">john.doe@doe.com</a> and might want to check out his/"
 "her web page at <a href=\"#\">http://website.com</a>"
 msgstr ""
 
-#: cforms-help.php:1196
+#: cforms-help.php:1230
 msgid "Hey there! Just wanted to get in touch. Give me a ring at 555-..."
 msgstr ""
 
-#: cforms-help.php:1201
+#: cforms-help.php:1235
 msgid ""
 "With this more detailed message you can disable the option \"Include pre "
 "formatted form data table in HTML part\" since you already have all fields "
 "covered in the actual message/header."
 msgstr ""
 
-#: cforms-help.php:1208
+#: cforms-help.php:1242
 #, php-format
 msgid ""
 "And a final example for a <a href=\"%s\" %s>HTML auto confirmation message</"
 "a>:"
 msgstr ""
 
-#: cforms-help.php:1214 cforms-help.php:1223
+#: cforms-help.php:1248 cforms-help.php:1257
 msgid "auto confirmation message"
 msgstr ""
 
-#: cforms-help.php:1215 lib_activate.php:32 lib_activate.php:34
+#: cforms-help.php:1249 lib_activate.php:32 lib_activate.php:34
 #: lib_options_add.php:28 lib_options_add.php:30
 msgid "Dear {Your Name},"
 msgstr ""
 
-#: cforms-help.php:1216 cforms-help.php:1225 lib_activate.php:32
+#: cforms-help.php:1250 cforms-help.php:1259 lib_activate.php:32
 #: lib_activate.php:34 lib_options_add.php:28 lib_options_add.php:30
 msgid "Thank you for your note!"
 msgstr ""
 
-#: cforms-help.php:1217 cforms-help.php:1226 lib_activate.php:32
+#: cforms-help.php:1251 cforms-help.php:1260 lib_activate.php:32
 #: lib_activate.php:34 lib_options_add.php:28 lib_options_add.php:30
 msgid "We will get back to you as soon as possible."
 msgstr ""
 
-#: cforms-help.php:1224
+#: cforms-help.php:1258
 msgid "Dear John Doe,"
 msgstr ""
 
-#: cforms-help.php:1233
+#: cforms-help.php:1267
 msgid "Styling Your Forms (CSS theme files)"
 msgstr ""
 
-#: cforms-help.php:1236
+#: cforms-help.php:1270
 #, php-format
 msgid ""
 "Please see the <a href=\"%s\">Styling page</a> for theme selection and "
 "editing options."
 msgstr ""
 
-#: cforms-help.php:1237
+#: cforms-help.php:1271
 msgid ""
 "cforms comes with a few theme examples (some of the may require adjustments "
 "to work with <strong>your</strong> forms!) but you can of course create your "
@@ -2475,14 +2513,14 @@ msgid ""
 "put it in the <code>/styling</code> directory."
 msgstr ""
 
-#: cforms-help.php:1238
+#: cforms-help.php:1272
 #, php-format
 msgid ""
 "You might also want to study the <a href=\"%s\">PDF guide on cforms CSS "
 "&amp; a web screencast</a> I put together to give you a head start."
 msgstr ""
 
-#: cforms-help.php:1239
+#: cforms-help.php:1273
 msgid ""
 "Your form <strong>doesn't</strong> look like the preview image, or your "
 "individual changes don't take effect, check your global WP theme CSS! It may "
@@ -2491,7 +2529,7 @@ msgid ""
 "excellent CSS troubleshooting tool!"
 msgstr ""
 
-#: cforms-help.php:1246
+#: cforms-help.php:1280
 msgid ""
 "For up-to-date information check the <a href=\"http://www.deliciousdays.com/"
 "cforms-forum\">cforms forum</a> and comment section on the plugin homepage."
@@ -3026,9 +3064,11 @@ msgstr ""
 #: cforms-options.php:603
 msgid ""
 "This feature replaces the default NAMEs/IDs (e.g. <strong>cf_field_12</"
-"strong>) with <em>custom ones</em>, derived from the field label you have "
-"provided. This will for instance help to feed data to third party systems "
-"(requiring certain input field names in the $_POST variable)."
+"strong>) with <em>custom ones</em>, either derived from the field label you "
+"have provided or by specifically declaring it via <strong>[id:XYZ]</strong>,"
+"e.g. <em>Your Name[id:the-name]</em>. This will for instance help to feed "
+"data to third party systems (requiring certain input field names in the "
+"$_POST variable)."
 msgstr ""
 
 #: cforms-options.php:606
@@ -3307,31 +3347,27 @@ msgstr ""
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:444
+#: cforms.php:462
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:892 cforms.php:898
+#: cforms.php:913 cforms.php:919
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:903
+#: cforms.php:924
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:948
+#: cforms.php:969
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:948
-msgid "Add form \""
+#: cforms.php:969
+msgid "Add form"
 msgstr ""
 
-#: cforms.php:948
-msgid "\""
-msgstr ""
-
-#: cforms.php:991
+#: cforms.php:1012
 msgid "Latest version available:"
 msgstr ""
 
@@ -3423,10 +3459,6 @@ msgstr ""
 msgid "Your comment is awaiting moderation."
 msgstr ""
 
-#: lib_activate.php:44
-msgid "</em>"
-msgstr ""
-
 #: lib_activate.php:46 lib_options_add.php:35
 msgid "A new submission (form: \"{Form Name}\")"
 msgstr ""
@@ -3467,10 +3499,6 @@ msgstr ""
 msgid "No more submissions accepted at this time."
 msgstr ""
 
-#: lib_activate.php:56 lib_options_add.php:45
-msgid "</strong>"
-msgstr ""
-
 #: lib_activate.php:57
 msgid "Please double-check your verification code."
 msgstr ""
@@ -3497,15 +3525,15 @@ msgstr ""
 msgid "Existing cforms tracking tables updated."
 msgstr ""
 
-#: lib_ajax.php:234 lib_nonajax.php:187
+#: lib_ajax.php:256 lib_nonajax.php:201
 msgid "Q&A"
 msgstr ""
 
-#: lib_ajax.php:509 lib_nonajax.php:528
+#: lib_ajax.php:535 lib_nonajax.php:546
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: lib_ajax.php:533 lib_nonajax.php:542
+#: lib_ajax.php:563 lib_nonajax.php:560
 msgid "Error occurred while sending the message: "
 msgstr ""
 

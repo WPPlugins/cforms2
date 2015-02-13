@@ -96,9 +96,11 @@ function write_tracking_record($no,$field_email){
 
 			$sql = "INSERT INTO $wpdb->cformsdata (sub_id,field_name,field_val) VALUES " .
 						 "('$subID','page','$page'),";
-						 
-			foreach ( array_keys($track) as $key )
-				$sql .= "('$subID','".addslashes($key)."','".addslashes($track[$key])."'),";
+
+			foreach ( array_keys($track) as $key ){
+				if( !preg_match('/^\$\$\$/',$key) )
+					$sql .= "('$subID','".addslashes($key)."','".addslashes($track[$key])."'),";
+			}
 			
 			$wpdb->query(substr($sql,0,-1));			
 		}
@@ -182,14 +184,34 @@ function check_default_vars($m,$no) {
 }
 
 ### look for custom variables
-function check_cust_vars($m,$t) {
+function check_cust_vars($m,$t,$no) {
+
 	preg_match_all('/\\{([^\\{]+)\\}/',$m,$findall);
-	
+
 	if ( count($findall[1]) > 0 ) {
 		$allvars = array_keys($t);
+
 		foreach ( $findall[1] as $fvar ) {
-			if( in_array($fvar,$allvars ) )
-				$m = str_replace('{'.$fvar.'}', $t[$fvar], $m);
+
+			$fTrackedVar = $fvar;
+			
+			### convert _fieldXYZ to actual label name tracked...
+			if ( strpos($fvar,'_field')!==false ){
+				$fNo = substr($fvar,6);
+				if ( $allvars[$fNo]<>'' )
+					$fTrackedVar = $t['$$$'.$fNo];  ### reset $fvar to actual label name and continue
+			}
+
+			### convert if alt [id:] used
+			if ( in_array( '$$$'.$fTrackedVar, $allvars ) ){
+				if ( $t['$$$'.$fTrackedVar]<>'' )
+					$fTrackedVar = $t['$$$'.$fTrackedVar];  ### reset $fvar to actual label name and continue
+			}
+			
+			### check if label name is tracked...
+			if( in_array( $fTrackedVar,$allvars ) )
+				$m = str_replace('{'.$fvar.'}', $t[$fTrackedVar], $m);
+
 		}
 	}
 	return $m;

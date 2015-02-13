@@ -1063,7 +1063,7 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 	
 			<table class="hf" cellspacing="2" border="4">
 				<tr>
-					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><?php _e('Predefined variables:', 'cforms'); ?></span></td>
+					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><strong><?php _e('Predefined variables:', 'cforms'); ?></strong></span></td>
 				</tr>
 				<tr>
 					<td class="bleft">{BLOGNAME}</td>
@@ -1110,8 +1110,13 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 					<td class="bleft"><em><?php _e('Special:', 'cforms'); ?></em></td>
 					<td class="bright"><code><?php echo sprintf(__('A single %s (period) on a line inserts a blank line.', 'cforms'),'"<code>.</code>"'); ?></code></td>
 				</tr>
+
+				<tr>
+					<td class="bright" colspan="2">&nbsp;</td>
+				</tr>
+				
 				<tr id="tafvariables">
-					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><?php _e('Predefined variables for Tell-A-Friend forms:', 'cforms'); ?></span></td>
+					<td class="bright" colspan="2"><span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><strong><?php _e('Predefined variables for Tell-A-Friend forms:', 'cforms'); ?></strong></span></td>
 				</tr>
 				<tr>
 					<td class="bleft">{Permalink}</td>
@@ -1129,11 +1134,40 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 					<td class="bleft">{Excerpt}</td>
 					<td class="bright"><code><?php _e('Inserts the WP post or page excerpt.', 'cforms'); ?></code></td>
 				</tr>
+				
+				<tr>
+					<td class="bright" colspan="2">&nbsp;</td>
+				</tr>
+				
+				<tr id="tafvariables">
+					<td class="bright" colspan="2">
+						<span class="abbr" title="<?php _e('Case sensitive!', 'cforms'); ?>"><strong><?php _e('Custom variables (referencing input fields):', 'cforms'); ?></strong></span>
+					</td>
+				</tr>  
+				<tr>
+					<td class="bright" colspan="2">
+						<?php echo sprintf(__('Alternatively to the cforms predefined variables, you can also reference data of any of your form\'s input fields by one of the 3 ways described below.', 'cforms')); ?>
+					</td>
+				</tr>  
+				<tr>
+					<td class="bleft">{<em><?php _e('field label', 'cforms'); ?></em>}</td>
+					<td class="bright"><code><?php _e('With <em>field label</em> being the <u>exact</u> field label as it is being tracked and sent in the admin email!', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft">{<em><?php _e('XYZ', 'cforms'); ?></em>}</td>
+					<td class="bright"><code><?php _e('In case you\'re using the <u>custom input field NAMES & ID\'s</u>, the reference is the <u>id:</u> of the field.', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft">{<em>_field<strong>NN</strong></em>}</td>
+					<td class="bright"><code><?php _e('With <em>NN</em> being the position of the field on the form configuration page.', 'cforms'); ?></code></td>
+				</tr>
+			
 				<tr>
 					<td class="ball" colspan="2">
-						<?php echo sprintf(__('Alternatively, you can also include any of your form input fields by referring to the exact (!) <strong>field name</strong>:<br /><u>Example:</u> The default form comes with a %1$sYour Name%2$s and %1$sWebsite%2$s field.', 'cforms'),'<span style="font-weight:bold; background:#f2f2f2;">','</span>'); ?>
-						<br />
-						<?php echo sprintf(__('The corresponding variables to be used would be: %1$s{Your Name}%2$s &amp; %1$s{Website}%2$s.', 'cforms'),'<span style="font-weight:bold; background:#f2f2f2;">','</span>'); ?>					
+						<?php _e('Example:', 'cforms'); ?><br />
+						<?php echo sprintf(__('Suppose this is the input field definition string: %sYour Website%s', 'cforms'),'<span style="padding:0 4px; font-family:monospace; background:#f2f2f2;">','[id:homepage]|http://</span>'); ?><br />
+						<?php _e('The corresponding variables would be:', 'cforms'); ?>
+						<?php echo sprintf(__('%1$s{Your Website}%2$s , %1$s{homepage}%2$s, or %1$s%3$s%2$s (assuming it is on the 4th position) respectively.', 'cforms'),'<span style="padding:0 4px; font-family:monospace; background:#f2f2f2;">','</span>','{_field4}'); ?>					
 					</td>
 				</tr>			
 			</table>
