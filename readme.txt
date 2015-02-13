@@ -4,17 +4,12 @@ Donate link: http://www.deliciousdays.com/
 Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.1.3
-Stable tag: 4.0
+Stable tag: 4.1
 
 cforms is a highly customizable, flexible and powerful contact form plugin, 
-covering a variety of features from attachments to multi form management.
+covering a variety of features from attachments to multi form management !
 
 == Description ==
-
-= Please Note (May,4th) =
-If you're using multiple "**multi-select**" input fields, you 
-may want to re-download v4.0. There has been a small patch applied that fixes the
-issue with receiving the same values for all deployed *multi-select* fields.
 
 cforms is a highly customizable, flexible and powerful contact form plugin, 
 covering a variety of use cases and features from attachments to multi form 
@@ -37,14 +32,17 @@ management, you can even have multiple forms on the same page!
 * Form validation & *regular expressions*
 * Configurable text elements
 * Convenient handling of input field order, via drag and drop
+* Supporting DISABLED form fields for better usability
 * Various standard form building blocks:
 	* fieldsets
 	* single and multi-line fields
 	* select boxes (drop down)
 	* multi select boxes
 	* check boxes
+	* grouped check boxes
 	* radio buttons
 * ...and a few special ones:
+	* subject input field (determins the subject of the form email)
 	* "CC me" check box for visitors
 	* multiple form recipient (drop down list)
 	* visitor verification Q&A
@@ -62,7 +60,6 @@ If you have suggestions or would like to point out typos etc, please contact the
 	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
 	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
 	* **Italian** \* Author: webbite.it (pending)
-	* **Hebrew** \* Author: Vahid (pending)
 
 == Installation ==
 
@@ -75,7 +72,7 @@ If you have suggestions or would like to point out typos etc, please contact the
 
 = Usage =
 Of course you could just use the cforms button in either TinyMCE or the std editor to insert your forms,
-or disregard the option and do it manually.
+or disregard the possibility and do it manually.
 
 ---
 
@@ -119,6 +116,7 @@ _**Note**: "**X**" represents the number of the form, starting with **2**, 3,4 .
     single input field: `textfield`  
     multi line field: `textarea`  
     check boxes: `checkbox`  
+    check boxes groups: `checkboxgroup`  
     drop down fields: `selectbox`  
     multi-select boxes: `multiselect`  
     radio buttons: `radiobuttons`  
@@ -153,11 +151,6 @@ _**Note**: "**X**" represents the number of the form, starting with **2**, 3,4 .
 See the "**Other Notes**" section for another example.
 
 == Frequently Asked Questions ==
-
-= Please Note (May,4th) =
-If you're using multiple "**multi-select**" input fields, you 
-may want to re-download v4.0. There has been a small patch applied that fixes the
-issue with receiving the same values for all deployed *multi-select* fields.
 
 Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum)
 for up-to-date [FAQs](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) 
