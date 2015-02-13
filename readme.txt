@@ -1,24 +1,23 @@
 === cforms - contact form ===
 Contributors: olivers
 Donate link: http://www.deliciousdays.com/
-Tags: ajax, email, secure, visitor, input, order, form, contact, spam, post
+Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.2
-Stable tag: 4.6
+Stable tag: 4.7
 
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of features from attachments to multi form management.
 
 == Description ==
 
-= May 27th =
-**Please Note:** v4.7 to be released soon will fix the Opera (9+) issues !
+For a complete version history, see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)!
 
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
 = Plugin Features =
-* New: Customizable auto confirmation message & form email
-* New: Page redirection on successful form submission
+* Customizable auto confirmation message & form email
+* Page redirection on successful form submission
 * Creates robust XHTML form code (no floats)
 * Full localization support (currently: English, German, Spanish)
 * Built-in CSS editor & theme chooser
@@ -65,6 +64,10 @@ cforms has been revised to fully support WP localization. If you'd like to contr
 
 == Installation ==
 
+= Upgrading =
+
+When upgrading to a new release, please properly deactivate the running version before installing the new files.
+
 = Installation =
 
 1. Download & extract plugin using its default directory
@@ -75,7 +78,7 @@ cforms has been revised to fully support WP localization. If you'd like to contr
 = Usage =
 Of course you could just use the cforms button in either TinyMCE or the std editor to insert your forms, or disregard the possibility and do it manually.
 
-**Layout & CSS**
+= Layout & CSS =
 If you'd like to customize the default **cforms** CSS theme and are not a CSS expert, you may find [this document](http://www.deliciousdays.com/download/cforms-css-guide.pdf) helpful.
 
 ---
