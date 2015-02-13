@@ -53,7 +53,7 @@ if(isset($_REQUEST['addbutton'])) {
 	
 	add_option('cforms'.$no.'_ajax', '1');
 	add_option('cforms'.$no.'_confirm', '0');
-	add_option('cforms'.$no.'_fname', __('Your form #$no', 'cforms'));
+	add_option('cforms'.$no.'_fname', __('A new form', 'cforms'));
 	add_option('cforms'.$no.'_csubject', __('Re: Your note', 'cforms'));
 	add_option('cforms'.$no.'_cmsg', __('Dear Sender,', 'cforms') . "\n". __('Thank you for your note!', 'cforms') . "\n". __('We will get back to you as soon as possible.', 'cforms') . "\n\n");
 	add_option('cforms'.$no.'_email', get_bloginfo('admin_email', 'cforms'));
@@ -141,7 +141,6 @@ if(isset($_REQUEST['addbutton'])) {
 			$noDISP = $no = $_REQUEST['noSub'];
 
 		$importdata = file($file['tmp_name']);
-
 		$cf=0;
 		if ( !(strpos($importdata[0], 'cf:')===false) ) {
 					update_option('cforms'.$no.'_count_fields',substr( trim($importdata[0]), 3) );
@@ -389,7 +388,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				}
 
 						
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload')) ) {
+				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','vsubject')) ) {
 					$required = 1;
 				}
 				
@@ -494,6 +493,21 @@ for ($i=1; $i<=$FORMCOUNT; $i++){
   $formlistbox .= '<option value="'.$i.'" '.$sel.'>'.get_option('cforms'.$j.'_fname').'</option>';
 }
 $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go"  value="'.__('Go', 'cforms').'">';
+
+
+
+// check for updates that have not set 	add_option('cforms'.$no.'_showpos', 'yn');
+if ( get_option('cforms'.$no.'_showpos')=='' ) {
+	?>
+	
+	<div id="message" class="updated fade"><p><strong>
+		<?php _e('It seems that you have recently upgraded cforms, please check the success/failure message settings and >>Show messages<< options below!', 'cforms') ?>
+	</strong></p></div>
+	
+	<?php
+
+} 
+
 
 ?>
 
@@ -619,7 +633,7 @@ $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go"  
 								$field_clear = '0';
 								$field_disabled = '0';
 
-								if(sizeof($field_stat) >= 3) {
+								if(sizeof($field_stat) >= 5) {
 									$field_name = stripslashes(htmlspecialchars($field_stat[0]));
 									$field_type = $field_stat[1];
 									$field_required = $field_stat[2];

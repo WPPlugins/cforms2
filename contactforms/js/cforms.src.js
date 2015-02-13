@@ -149,8 +149,8 @@ function cforms_validate(no, upload) {
 
 				if ( temp.match(/secinput/) )
 					newclass = 'secinput';
-				else if ( temp.match(/cformchkbox/) )
-					newclass = 'cformchkbox';
+				else if ( c=temp.match(/cf-box-./) )
+					newclass = c;
 				else if ( temp.match(/cformselect/) )
 					newclass = 'cformselect';
 				else
@@ -179,7 +179,7 @@ function cforms_validate(no, upload) {
 								}
 
 
-								if ( temp.match(/cformchkbox/) ) {
+								if ( temp.match(/cf-box-./) ) {
 
 											if ( objColl[i].checked==false ) {
 														newclass = newclass + ' error';
@@ -187,9 +187,9 @@ function cforms_validate(no, upload) {
 														if ( all_valid )
 														    objColl[i].focus();
 													// we can't change the checkbox much but the text on the side!
-													if( n.nodeName.toLowerCase()=="label" && !n.className.match(/errortxt/) )
+													if( n && n.nodeName.toLowerCase()=="label" && !n.className.match(/errortxt/) )
 															n.className = n.className + " errortxt";
-													else if ( p.nodeName.toLowerCase()=="label" && !p.className.match(/errortxt/) )
+													else if ( p && p.nodeName.toLowerCase()=="label" && !p.className.match(/errortxt/) )
 															p.className = p.className + " errortxt";
 
 
@@ -197,9 +197,9 @@ function cforms_validate(no, upload) {
 											}else{
 
 													// we can't change the checkbox much but the text on the side!
-													if( n.nodeName.toLowerCase()=="label" && n.className.match(/errortxt/) )
+													if( n && n.nodeName.toLowerCase()=="label" && n.className.match(/errortxt/) )
 															n.className = n.className.substr(0,n.className.search(/ errortxt/));
-													else if ( p.nodeName.toLowerCase()=="label" && p.className.match(/errortxt/) )
+													else if ( p && p.nodeName.toLowerCase()=="label" && p.className.match(/errortxt/) )
 															p.className = p.className.substr(0,p.className.search(/ errortxt/));
 
 											}
@@ -388,16 +388,16 @@ function cforms_submitcomment(no) {
 							if ( objColl[i].name.match(/\[\]/) ){
 								group='';
 								
-								while ( objColl[i].type == 'checkbox' && objColl[i].name.match(/\[\]/) && i < j){
+								while ( !(objColl[i].tagName.toLowerCase()!='span' && objColl[i].nextSibling==null) && i < j ){
 
-									if ( objColl[i].checked ) 
+									if ( objColl[i].type == 'checkbox' && objColl[i].name.match(/\[\]/) && objColl[i].checked ) {
 										group = group + objColl[i].value + ',';
-
-									i=i+2;
+									}
+									i++;
 								}
 									
 								params = params + prefix + group.substring(0,group.length-1);
-								i=i-2;
+								i=i-1;
 							}
 							else
 								params = params + prefix + (objColl[i].checked?"X":"-");
