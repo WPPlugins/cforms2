@@ -118,7 +118,7 @@ function oldSettings( $doit ){
 	        continue;
 	    else if ( strpos($k,'cforms_')!==false && strpos($k,'cforms_count_f')===false && !in_array($k,$firstForm) && !$cformsSettings['global'][$k] )
 	        $collect['global'][$k] = get_option($k);
-	    else if ( preg_match('/.*cforms(.?)_.*/',$k,$r) )
+	    else if ( preg_match('/.*cforms(.{0,2})_.*/',$k,$r) )
 	        $collect['form'.$r[1]][$k] = get_option($k);
 	}
 

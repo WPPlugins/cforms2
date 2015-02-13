@@ -2,6 +2,51 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+
+WHAT's NEW in cformsII - v9.1
+
+v9.0 introduces a completely new method of storing its settings,
+	***** please make a WP database backup first (!) *****
+and then migrate your settings (cforms will guide you!)
+
+*) feature: timing of forms: added start and end date for forms availability
+*) feature: optionally include field names/header info when downloading data sets (CSV, TAB, XML)
+*) feature: new custom function to control application logic during run-time
+	my_cforms_logic() filter function, see my-functions.php
+	for now only page redirection is being supported, more to come in the future
+*) feature: revamped the code driving the deletion of forms (allowing also allowing the first form to be deleted)
+
+*) bugfix: PHPMailer support for attachments (couldn't attach files to email)
+*) bugfix: "Cannot use string offset as an array in lib_aux.php on line 12"
+*) bugfix: minor bug in rendering nonAjax action path in form tag
+*) bugfix: fixed paging on the tracking page
+*) bugfix: fixed issue with cforms WP comment feature and additional fields (on top of
+	the default comment fields) not showing up in notification email
+*) bugfix: fixed CC:me field bug (for Ajax submission)
+*) bugfix: form submission tracking : fixed dashboard & RSS link to actual form details
+*) bugfix: fixed RSS support (mime types and general compatiblity issues)
+*) bugfix: JS bug could have caused hiccups when refreshing CAPTCHA image
+*) bugfix: fixed restore bug "Error: Specified file failed upload test."
+
+*) other: added delete warning when deleting a form
+*) other: line breaks (CRs) in nonAjax confirmation msg are now translated to <br/>
+
+
+WHAT's NEW in cformsII - v9.0b
+
+README:
+v9.0 introduces a completely new method of storing its settings,
+	***** please make a WP database backup first (!) *****
+and then migrate your settings (cforms will guide you!)
+
+*) bugfix: a couple of custom variables were broken, e.g. {Form Name}
+*) bugfix: fixed lib_WPcomment path issues
+*) bugfix: fixed include path in lib_ajax.php
+*) bugfix: now migrates successfully forms 10-... from pre v9 versions
+*) other: added warning message in case abspath.php could not be created
+*) other: made some missing text translatable
+
+
 WHAT's NEW in cformsII - v9.0
 
 README:

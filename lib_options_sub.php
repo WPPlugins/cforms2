@@ -88,7 +88,7 @@
 	$cformsSettings['form'.$no]['cforms'.$no.'_rss'] = $_REQUEST['cforms_rss']?true:false;
 	$cformsSettings['form'.$no]['cforms'.$no.'_rss_count'] = $_REQUEST['cforms_rsscount'];
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_dontclear'] = $_REQUEST['cforms_confirm']?true:false;
+	$cformsSettings['form'.$no]['cforms'.$no.'_dontclear'] = $_REQUEST['cforms_dontclear']?true:false;
 
 	$cformsSettings['form'.$no]['cforms'.$no.'_upload_dir'] =  $_REQUEST['cforms_upload_dir'].'$#$'.$_REQUEST['cforms_upload_dir_url'];
 	$cformsSettings['form'.$no]['cforms'.$no.'_upload_ext'] =  $_REQUEST['cforms_upload_ext'];
@@ -151,6 +151,15 @@
 
 	$cformsSettings['form'.$no]['cforms'.$no.'_maxentries'] =	($_REQUEST['cforms_maxentries']==''?'':(int)$_REQUEST['cforms_maxentries']) ;
 	$cformsSettings['form'.$no]['cforms'.$no.'_customnames'] =	($_REQUEST['cforms_customnames']?'1':'0') ;
+
+
+	if ($_REQUEST['cforms_startdate']<>'' && $_REQUEST['cforms_starttime']=='') $_REQUEST['cforms_starttime'] = '00:00';
+	if ($_REQUEST['cforms_starttime']<>'' && $_REQUEST['cforms_startdate']=='') $_REQUEST['cforms_startdate'] = date('d/m/Y');
+	if ($_REQUEST['cforms_enddate']<>'' && $_REQUEST['cforms_endtime']=='') $_REQUEST['cforms_endtime'] = '00:00';
+	if ($_REQUEST['cforms_endtime']<>'' && $_REQUEST['cforms_enddate']=='') $_REQUEST['cforms_enddate'] = date('d/m/Y');
+
+	$cformsSettings['form'.$no]['cforms'.$no.'_startdate'] = preg_replace("/\\\+/", "\\",$_REQUEST['cforms_startdate']).' '.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_starttime']);
+    $cformsSettings['form'.$no]['cforms'.$no.'_enddate'] =  preg_replace("/\\\+/", "\\",$_REQUEST['cforms_enddate']).' '.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_endtime']);
 
 	// did the order of fields change ?
 	if(isset($_REQUEST['field_order']) && $_REQUEST['field_order']<>'') {

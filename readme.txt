@@ -4,7 +4,7 @@ Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
 Tags: contact form, ajax, contact, form, input, comments, post, sidebar, spam, admin
 Requires at least: 2.0.2
 Tested up to: 2.6.2
-Stable tag: 9.0
+Stable tag: 9.1
 
 cforms II is the most customizable, flexible & powerful ajax supporting contact form plugin (& comment form)!
 
@@ -12,10 +12,12 @@ cforms II is the most customizable, flexible & powerful ajax supporting contact 
 
 cforms is a highly customizable, flexible and powerful form builder plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
-= v9.0 UPGRADE - IMPORTANT: =
+= v9.1 UPGRADE - IMPORTANT: =
 
-v9.0 introduces a completely new method of storing its settings,
-	***** please make a WP database backup first (!) *****
+v9+ introduces a completely new method of storing its settings,
+
+	please make a WP database backup first (!)
+
 and then migrate your settings (cforms will guide you!)
 
 = WHAT'S NEW? =
@@ -26,6 +28,7 @@ For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/c
 
 = Localization =
 
+* **NEW: Bahasa Indonesia** \* Author: [Hendry Lee](http://blogbuildingu.com/wordpress-cforms-id)
 * **Chinese, Simplified** \* Author: [Winnie Law (Liu Dongyan)](http://www.translateforyou.cn/cforms-translation/)
 * **Danish** \* Author: [Mads Christian Jensen](http://mads.eu/wp-plugins#cforms)
 * **Dutch** \* Author: [Anja](http://www.werkgroepen.net/wordpress25/vertaald-cforms-ii/)
@@ -38,6 +41,9 @@ For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/c
 * **Russian** \* Author: [Sofia Panchenko](http://www.sonika.ru/blog/wordpress/cforms-rus.htm)
 * **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
 * **Turkish** \* Author: [Resat Diker](http://weblog.resatdiker.com/cforms)
+* **NEW: Ukrainian** \* Author: [Stas Mykhajlyuk](http://kosivart.if.ua/2008/10/02/471/)
+
+
 
 == Installation ==
 

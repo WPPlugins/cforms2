@@ -1,6 +1,6 @@
 <?php
 
-	$file = $_FILES['import'];
+	$file = $_FILES['importall'];
 	$err = '';
 
 	// A successful upload will pass this test. It makes no sense to override this one.
@@ -12,14 +12,14 @@
 			$err = __('File is empty. Please upload something more substantial.', 'cforms');
 
 	// A properly uploaded file will pass this test. There should be no reason to override this one.
-	if (! @ is_uploaded_file( $file['tmp_name'] ) )
+	if (! @is_uploaded_file( $file['tmp_name'] ) )
 			$err = __('Specified file failed upload test.', 'cforms');
 
 	if ( $err <> '' ){
 
 	  echo '<div id="message" class="updated fade"><p>'.__('Error:', 'cforms').' '.$err.'</p></div>';
 
-	} else if( isset($_REQUEST['restorecformsdata']) ) {
+	} else if( isset($_REQUEST['uploadcformsdata']) ) {
 
 		$noDISP = '1'; $no='';
 		if( $_REQUEST['noSub']<>'1' )

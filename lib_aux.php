@@ -9,13 +9,52 @@ $AjaxURL = '';
 $cformsSettings = get_option('cforms_settings');
 
 ### SMPT sever configured?
-$smtpsettings=explode('$#$',$cformsSettings['global']['cforms_smtp']);
+if ( $cformsSettings['global']['cforms_smtp']<>'' )
+	$smtpsettings=explode('$#$',$cformsSettings['global']['cforms_smtp']);
 
 if ( $smtpsettings[0]=='1' ) {
 	if ( file_exists(dirname(__FILE__) . '/phpmailer/class.phpmailer.php') )
 		require_once(dirname(__FILE__) . '/phpmailer/cforms_phpmailer.php');
 	else
 		$smtpsettings[0]=='0';
+}
+
+### make time
+function sec2hms($s){
+	$t='';
+    $h = intval(intval($s) / 3600);
+    $m = intval(($s / 60) % 60);
+    //$s = intval($s % 60);
+     if ($h>0)	$t .= " $h ".__('hour(s)', 'cforms').' &';
+     if ($m>0)	$t .= " $m ".__('minute(s)', 'cforms');
+     return $t;
+}
+
+### make time
+function cf_make_time($t) {
+    $dh = explode(' ',$t);
+    $d  = explode('/',$dh[0]);
+    $h  = explode(':',$dh[1]);
+    return mktime($h[0], $h[1], '0', $d[1], $d[0], $d[2]);
+}
+
+### check time constraints
+function cf_check_time($no) {
+	global $cformsSettings;
+
+    $t1f = $t2f = false;
+
+    if( strlen($cformsSettings['form'.$no]['cforms'.$no.'_startdate']) > 1 )
+        $t1 = cf_make_time(stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_startdate']));
+	else
+    	$t1f=true;
+
+    if( strlen($cformsSettings['form'.$no]['cforms'.$no.'_enddate']) > 1 )
+        $t2 = cf_make_time(stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_enddate']));
+	 else
+     	$t2f=true;
+
+	return ( ($t1f || $t1 <= time()) && ($t2f || $t2 >= time()) )?true:false;
 }
 
 ### prep captcha get call
@@ -119,13 +158,13 @@ function write_tracking_record($no,$field_email){
 }
 
 ### replace standard & custom variables in message/subject text
-function get_current_page(){
+function get_current_page($clean=false){
 	global $Ajaxpid;
 
-	if ( strpos($_SERVER['REQUEST_URI'],'?')>0 )
-		$page = substr( $_SERVER['REQUEST_URI'], 0, strpos($_SERVER['REQUEST_URI'],'?')-1);
-	else
-		$page = $_SERVER['REQUEST_URI'];
+	$page = $_SERVER['REQUEST_URI'];
+
+	if ($clean && strpos($page,'?')>0)
+	        $page = substr( $page, 0, strpos($page,'?'));
 
 	$page = (trim($page)=='' || strpos($page,'lib_ajax.php')!==false )?$_SERVER['HTTP_REFERER']:trim($page); // for ajax
 	return $page;
@@ -134,7 +173,7 @@ function get_current_page(){
 
 ### look for default/system variables
 function check_default_vars($m,$no) {
-		global $subID, $Ajaxpid, $AjaxURL, $post, $wpdb, $wp_db_version;
+		global $subID, $Ajaxpid, $AjaxURL, $post, $wpdb, $wp_db_version, $cformsSettings;
 
 		if ( $_POST['comment_post_ID'.$no] )
 			$pid = $_POST['comment_post_ID'.$no];
@@ -325,25 +364,28 @@ class cformsRSS {
 				$content = '';
 				if( count($entries)>0 ){
 					foreach($entries as $entry){
+			                $entrylink = get_option('siteurl').'/wp-admin/admin.php?page='.$plugindir.'/cforms-database.php&amp;d-id='.$entry->id.'#entry'.$entry->id;
 							$content.= "\t".'<item>'."\n".
 										"\t\t".'<title>'.$entry->email.'</title>'."\n".
-										"\t\t".'<description>'.__('Form submitted on','cforms').' '.$entry->sub_date.($single?'':' via "'.$cformsSettings['form'.$entry->form_id]['cforms'.$entry->form_id.'_fname'].'"').'.</description>'."\n".
-										"\t\t".'<link>'.get_option('siteurl').'wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</link>'."\n".
-										"\t\t".'<guid isPermaLink="false">'.get_option('siteurl').'/wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</guid>'."\n".
+										"\t\t".'<description><![CDATA[ '.__('Form submitted on','cforms').' '.$entry->sub_date.($single?'':' via "'.$cformsSettings['form'.$entry->form_id]['cforms'.$entry->form_id.'_fname'].'"').'. <a href="'.$entrylink.'">'.__('View details','cforms').'</a>.]]></description>'."\n".
+										"\t\t".'<link>'.$entrylink.'</link>'."\n".
+										"\t\t".'<guid isPermaLink="false">'.$entrylink.'</guid>'."\n".
 										"\t\t".'<pubDate>'.mysql2date('D, d M Y H:i:s +0000', $entry->sub_date, false).'</pubDate>'."\n".
-										//'<pubDate><content:encoded><![CDATA['.'XXX'.']]></content:encoded></pubDate>'.
 										"\t".'</item>'."\n";
 					}
 				}
 				else
 					$content = '<item><title>'.__('No entries yet','cforms').'</title><description>'.__('You might want to check back in a little while...','cforms').'</description>'.
 								'<link></link><guid isPermaLink="false"></guid><pubDate>'.gmdate('D, d M Y H:i:s +0000', current_time('timestamp')).'</pubDate></item>';
+
+	header( 'Content-Type: text/xml; charset='.get_option('blog_charset') );
+
 ?>
 <?php echo '<?xml version="1.0" encoding="'.get_option('blog_charset').'"?'.'>'; ?>
 
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-	<title><?php if ($single) echo __('New submissions for &raquo;', 'cforms').' '.$cformsSettings['form'.$no]['cforms'.$no.'_fname']; else _e('All new form submissions', 'cforms'); ?></title>
+	<title><?php if ($single) echo __('New submissions for >>', 'cforms').' '.$cformsSettings['form'.$no]['cforms'.$no.'_fname']; else _e('All new form submissions', 'cforms'); ?></title>
 	<atom:link href="<?php echo get_option('siteurl').'?cformsRSS='.$no.urlencode('$#$').$cformsSettings['form'.$no]['cforms'.$no.'_rsskey']; ?>" rel="self" type="application/rss+xml" />
 	<link><?php echo get_option('siteurl'); ?></link>
 	<description><?php _e('This RSS feed provides you with the most recent form submissions.', 'cforms') ?></description>

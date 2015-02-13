@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-09-29 10:04+0200\n"
+"POT-Creation-Date: 2008-10-21 09:25+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,11 +21,11 @@ msgstr ""
 msgid "Access Denied"
 msgstr ""
 
-#: cforms-css.php:37 lib_functions.php:191
+#: cforms-css.php:37 lib_functions.php:252
 msgid "All cforms data has been erased!"
 msgstr ""
 
-#: cforms-css.php:38 lib_functions.php:192
+#: cforms-css.php:38 lib_functions.php:253
 msgid ""
 "Please go to your <strong>Plugins</strong> tab and either disable the "
 "plugin, or toggle its status (disable/enable) to revive cforms!"
@@ -70,9 +70,9 @@ msgstr ""
 #: cforms-help.php:754 cforms-help.php:798 cforms-help.php:867
 #: cforms-help.php:905 cforms-help.php:982 cforms-help.php:1124
 #: cforms-help.php:1343 cforms-help.php:1353 cforms-options.php:424
-#: cforms-options.php:471 cforms-options.php:544 cforms-options.php:672
-#: cforms-options.php:721 cforms-options.php:736 cforms-options.php:780
-#: cforms-options.php:820 cforms-options.php:860
+#: cforms-options.php:471 cforms-options.php:544 cforms-options.php:712
+#: cforms-options.php:761 cforms-options.php:776 cforms-options.php:820
+#: cforms-options.php:860 cforms-options.php:900
 msgid "top"
 msgstr ""
 
@@ -241,31 +241,35 @@ msgstr ""
 msgid "Page {%1} of"
 msgstr ""
 
-#: cforms-database.php:99 cforms-database.php:108
+#: cforms-database.php:106 cforms-database.php:115
 msgid "Please Confirm"
 msgstr ""
 
-#: cforms-database.php:102
+#: cforms-database.php:109
 msgid "Are you sure you want to delete the record(s)?"
 msgstr ""
 
-#: cforms-database.php:103 cforms-database.php:120 cforms-options.php:896
+#: cforms-database.php:110 cforms-database.php:127 cforms-options.php:936
 msgid "Install"
 msgstr ""
 
-#: cforms-database.php:103 cforms-database.php:120 cforms-options.php:888
-#: cforms-options.php:896
+#: cforms-database.php:110 cforms-database.php:127 cforms-options.php:928
+#: cforms-options.php:936
 msgid "OK"
 msgstr ""
 
-#: cforms-database.php:103 cforms-database.php:120 cforms-options.php:888
-#: cforms-options.php:896 editor.php:177 js\insertdialog.php:78
+#: cforms-database.php:110 cforms-database.php:127 cforms-options.php:928
+#: cforms-options.php:936 editor.php:177 js\insertdialog.php:78
 #: js\insertdialog25.php:80
 msgid "Cancel"
 msgstr ""
 
-#: cforms-database.php:118
+#: cforms-database.php:123
 msgid "Please pick a format!"
+msgstr ""
+
+#: cforms-database.php:125
+msgid "Include field names/header."
 msgstr ""
 
 #: cforms-global-settings.php:43
@@ -330,8 +334,8 @@ msgstr ""
 #: cforms-global-settings.php:513 cforms-global-settings.php:629
 #: cforms-global-settings.php:669 cforms-options.php:223
 #: cforms-options.php:424 cforms-options.php:471 cforms-options.php:544
-#: cforms-options.php:672 cforms-options.php:736 cforms-options.php:780
-#: cforms-options.php:820 cforms-options.php:860
+#: cforms-options.php:712 cforms-options.php:776 cforms-options.php:820
+#: cforms-options.php:860 cforms-options.php:900
 msgid "Update Settings &raquo;"
 msgstr ""
 
@@ -344,9 +348,9 @@ msgstr ""
 #: cforms-help.php:87 cforms-help.php:867 cforms-help.php:905
 #: cforms-help.php:982 cforms-help.php:1124 cforms-help.php:1343
 #: cforms-help.php:1353 cforms-options.php:424 cforms-options.php:471
-#: cforms-options.php:544 cforms-options.php:672 cforms-options.php:721
-#: cforms-options.php:736 cforms-options.php:780 cforms-options.php:820
-#: cforms-options.php:860
+#: cforms-options.php:544 cforms-options.php:712 cforms-options.php:761
+#: cforms-options.php:776 cforms-options.php:820 cforms-options.php:860
+#: cforms-options.php:900
 msgid "Expand/Collapse"
 msgstr ""
 
@@ -851,19 +855,19 @@ msgstr ""
 msgid "Enables an RSS feed to track all new submissions across all forms."
 msgstr ""
 
-#: cforms-global-settings.php:697 cforms-options.php:654
+#: cforms-global-settings.php:697 cforms-options.php:694
 msgid "RSS entries"
 msgstr ""
 
-#: cforms-global-settings.php:701 cforms-options.php:658
+#: cforms-global-settings.php:701 cforms-options.php:698
 msgid "RSS Feed Security Key"
 msgstr ""
 
-#: cforms-global-settings.php:704 cforms-options.php:661
+#: cforms-global-settings.php:704 cforms-options.php:701
 msgid "Reset RSS Key"
 msgstr ""
 
-#: cforms-global-settings.php:705 cforms-options.php:662
+#: cforms-global-settings.php:705 cforms-options.php:702
 msgid "The complete RSS URL &raquo;"
 msgstr ""
 
@@ -1121,7 +1125,7 @@ msgstr ""
 
 #: cforms-help.php:83 cforms-help.php:408 cforms-help.php:605
 #: cforms-help.php:893 cforms-help.php:1285 cforms-help.php:1311
-#: cforms-options.php:592 cforms-options.php:713
+#: cforms-options.php:592 cforms-options.php:753
 msgid "Note:"
 msgstr ""
 
@@ -1939,7 +1943,7 @@ msgstr ""
 msgid "Other comment plugins?"
 msgstr ""
 
-#: cforms-help.php:738 cforms-options.php:853
+#: cforms-help.php:738 cforms-options.php:893
 msgid "cforms' WP comment feature supports the following comment plugins:"
 msgstr ""
 
@@ -2326,7 +2330,7 @@ msgstr ""
 msgid "Date picker field"
 msgstr ""
 
-#: cforms-help.php:1022 cforms-options.php:820
+#: cforms-help.php:1022 cforms-options.php:860
 msgid "WP Comment Feature"
 msgstr ""
 
@@ -2799,6 +2803,10 @@ msgid "This will delete the current form - no warning!"
 msgstr ""
 
 #: cforms-options.php:196
+msgid "This will delete the current form!"
+msgstr ""
+
+#: cforms-options.php:196
 msgid "Delete THIS Form(!)"
 msgstr ""
 
@@ -3259,9 +3267,9 @@ msgstr ""
 msgid "Subject admin email"
 msgstr ""
 
-#: cforms-options.php:566 cforms-options.php:682 cforms-options.php:703
-#: cforms-options.php:728 cforms-options.php:753 cforms-options.php:759
-#: cforms-options.php:770
+#: cforms-options.php:566 cforms-options.php:722 cforms-options.php:743
+#: cforms-options.php:768 cforms-options.php:793 cforms-options.php:799
+#: cforms-options.php:810
 #, php-format
 msgid "<a href=\"%s\" %s>Variables</a> allowed."
 msgstr ""
@@ -3274,8 +3282,8 @@ msgstr ""
 msgid "Use custom input<br />field NAMES &amp; ID's"
 msgstr ""
 
-#: cforms-options.php:580 cforms-options.php:587 cforms-options.php:639
-#: cforms-options.php:745 cforms-options.php:808
+#: cforms-options.php:580 cforms-options.php:587 cforms-options.php:679
+#: cforms-options.php:785 cforms-options.php:848
 msgid "Please read note &raquo;"
 msgstr ""
 
@@ -3317,47 +3325,75 @@ msgid ""
 "strong>] (tracking must be enabled!)"
 msgstr ""
 
-#: cforms-options.php:605
+#: cforms-options.php:603
+msgid "Start Date"
+msgstr ""
+
+#: cforms-options.php:607 cforms-options.php:628
+msgid "Time entry."
+msgstr ""
+
+#: cforms-options.php:614
+msgid "The form will be available in "
+msgstr ""
+
+#: cforms-options.php:616
+msgid "The form is available now."
+msgstr ""
+
+#: cforms-options.php:624
+msgid "End Date"
+msgstr ""
+
+#: cforms-options.php:633
+msgid "The form will be available for another "
+msgstr ""
+
+#: cforms-options.php:635
+msgid "The form is not available anymore."
+msgstr ""
+
+#: cforms-options.php:644
 msgid "Limit text"
 msgstr ""
 
-#: cforms-options.php:615
+#: cforms-options.php:655
 msgid "<strong>Redirect</strong><br />options:"
 msgstr ""
 
-#: cforms-options.php:617
+#: cforms-options.php:657
 msgid "Disabled (default setting)"
 msgstr ""
 
-#: cforms-options.php:618
+#: cforms-options.php:658
 msgid "Hide form after successful submission"
 msgstr ""
 
-#: cforms-options.php:619
+#: cforms-options.php:659
 msgid "Enable alternative success page (redirect)"
 msgstr ""
 
-#: cforms-options.php:627
+#: cforms-options.php:667
 msgid "Don't reset fields"
 msgstr ""
 
-#: cforms-options.php:629
+#: cforms-options.php:669
 msgid "Re-display user input after form submission."
 msgstr ""
 
-#: cforms-options.php:629
+#: cforms-options.php:669
 msgid "(currently not available for Ajax submissions)"
 msgstr ""
 
-#: cforms-options.php:636
+#: cforms-options.php:676
 msgid "<strong>Send form data</strong><br /> to an alternative page:"
 msgstr ""
 
-#: cforms-options.php:638
+#: cforms-options.php:678
 msgid "Enable alternative form action!"
 msgstr ""
 
-#: cforms-options.php:643
+#: cforms-options.php:683
 msgid ""
 "If you enable an alternative <strong>form action</strong> you <u>will loose "
 "any cforms application logic</u> (spam security, field validation, DB "
@@ -3366,26 +3402,26 @@ msgid ""
 "turn cforms into a front-end only, a \"form builder\" so to speak."
 msgstr ""
 
-#: cforms-options.php:648
+#: cforms-options.php:688
 msgid "Enable RSS"
 msgstr ""
 
-#: cforms-options.php:649
+#: cforms-options.php:689
 msgid "Enables an RSS feed to track new submissions."
 msgstr ""
 
-#: cforms-options.php:672
+#: cforms-options.php:712
 msgid "Admin Email Message Options"
 msgstr ""
 
-#: cforms-options.php:675
+#: cforms-options.php:715
 msgid ""
 "Generally, emails sent to the admin and the submitting user can be both in "
 "plain text and HTML. The TXT part <strong>is required</strong>, HTML is "
 "<strong>optional</strong>."
 msgstr ""
 
-#: cforms-options.php:676
+#: cforms-options.php:716
 #, php-format
 msgid ""
 "Below you'll find the settings for both the <strong>TXT part</strong> of the "
@@ -3396,42 +3432,42 @@ msgid ""
 "message examples!)."
 msgstr ""
 
-#: cforms-options.php:679
+#: cforms-options.php:719
 msgid "<strong>Admin TEXT message</strong><br />(Header)"
 msgstr ""
 
-#: cforms-options.php:686 cforms-options.php:707
+#: cforms-options.php:726 cforms-options.php:747
 msgid "(Footer)"
 msgstr ""
 
-#: cforms-options.php:687
+#: cforms-options.php:727
 msgid "<strong>Include</strong>  user input at the bottom of the admin email"
 msgstr ""
 
-#: cforms-options.php:691
+#: cforms-options.php:731
 msgid ""
 "(# characters) : spacing between labels &amp; data, for plain txt version "
 "only"
 msgstr ""
 
-#: cforms-options.php:695 cforms-options.php:763
+#: cforms-options.php:735 cforms-options.php:803
 msgid "Enable HTML"
 msgstr ""
 
-#: cforms-options.php:700
+#: cforms-options.php:740
 msgid "<strong>Admin HTML message</strong><br />(Header)"
 msgstr ""
 
-#: cforms-options.php:709
+#: cforms-options.php:749
 msgid "<strong>Include</strong> user input at the bottom of the admin email"
 msgstr ""
 
-#: cforms-options.php:711
+#: cforms-options.php:751
 msgid ""
 "'Don't like the default (blue) form data block in your admin email?  &raquo;"
 msgstr ""
 
-#: cforms-options.php:713
+#: cforms-options.php:753
 msgid ""
 "To avoid sending ALL of the submitted user data (especially for very long "
 "forms) to the form admin simply <strong>uncheck</strong> \"<em>Include user "
@@ -3439,26 +3475,26 @@ msgid ""
 "the use of <strong>custom variables</strong>."
 msgstr ""
 
-#: cforms-options.php:721
+#: cforms-options.php:761
 msgid "CC Settings"
 msgstr ""
 
-#: cforms-options.php:724
+#: cforms-options.php:764
 msgid ""
 "This is the subject of the CC email that goes out the user submitting the "
 "form and as such requires the <strong>CC:</strong> field in your form "
 "definition above."
 msgstr ""
 
-#: cforms-options.php:727
+#: cforms-options.php:767
 msgid "Subject CC"
 msgstr ""
 
-#: cforms-options.php:736
+#: cforms-options.php:776
 msgid "Auto Confirmation"
 msgstr ""
 
-#: cforms-options.php:739
+#: cforms-options.php:779
 msgid ""
 "These settings apply to an auto response/confirmation sent to the visitor. "
 "If enabled AND your form contains a \"<code>CC me</code>\" field "
@@ -3466,11 +3502,11 @@ msgid ""
 "sent!"
 msgstr ""
 
-#: cforms-options.php:744
+#: cforms-options.php:784
 msgid "Activate auto confirmation"
 msgstr ""
 
-#: cforms-options.php:747
+#: cforms-options.php:787
 msgid ""
 "For the <em>auto confirmation</em> feature to work, make sure to mark at "
 "least one field <code>Email</code>, otherwise <strong>NO</strong> auto "
@@ -3478,81 +3514,81 @@ msgid ""
 "\", only the first in the list will receive a notification."
 msgstr ""
 
-#: cforms-options.php:752
+#: cforms-options.php:792
 msgid "Subject auto confirmation"
 msgstr ""
 
-#: cforms-options.php:756
+#: cforms-options.php:796
 msgid "TEXT message"
 msgstr ""
 
-#: cforms-options.php:767
+#: cforms-options.php:807
 msgid "HTML message"
 msgstr ""
 
-#: cforms-options.php:780
+#: cforms-options.php:820
 msgid "Tell-A-Friend Form Support"
 msgstr ""
 
-#: cforms-options.php:780
+#: cforms-options.php:820
 #, php-format
 msgid ""
 "BEFORE turning on this feature, please see the Help section for <a href=\"%s"
 "\" %s>more details.</a>"
 msgstr ""
 
-#: cforms-options.php:785
+#: cforms-options.php:825
 msgid "posts and pages processed and tell-a-friend <strong>enabled</strong>."
 msgstr ""
 
-#: cforms-options.php:787
+#: cforms-options.php:827
 msgid ""
 "All posts &amp; pages processed and tell-a-friend <strong>disabled</strong>."
 msgstr ""
 
-#: cforms-options.php:790
+#: cforms-options.php:830
 msgid ""
 "If enabled, new field types will be made available to cover tell-a-friend "
 "requirements."
 msgstr ""
 
-#: cforms-options.php:794
+#: cforms-options.php:834
 msgid "Enable Tell-A-Friend"
 msgstr ""
 
-#: cforms-options.php:800
+#: cforms-options.php:840
 msgid "T-A-F enable <strong>new posts/pages</strong> by default"
 msgstr ""
 
-#: cforms-options.php:804
+#: cforms-options.php:844
 msgid "<strong>Batch T-A-F dis-/enable</strong><br />all your previous posts."
 msgstr ""
 
-#: cforms-options.php:806
+#: cforms-options.php:846
 msgid "This will add a T-A-F custom field per post/page."
 msgstr ""
 
-#: cforms-options.php:806
+#: cforms-options.php:846
 msgid "Enable all"
 msgstr ""
 
-#: cforms-options.php:806
+#: cforms-options.php:846
 msgid "Do you really want to enable all previous posts and pages for T-A-F?"
 msgstr ""
 
-#: cforms-options.php:807
+#: cforms-options.php:847
 msgid "This will remove the T-A-F custom field on all posts/pages."
 msgstr ""
 
-#: cforms-options.php:807
+#: cforms-options.php:847
 msgid "Disable all"
 msgstr ""
 
-#: cforms-options.php:807
+#: cforms-options.php:847
 msgid "Do you really want to disable all previous posts and pages for T-A-F?"
 msgstr ""
 
-#: cforms-options.php:810
+#: cforms-options.php:850
 msgid ""
 "You will find a <strong>cforms Tell-A-Friend</strong> checkbox on your "
 "<strong>admin/edit page</strong> (typically under \"Post/Author\")! <br /"
@@ -3560,7 +3596,7 @@ msgid ""
 "page."
 msgstr ""
 
-#: cforms-options.php:824
+#: cforms-options.php:864
 msgid ""
 "cforms can be used to replace your <em>default Wordpress comment form</em> "
 "(on posts &amp; pages), allowing your readers to either <strong>comment on "
@@ -3568,7 +3604,7 @@ msgid ""
 "strong>!"
 msgstr ""
 
-#: cforms-options.php:825
+#: cforms-options.php:865
 #, php-format
 msgid ""
 "There will be additional, comment specific <em>input field types</em> "
@@ -3576,28 +3612,28 @@ msgid ""
 "comment form preset</em>. <a href=\"%s\" %s>Configuration details.</a>"
 msgstr ""
 
-#: cforms-options.php:828
+#: cforms-options.php:868
 msgid "WP comment form"
 msgstr ""
 
-#: cforms-options.php:829
+#: cforms-options.php:869
 msgid ""
 "Enable this form to optionally (user determined) act as a WP comment form"
 msgstr ""
 
-#: cforms-options.php:832
+#: cforms-options.php:872
 msgid "Comment notification"
 msgstr ""
 
-#: cforms-options.php:833
+#: cforms-options.php:873
 msgid "Extra comment notification (check your autoresponder setting, too!)"
 msgstr ""
 
-#: cforms-options.php:836
+#: cforms-options.php:876
 msgid "<em>Tell a friend</em> or <em>WP comment</em>? &raquo;"
 msgstr ""
 
-#: cforms-options.php:839
+#: cforms-options.php:879
 #, php-format
 msgid ""
 "This feature and T-A-F (above) are mutually exclusive. If you need both "
@@ -3605,11 +3641,11 @@ msgid ""
 "s\" %s>help section</a> on proper use."
 msgstr ""
 
-#: cforms-options.php:842
+#: cforms-options.php:882
 msgid "Important additional configuration requirements &raquo;"
 msgstr ""
 
-#: cforms-options.php:845
+#: cforms-options.php:885
 #, php-format
 msgid ""
 "Please see the extended <a href=\"%s\" %s>WP comment options under "
@@ -3619,50 +3655,57 @@ msgid ""
 "want to thank the user for his/her comment ;-) !"
 msgstr ""
 
-#: cforms-options.php:860
+#: cforms-options.php:900
 msgid "3rd Party Read-Notification Support"
 msgstr ""
 
-#: cforms-options.php:863
+#: cforms-options.php:903
 #, php-format
 msgid ""
 "If you'd like to utilize 3rd party email tracking such as %s or %s, add the "
 "respective suffix (e.g.: %s) here:"
 msgstr ""
 
-#: cforms-options.php:866
+#: cforms-options.php:906
 msgid "Suffix for email tracking"
 msgstr ""
 
-#: cforms-options.php:885
+#: cforms-options.php:925
 msgid "Input Field Settings"
 msgstr ""
 
-#: cforms-options.php:892
+#: cforms-options.php:932
 msgid "cforms out-of-the-box-form repository"
 msgstr ""
 
-#: cforms.php:499
+#: cforms.php:74
+#, php-format
+msgid ""
+"Please go to the <a href=\"%s\">cforms admin page</a> and run the update "
+"process."
+msgstr ""
+
+#: cforms.php:500
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:1074 cforms.php:1080
+#: cforms.php:1075 cforms.php:1081
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:1085
+#: cforms.php:1086
 msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: cforms.php:1130
+#: cforms.php:1131
 msgid "Add cforms default form"
 msgstr ""
 
-#: cforms.php:1130
+#: cforms.php:1131
 msgid "Add form"
 msgstr ""
 
-#: cforms.php:1185
+#: cforms.php:1187
 msgid "Latest version available:"
 msgstr ""
 
@@ -3816,39 +3859,51 @@ msgid ""
 "\"August\",\"September\",\"October\",\"November\",\"December\""
 msgstr ""
 
-#: lib_ajax.php:291 lib_nonajax.php:208
+#: lib_ajax.php:291 lib_nonajax.php:209
 msgid "Q&A"
 msgstr ""
 
-#: lib_ajax.php:583 lib_nonajax.php:556
+#: lib_ajax.php:587 lib_nonajax.php:541
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: lib_ajax.php:611 lib_nonajax.php:570
+#: lib_ajax.php:618 lib_nonajax.php:560
 msgid "Error occurred while sending the message: "
 msgstr ""
 
-#: lib_aux.php:330
+#: lib_aux.php:28
+msgid "hour(s)"
+msgstr ""
+
+#: lib_aux.php:29
+msgid "minute(s)"
+msgstr ""
+
+#: lib_aux.php:370
 msgid "Form submitted on"
 msgstr ""
 
-#: lib_aux.php:339 lib_dashboard.php:38
+#: lib_aux.php:370
+msgid "View details"
+msgstr ""
+
+#: lib_aux.php:378 lib_dashboard.php:38
 msgid "No entries yet"
 msgstr ""
 
-#: lib_aux.php:339
+#: lib_aux.php:378
 msgid "You might want to check back in a little while..."
 msgstr ""
 
-#: lib_aux.php:346
-msgid "New submissions for &raquo;"
+#: lib_aux.php:388
+msgid "New submissions for >>"
 msgstr ""
 
-#: lib_aux.php:346
+#: lib_aux.php:388
 msgid "All new form submissions"
 msgstr ""
 
-#: lib_aux.php:349
+#: lib_aux.php:391
 msgid "This RSS feed provides you with the most recent form submissions."
 msgstr ""
 
@@ -3879,28 +3934,32 @@ msgstr ""
 #: lib_functions.php:155
 msgid ""
 "It appears that cforms was not able to create <strong>abspath.php</strong> "
-"in your cforms plugin folder. Please check file/folder permissions and "
-"<strong>re-activate</strong> cforms."
+"in your cforms plugin folder. Please check file/folder permissions (plugins/"
+"cforms), then <strong>re-activate</strong> cforms."
 msgstr ""
 
 #: lib_functions.php:157
 msgid ""
-"If the problem persists, please create abspath.php manually with the "
-"following content:"
+"If the problem persists, please create a file (using your preferred text "
+"editor) manually with the following content:"
 msgstr ""
 
-#: lib_functions.php:176
+#: lib_functions.php:159
+msgid "Save the file as abspath.php and ftp to your cforms folder."
+msgstr ""
+
+#: lib_functions.php:237
 #, php-format
 msgid "For more information and support, visit the %s support forum %s. "
 msgstr ""
 
-#: lib_functions.php:177
+#: lib_functions.php:238
 msgid ""
 "Translation provided by Oliver Seidel, for updates <a href=\"http://"
 "deliciousdays.com/cforms-plugin\">check here.</a>"
 msgstr ""
 
-#: lib_functions.php:193
+#: lib_functions.php:254
 msgid ""
 "In case disabling/enabling doesn't seem to properly set the plugin defaults, "
 "try login out and back in and <strong>don't select the checkbox for "
@@ -3919,11 +3978,11 @@ msgstr ""
 msgid "A new form with default fields has been added."
 msgstr ""
 
-#: lib_options_del.php:89
+#: lib_options_del.php:33
 msgid "Form deleted"
 msgstr ""
 
-#: lib_options_dup.php:70
+#: lib_options_dup.php:72
 msgid "The form has been duplicated, you're now working on the copy."
 msgstr ""
 
@@ -4033,7 +4092,7 @@ msgstr ""
 msgid "</span>"
 msgstr ""
 
-#: lib_options_sub.php:177
+#: lib_options_sub.php:186
 msgid "Form settings updated."
 msgstr ""
 
@@ -4201,47 +4260,47 @@ msgstr ""
 msgid "Entry successfully removed"
 msgstr ""
 
-#: js\include\lib_database_dlentries.php:129
+#: js\include\lib_database_dlentries.php:148
 msgid "Form"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:91
+#: js\include\lib_database_getentries.php:94
 msgid "Form:"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:92
+#: js\include\lib_database_getentries.php:95
 msgid "delete this entry"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:93
+#: js\include\lib_database_getentries.php:96
 msgid "close this entry"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:116
+#: js\include\lib_database_getentries.php:119
 msgid "Attached file:"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:118
+#: js\include\lib_database_getentries.php:121
 msgid "-"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:126
+#: js\include\lib_database_getentries.php:129
 msgid "Submitted via page"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:130
+#: js\include\lib_database_getentries.php:133
 msgid "IP address"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:131
+#: js\include\lib_database_getentries.php:134
 msgid "IP Lookup"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:141
+#: js\include\lib_database_getentries.php:144
 msgid "edit this field"
 msgstr ""
 
-#: js\include\lib_database_getentries.php:150
+#: js\include\lib_database_getentries.php:153
 msgid "Sorry, data not found. Please refresh your data table."
 msgstr ""
 

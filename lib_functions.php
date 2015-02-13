@@ -152,10 +152,11 @@ function abspath_check() {
 	global $cformsSettings;
 	if ( !file_exists( dirname(__FILE__).$cformsSettings['global']['cforms_IIS'].'abspath.php' ) ){
     	echo '<div class="updated fade"><p>'.
-        	__('It appears that cforms was not able to create <strong>abspath.php</strong> in your cforms plugin folder. Please check file/folder permissions and <strong>re-activate</strong> cforms.', 'cforms').
+        	__('It appears that cforms was not able to create <strong>abspath.php</strong> in your cforms plugin folder. Please check file/folder permissions (plugins/cforms), then <strong>re-activate</strong> cforms.', 'cforms').
             '</p><p>'.
-            __('If the problem persists, please create abspath.php manually with the following content:', 'cforms').
-            '<br/><code>&lt;?php $abspath = \''.ABSPATH.'\'; ?&gt;</code></p></div>';
+            __('If the problem persists, please create a file (using your preferred text editor) manually with the following content:', 'cforms').
+            '<p><code>&lt;?php $abspath = \''.ABSPATH.'\'; ?&gt;</code></p>'.
+            '<p>'.__('Save the file as abspath.php and ftp to your cforms folder.', 'cforms').'</p></div>';
         }
 }
 
@@ -166,6 +167,66 @@ function cforms_options_page_style() {
 			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/jquery.js"></script>' . "\n" .
 			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/interface.js"></script>' . "\n".
 			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/cformsadmin.js"></script>' . "\n";
+
+	### global settings
+	$request_uri = get_request_uri();
+	if ( strpos($request_uri,'cforms-options')!==false ){
+		echo '<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/cformsadmincal.js"></script>' .
+			 '<link rel="stylesheet" type="text/css" href="' . $cformsSettings['global']['cforms_root'] . '/styling/calendar.css" />' . "\n";
+
+        echo '<script type="text/javascript">'."\n".
+             "\t".'Date.dayNames = ['.stripslashes($cformsSettings['global']['cforms_dp_days']).'];'."\n".
+             "\t".'Date.abbrDayNames = ['.stripslashes($cformsSettings['global']['cforms_dp_days']).'];'."\n".
+             "\t".'Date.monthNames = ['.stripslashes($cformsSettings['global']['cforms_dp_months']).'];'."\n".
+             "\t".'Date.abbrMonthNames = ['.stripslashes($cformsSettings['global']['cforms_dp_months']).'];'."\n".
+             "\t".'Date.firstDayOfWeek = 0;'."\n".
+             "\t".''."\n".
+             "\t".'Date.fullYearStart = "20";'."\n".
+             "\t".'cforms.dpText = { TEXT_PREV_YEAR:"'.stripslashes($nav[0]).'",'. ### Previous year
+             'TEXT_PREV_MONTH:"'.stripslashes($nav[1]).'",'.
+             'TEXT_NEXT_YEAR:"'.stripslashes($nav[2]).'",'.
+             'TEXT_NEXT_MONTH:"'.stripslashes($nav[3]).'",'.
+             'TEXT_CLOSE:"'.stripslashes($nav[4]).'",'.
+             'TEXT_CHOOSE_DATE:"'.stripslashes($nav[5]).'",'.
+             'ROOT:"'.$cformsSettings['global']['cforms_root'].'"};'."\n";
+?>
+	cforms(function() {
+
+    cforms(".cf_timebutt1").clockpick({military:true, layout:'horizontal', starthour : 0,endhour : 23,showminutes : true, valuefield : 'cforms_starttime' });
+    cforms(".cf_timebutt2").clockpick({military:true, layout:'horizontal', starthour : 0,endhour : 23,showminutes : true, valuefield : 'cforms_endtime' });
+
+	Date.format = "dd/mm/yyyy";
+	cforms(".cf_date").datePicker( );
+
+	cforms('#cforms_startdate').bind(
+	    'dpClosed',
+	    function(e, selectedDates)
+	    {
+	        var d = selectedDates[0];
+	        if (d) {
+	            d = new Date(d);
+	            cforms('#cforms_enddate').dpSetStartDate(d.asString());
+	        }
+	    }
+	);
+	cforms('#cforms_enddate').bind(
+	    'dpClosed',
+	    function(e, selectedDates)
+	    {
+	        var d = selectedDates[0];
+	        if (d) {
+	            d = new Date(d);
+	            cforms('#cforms_startdate').dpSetEndDate(d.asString());
+	        }
+	    }
+	);
+
+	});
+
+<?php
+	echo  "\n".'</script>'."\n";
+    }
+
 }
 
 ### footer unbder all options pages

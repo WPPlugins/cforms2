@@ -4,43 +4,44 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 9.0
+Version: 9.1
 Author URI: http://www.deliciousdays.com
 */
 
 /*
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v9.0
+WHAT's NEW in cformsII - v9.1
 
 README:
-v9.0 introduces a completely new method of storing its settings, please make a WP
-database backup first (!) and then migrate your settings (cforms will guide you!)
+v9.0 introduces a completely new method of storing its settings,
+	***** please make a WP database backup first (!) *****
+and then migrate your settings (cforms will guide you!)
 
-*) feature: API function: get_cforms_entries( $fname, $from, $to, $sort, $limit )
-   (see HELP for further info: "APIs...")
-*) feature: optionally redisplay user input after form submission (non Ajax mode only)
-*) feature: complete cforms backup option (see under "global settings")
-*) feature: enhanced support for WP_CONTENT_DIR, WP_CONTENT_URL, WP_PLUGIN_DIR, WP_PLUGIN_URL, PLUGINDIR
-*) feature: supports now 'check-box-activation' in "plugins" (no more "all data erased error")
+*) feature: timing of forms: added start and end date for forms availability
+*) feature: optionally include field names/header info when downloading data sets (CSV, TAB, XML)
+*) feature: new custom function to control application logic during run-time
+	my_cforms_logic() filter function, see my-functions.php
+	for now only page redirection is being supported, more to come in the future
+*) feature: revamped the code driving the deletion of forms (allowing also allowing the first form to be deleted)
 
-*) bugfix: installing the preset would add unwanted carriage returns (would break cforms Backup feature)
-*) bugfix: fixed widget/sidebar form display (if more than the default form was displayed)
-*) bugfix: fixed checkbox 'false' text addition if set to be not selected
-*) bugfix: form name filter on tracking page would only return results for one form
-*) bugfix: several minor bugfixes re: tracking page (filter + view, delete & download)
+*) bugfix: PHPMailer support for attachments (couldn't attach files to email)
+*) bugfix: "Cannot use string offset as an array in lib_aux.php on line 12"
+*) bugfix: minor bug in rendering nonAjax action path in form tag
+*) bugfix: fixed paging on the tracking page
+*) bugfix: fixed issue with cforms WP comment feature and additional fields (on top of
+	the default comment fields) not showing up in notification email
+*) bugfix: fixed CC:me field bug (for Ajax submission)
+*) bugfix: form submission tracking : fixed dashboard & RSS link to actual form details
+*) bugfix: fixed RSS support (mime types and general compatiblity issues)
+*) bugfix: JS bug could have caused hiccups when refreshing CAPTCHA image
+*) bugfix: fixed restore bug "Error: Specified file failed upload test."
 
-*) other: my-functions.php can now be moved to the /cforms-custom/ folder
-*) other: data tracking page: made trash can icon(s) more obvious, added close button
-*) other: upload field: file extensions are case insensitive now!
-*) other: upload field: spaces in file names are now converted to _
-*) other: fixed a Javascript related security concern
-*) other: revamped form backup file (not compatible with pre v9.0 versions!)
-*) other: fixed GMAIL support for admin message layout
-*) other: tracking page layout more fluid (CSS: Show->Submissions)
+*) other: added delete warning when deleting a form
+*) other: line breaks (CRs) in nonAjax confirmation msg are now translated to <br/>
 
 */
-$localversion = '9.0';
+$localversion = '9.1';
 load_plugin_textdomain('cforms');
 
 ### db settings
@@ -70,6 +71,7 @@ function start_cforms_session() {
 
 
 ### do a couple of things necessary as part of plugin activation
+$dummy = __('Please go to the <a href="%s">cforms admin page</a> and run the update process.', 'cforms');
 add_action('admin_notices', create_function('', 'global $plugindir, $cformsSettings; if ($cformsSettings[\'global\'][\'update\']) echo \'<div class="error"><p><strong>\' . sprintf( __(\'Please go to the <a href="%s">cforms admin page</a> and run the update process.\', \'cforms\') ,\'admin.php?page=\'.$plugindir.\'/cforms-global-settings.php\') . \'</strong></p></div>\';') );
 register_activation_hook( __FILE__, 'cforms_activate' );
 function cforms_activate() {
@@ -163,11 +165,10 @@ function cforms($args = '',$no = '') {
  	} else if ( substr($cformsSettings['form'.$no]['cforms'.$no.'_showpos'],1,1)=='y' )
 		$actiontarget = 'b';
 
-
 	### redirect == 2 : hide form?    || or if max entries reached!
 	if ( ($cformsSettings['form'.$no]['cforms'.$no.'_redirect']==2 && isset($_REQUEST['sendbutton'.$no]) && $all_valid) )
 		return $content;
-	else if ( $cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)==0 ){
+	else if ( ($cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)<=0) || !cf_check_time($no) ){
 
 		if ( $cflimit == "reached" )
 			return stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_limittxt']);
@@ -185,7 +186,7 @@ function cforms($args = '',$no = '') {
 	else if( substr($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'],0,1)=='2' )
 		$action = $cforms_root . '/lib_WPcomment.php'; ### re-route and use WP comment processing
  	else
-		$action = get_current_page() . '#usermessage'. $no . $actiontarget;
+		$action = get_current_page(false) . '#usermessage'. $no . $actiontarget;
 
 	$content .= $ntt . '<form enctype="multipart/form-data" action="' . $action . '" method="post" class="cform" id="cforms'.$no.'form">' . $nl;
 
@@ -1137,6 +1138,7 @@ function get_cforms_submission_left($no='') {
 
 	if ( $no==0 || $no==1 ) $no='';
 	$max   = (int)$cformsSettings['form'.$no]['cforms'.$no.'_maxentries'];
+
 	if( $max == '' || $cformsSettings['global']['cforms_database']=='0' )
 		return -1;
 

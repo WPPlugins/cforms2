@@ -6,33 +6,62 @@
 // my_cforms_filter() : after validation, before processing (nonAJAX)
 // my_cforms_ajax_filter() : after validation, before processing (AJAX)
 
-// un-comment if you require custom processing and modify the below examples 
+// un-comment if you require custom processing and modify the below examples
 // to meet your requirements
 
 /*
 
+
 //
-// Your custom user data input filter 
+// Your custom application logic
+//
+// Settings supported for now: "redirection"
+//
+function my_cforms_logic($cformsdata,$oldvalue,$setting) {
+
+	// example: changes redirection address based on user input field
+
+    if ( $setting == "redirection" ){
+
+		// note: '$$$mypick' references the ID of the HTML element and has been assigned
+        // to the drop down field in the form configuration, with [id:mypick] !
+
+		$userfield = $cformsdata['data'][$cformsdata['data']['$$$mypick']];
+
+		if ( $userfield == 'abc' )
+	        return 'http://my.new.url.com';
+
+		if ( $userfield == 'def' )
+	        return 'http://my.other.url.com';
+	}
+
+	return $oldvalue;
+}
+
+
+
+//
+// Your custom user data input filter
 //
 function my_cforms_action($cformsdata) {
 
 	// Extract Data
-	// Note: $formID = '' (empty) for the first form! 
-	
-	$formID = $cformsdata['id'];      
+	// Note: $formID = '' (empty) for the first form!
+
+	$formID = $cformsdata['id'];
 	$form   = $cformsdata['data'];
-	
-	// triggers on your third form 
+
+	// triggers on your third form
 	if ( $formID == '3' ) {
-	
+
 		// Do something with the data or not, up to you
 		$form['Your Name'] = 'Mr./Mrs. '.$form['Your Name'];
-				
+
 	}
 
 	// Send to 3d party or do something else
-	@mail('your@email.com', 'cforms my_action test', print_r($form,1), 'From: your@blog.com');	
-	
+	@mail('your@email.com', 'cforms my_action test', print_r($form,1), 'From: your@blog.com');
+
 }
 
 
@@ -42,18 +71,18 @@ function my_cforms_action($cformsdata) {
 //
 function my_cforms_filter($POSTdata) {
 
-	// triggers on your third form 
+	// triggers on your third form
 	if ( isset($POSTdata['sendbutton3']) ) {
 
 			// do something with field name 'cf3_field_3'
 			// (! check you HTML source to properly reference your form fields !)
 			$POSTdata['cf3_field_3'] = 'Mr./Mrs. '.$POSTdata['cf3_field_3'];
-	
-			// perhaps send an email or do somethign different			
-			@mail('your@email.com', 'cforms my_filter_nonAjax test', 'Form data array (nonAjax):'.print_r($POSTdata,1), 'From: your@blog.com');	
-	}		
+
+			// perhaps send an email or do somethign different
+			@mail('your@email.com', 'cforms my_filter_nonAjax test', 'Form data array (nonAjax):'.print_r($POSTdata,1), 'From: your@blog.com');
+	}
 	return $POSTdata;
-	
+
 }
 
 
@@ -63,21 +92,21 @@ function my_cforms_filter($POSTdata) {
 //
 function my_cforms_ajax_filter($params) {
 
-	// triggers on your third form 
+	// triggers on your third form
 	if ( $params['id']=='3' ) {
 
 			// do something with field #1
 			// (! for ajax, all form fields are counted sequentially! !)
 			$params['field_1'] = 'Mr./Mrs. '.$params['field_1'];
-	
-			// perhaps send an email or do somethign different			
-			@mail('your@email.com', 'cforms my_filter_Ajax test', 'Form data array (Ajax):'.print_r($params,1), 'From: your@blog.com');	
+
+			// perhaps send an email or do somethign different
+			@mail('your@email.com', 'cforms my_filter_Ajax test', 'Form data array (Ajax):'.print_r($params,1), 'From: your@blog.com');
 
 	}
 	return $params;
-	
+
 }
 
 */
-	
+
 ?>

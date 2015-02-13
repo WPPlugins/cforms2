@@ -37,7 +37,7 @@ if(isset($_REQUEST['addbutton'])){
 } elseif( isset($_REQUEST['uploadcformsdata']) ) {
 	require_once(dirname(__FILE__) . '/lib_options_up.php');
 
-} elseif(isset($_REQUEST['delbutton']) && $FORMCOUNT>1 && $_REQUEST['no']<>'1') {
+} elseif(isset($_REQUEST['delbutton']) && $FORMCOUNT>1) {
 	require_once(dirname(__FILE__) . '/lib_options_del.php');
 
 } else {
@@ -192,8 +192,8 @@ abspath_check();
 					<input class="allbuttons addbutton" type="submit" name="addbutton" title="<?php _e('adds a new form with default values', 'cforms'); ?>" value="<?php _e('Add New Form', 'cforms'); ?>"/>&nbsp;&nbsp;
 			    	<input class="allbuttons dupbutton" type="submit" name="dupbutton" title="<?php _e('clones the current form', 'cforms'); ?>" value="<?php _e('Duplicate This Form', 'cforms'); ?>"/>
 			    	<?php
-			      if ( (int)$noDISP > 1)
-			        echo '<input class="allbuttons deleteall" title="'.__('This will delete the current form - no warning!', 'cforms').'" type="submit" name="delbutton" value="'.__('Delete THIS Form(!)', 'cforms').'"/>';
+			      if ( (int)$cformsSettings['global']['cforms_formcount'] > 1)
+			        echo '<input class="allbuttons deleteall" title="'.__('This will delete the current form - no warning!', 'cforms').'" type="submit" onclick="return confirm(\''.__('This will delete the current form!', 'cforms').'\')" name="delbutton" value="'.__('Delete THIS Form(!)', 'cforms').'"/>';
 			      ?>
 				</div>
 				<div class="chgM">
@@ -599,14 +599,54 @@ abspath_check();
 					<div class="optionsboxR"><input type="text" id="cforms_maxentries" name="cforms_maxentries" value="<?php echo stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_maxentries'])); ?>"/><label for="cforms_maxentries"><?php _e('<u>total</u> # of form submissions accepted [<strong>empty = no limit</strong>] (tracking must be enabled!)', 'cforms') ?></label></div>
 				</div>
 
+				<div class="optionsbox">
+					<div class="optionsboxL" style="padding-top:7px"><strong><?php _e('Start Date', 'cforms'); ?></strong></div>
+					<?php $date = explode(' ',stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_startdate'])) ); ?>
+					<div class="optionsboxR">
+                    	<input type="text" class="cf_date" id="cforms_startdate" name="cforms_startdate" value="<?php echo $date[0]; ?>"/>
+                        <input type="text" id="cforms_starttime" name="cforms_starttime" value="<?php echo $date[1]; ?>"/><a class="cf_timebutt1" href="javascript:void(0);"><img src="<?php echo $cforms_root; ?>/images/clock.gif" alt="" title="<?php _e('Time entry.', 'cforms') ?>"/></a>
 
-				<?php if( $cformsSettings['form'.$no]['cforms'.$no.'_maxentries'] <> '' ) : ?>
+						<?php
+						$dt='x';
+                        if( strlen($cformsSettings['form'.$no]['cforms'.$no.'_startdate'])>1 ):
+                            $dt = cf_make_time(stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_startdate'])) - time();
+							if( $dt>0 ):
+	                                echo '<label for="cforms_startdate">'.__('The form will be available in ', 'cforms').sec2hms($dt).'.</label></div>';
+	                            else:
+	                                echo '<label for="cforms_startdate">'.__('The form is available now.', 'cforms').'</label></div>';
+							endif;
+						endif;
+                        ?>
+
+					</div>
+
+				<div class="optionsbox">
+					<div class="optionsboxL" style="padding-top:7px"><strong><?php _e('End Date', 'cforms'); ?></strong></div>
+					<?php $date = explode(' ',stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_enddate'])) ); ?>
+					<div class="optionsboxR">
+                    	<input type="text" class="cf_date" id="cforms_enddate" name="cforms_enddate" value="<?php echo $date[0]; ?>"/>
+                        <input type="text" id="cforms_endtime" name="cforms_endtime" value="<?php echo $date[1]; ?>"/><a class="cf_timebutt2" href="javascript:void(0);"><img src="<?php echo $cforms_root; ?>/images/clock.gif" alt="" title="<?php _e('Time entry.', 'cforms') ?>"/></a>
+						<?php
+                        if( $dt=='x' && strlen($cformsSettings['form'.$no]['cforms'.$no.'_enddate'])>1 ):
+                            $dt = cf_make_time(stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_enddate'])) - time();
+							if( $dt>0 ):
+	                                echo '<label for="cforms_startdate">'.__('The form will be available for another ', 'cforms').sec2hms($dt).'.</label></div>';
+	                            else:
+	                                echo '<label for="cforms_startdate">'.__('The form is not available anymore.', 'cforms').'</label></div>';
+							endif;
+						endif;
+                        ?>
+					</div>
+				</div>
+
+				<?php if( $cformsSettings['form'.$no]['cforms'.$no.'_maxentries'] <> '' || $cformsSettings['form'.$no]['cforms'.$no.'_startdate'] <> '' || $cformsSettings['form'.$no]['cforms'.$no.'_enddate'] <> '' ) : ?>
 					<div class="optionsbox">
 						<div class="optionsboxL"><label for="cforms_limittxt"><strong><?php _e('Limit text', 'cforms'); ?></strong></label></div>
 						<div class="optionsboxR">
 							<div id="r3" class="rbox"><textarea rows="80px" cols="200px" name="cforms_limittxt" id="cforms_limittxt" ><?php echo stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_limittxt'])); ?></textarea><div id="rh3"></div></div>
 						</div>
 					</div>
+
 				<?php endif; ?>
 
 				<div class="optionsboxSEP"></div>

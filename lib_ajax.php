@@ -49,7 +49,7 @@ function reset_captcha( $no = '' ){
 // submit comment
 //
 function cforms_submitcomment($content) {
-	global $cformsSettings, $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL, $wp_locale, $abspath;
+	global $cformsSettings, $wpdb, $subID, $styles, $smtpsettings, $track, $trackf, $Ajaxpid, $AjaxURL, $wp_locale, $abspath;
 
 	$isAjaxWPcomment = strpos($content,'***');// WP comment feature
 	$content = explode('***', $content);
@@ -107,7 +107,7 @@ function cforms_submitcomment($content) {
 	$taf_friendsemail = false;
 
 	// form limit reached
-	if ( $cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)==0 ){
+	if ( ($cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)==0) || !cf_check_time($no) ){
 	    $pre = $segments[0].'*$#'.substr($cformsSettings['form'.$no]['cforms'.$no.'_popup'],0,1);
 	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_limittxt'])) . $hide;
 	}
@@ -356,8 +356,12 @@ function cforms_submitcomment($content) {
 
 			$hide='';
 			// redirect to a different page on suceess?
-			if      ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==1 ) return $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'];
-			else if ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==2 )	$hide = '|~~~';
+			if      ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==1 ){
+	            if ( function_exists('my_cforms_logic') )
+	                return my_cforms_logic($trackf, $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'],'redirection');  ### use trackf!
+	            else
+	            	return $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'];
+			} else if ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==2 )	$hide = '|~~~';
 
 		    $pre = $segments[0].'*$#'.substr($cformsSettings['form'.$no]['cforms'.$no.'_popup'],0,1);
 		    return $pre . $WPresp . $hide;
@@ -376,7 +380,7 @@ function cforms_submitcomment($content) {
 
 function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf_youremail,$taf_friendsemail,$taf_yourname,$taf_youremail,$ccme,$to_one,$segments){
 
-	global $wpdb, $subID, $styles, $smtpsettings, $track, $Ajaxpid, $AjaxURL, $wp_locale, $cformsSettings;
+	global $wpdb, $subID, $styles, $smtpsettings, $track, $trackf, $Ajaxpid, $AjaxURL, $wp_locale, $cformsSettings;
 
 	//
 	//reply to all email recipients
@@ -590,7 +594,10 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 		$hide='';
 		// redirect to a different page on suceess?
 		if ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==1 ) {
-			return $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'];
+			if ( function_exists('my_cforms_logic') )
+            	return my_cforms_logic($trackf, $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'],'redirection');  ### use trackf!
+            else
+				return $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'];
 		}
 		else if ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==2 || get_cforms_submission_left($no)==0 )
 			$hide = '|~~~';

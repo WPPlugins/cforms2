@@ -86,6 +86,13 @@ cforms("#flex1").flexigrid ( {
 	height: 250 });
 </script>
 <?php
+
+### if called from dashboard
+if ( $_GET['d-id'] ){
+	$_POST['showids'] = $_GET['d-id'].',';
+	include_once( 'js/include/lib_database_getentries.php' );
+}
+
 cforms_footer();
 ?>
 </div> <!-- wrap -->
@@ -107,15 +114,15 @@ function insert_cfmodal_tracking(){
 	<div class="jqmWindow" id="cf_dl_dialog">
 		<div class="cf_ed_header jqDrag"><?php _e('Please Confirm','cforms'); ?></div>
 		<div class="cf_ed_main">
-			<form name="installpreset" method="POST">
-				<div id="cf_target" style="text-align:center;font-weight:bold;margin:10px 0 0 0;">
+			<form name="installpreset" method="POST" id="installpreset">
+				<div id="cf_target">
 					<select id="pickDLformat" name="format">
-					<option value="xml">&nbsp;&nbsp;&nbsp;XML&nbsp;&nbsp;&nbsp;</option>
-					<option value="csv">&nbsp;&nbsp;&nbsp;CSV&nbsp;&nbsp;&nbsp;</option>
-					<option value="tab">&nbsp;&nbsp;&nbsp;TAB&nbsp;&nbsp;&nbsp;</option>
-					</select>
+				   		<option value="xml">&nbsp;&nbsp;&nbsp;XML&nbsp;&nbsp;&nbsp;</option>
+	                    <option value="csv">&nbsp;&nbsp;&nbsp;CSV&nbsp;&nbsp;&nbsp;</option>
+	                    <option value="tab">&nbsp;&nbsp;&nbsp;TAB&nbsp;&nbsp;&nbsp;</option>
+					</select><label for="pickDLformat"><?php echo sprintf(__('Please pick a format!','cforms')); ?></label>
 					<br />
-					<?php echo sprintf(__('Please pick a format!','cforms')); ?>
+					<input type="checkbox" id="header" name="header" value="true"/><label for="header"><?php echo sprintf(__('Include field names/header.','cforms')); ?></label>
 				</div>
 				<div class="controls"><a href="#" id="okDL" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_ok.gif" alt="<?php _e('Install', 'cforms') ?>" title="<?php _e('OK', 'cforms') ?>"/></a><a href="#" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_cancel.gif" alt="<?php _e('Cancel', 'cforms') ?>" title="<?php _e('Cancel', 'cforms') ?>"/></a></div>
 			</form>

@@ -107,6 +107,11 @@ a.cdatabutton 		{ background: url( images/close.gif ) no-repeat 0 0; margin-righ
 
 .tfieldset			{ font-size:16px; font-variant:small-caps; font-weight:bold; margin:5px 0 2px 0; }
 
+#header				{ width:22px; }
+#cf_target 			{ margin-left:0px; margin-top:10px; }
+#installpreset #cf_target		{ margin-left:200px; }
+#installpreset #cf_target label	{ display: inline; font-size:12px; }
+
 .dataheader,
 .showformfield 			{ display:inline-block; }
 .dataheader:after,
@@ -321,6 +326,16 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cforms_fromemail	{ background:#fdc4c4;}
 
 #cforms_maxentries	{ width:4em; margin-right:3px; }
+#cforms_endtime,
+#cforms_starttime	{ width:5em; margin-right:3px; text-align:center;}
+#cforms_startdate,
+#cforms_enddate		{ width:7em; margin-right:3px; text-align:center;}
+
+div.dp-popup td 	{ font-size:10px!important; }
+.cf_timebutt1,
+.cf_timebutt2,
+.dp-choose-date 	{ position:relative; top: 5px; }
+
 
 #cforms_space 		{ width:2em; margin-left:25px; padding:1px; }
 
@@ -668,4 +683,45 @@ input#inputID1, input#inputID2 { margin-right:2px; }
 	height:22px;
 	border: 2px dashed #666;
 	width: 600px;
+}
+
+/* time picker */
+#CP_hourcont {
+padding: 1px;
+position:absolute;
+border:1px dashed #666666;
+background-color:#eeeeee;
+display:none;
+}
+#CP_minutecont {
+background-color:#dddddd;
+padding: 1px;
+position:absolute;
+width:45px;
+display:none;
+}
+.floatleft {
+float:left;
+}
+.CP_hour {
+padding:1px;
+font-family: Arial, Helvetica, sans-serif;
+font-size:11px;
+white-space:nowrap;
+cursor:pointer;
+width:35px;
+text-align:center;
+}
+.CP_minute {
+padding:4px;
+/*background-color:#dddddd;*/
+font-family: Arial, Helvetica, sans-serif;
+font-size:11px;
+white-space:nowrap;
+cursor:pointer;
+text-align:center;
+width:auto;
+}
+.CP_over {
+background-color:#ffffff;
 }

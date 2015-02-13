@@ -110,26 +110,48 @@ function getCSVTAB($arr,$format='csv'){
 
 	$br="\n";
 	$buffer='';
+	$body='';
 
-	$sub_id='';
+    $sub_id='';
 	$format = ($format=="csv")?",":"\t";
+	$head = $format . $format;
+
+    $last_n = '';
 
 	foreach ($arr as $entry){
 		if ( $entry->field_name=='page' || strpos($entry->field_name,'Fieldset')!==false )
 			continue;
 
-		$n = ( $entry->form_id=='' )?'1':$entry->form_id;
+        $n = ( $entry->form_id=='' )?'1':$entry->form_id;
 
 		if( $sub_id<>$entry->sub_id ){
 
-			if ( $sub_id<>'' )
-				$buffer = substr($buffer,0,-1) . $br;
+			if ( $sub_id<>'' && $last_n<>$n ){
+
+                if ( $last_n=='' )
+					$buffer .= $head . $br . substr($body,0,-1) . $br ;
+				else
+					$buffer .= substr($body,0,-1) . $br . $head . $br;
+
+	            $last_n = $n;
+				$head = $format . $format;
+                $body = '';
+            }
+			else if ( $sub_id<>'' ){
+				$buffer .= substr($body,0,-1) . $br;
+				$head = $format . $format;
+                $body = '';
+            }
 
 			$sub_id = $entry->sub_id;
-			$buffer .= __('Form','cforms').': "' . utf8_decode($fnames[$n]). '"'. $format .'"'. utf8_decode($entry->sub_date) .'"' . $format;
+
+			$body .= __('Form','cforms').': "' . utf8_decode($fnames[$n]). '"'. $format .'"'. utf8_decode($entry->sub_date) .'"' . $format;
 		}
 
-		$buffer .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
+	    if ( $_GET['header'] )
+            $head .= '"'.utf8_decode($entry->field_name).'"' . $format;
+
+		$body .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
 	}
 	return $buffer;
 }
@@ -153,7 +175,7 @@ function getXML($arr){
 			$xml .= '<entry form="'.utf8_decode( $fnames[$n]).'" date="'.utf8_decode( $entry->sub_date )."\">\n";
 			$sub_id = $entry->sub_id;
 		}
-		$xml .= "<data><![CDATA[".utf8_decode( stripslashes($entry->field_val) )."]]></data>\n";
+		$xml .= '<data col="'.utf8_decode( stripslashes($entry->field_name) ).'"><![CDATA['.utf8_decode( stripslashes($entry->field_val) ).']]></data>'."\n";
 	}
 	if($sub_id<>'')
 	 $xml .= "</entry>\n</entries>\n";

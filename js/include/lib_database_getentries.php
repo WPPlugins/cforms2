@@ -1,14 +1,18 @@
 <?php
-### supporting WP2.6 wp-load & custom wp-content / plugin dir
-if ( file_exists('../../abspath.php') )
-	include_once('../../abspath.php');
-else
-	$abspath='../../../../../';
 
-if ( file_exists( $abspath . 'wp-load.php') )
-	require_once( $abspath . 'wp-load.php' );
-else
-	require_once( $abspath . 'wp-config.php' );
+### supporting WP2.6 wp-load & custom wp-content / plugin dir
+### check if called from cforms-database.php
+if ( !defined('ABSPATH') ){
+	if ( file_exists('../../abspath.php') )
+	    include_once('../../abspath.php');
+	else
+	    $abspath='../../../../../';
+
+	if ( file_exists( $abspath . 'wp-load.php') )
+	    require_once( $abspath . 'wp-load.php' );
+	else
+	    require_once( $abspath . 'wp-config.php' );
+}
 
 if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
@@ -28,7 +32,6 @@ for ($i=1; $i <= $cformsSettings['global']['cforms_formcount']; $i++){
 	$n = ( $i==1 )?'':$i;
 	$fnames[$i]=stripslashes($cformsSettings['form'.$n]['cforms'.$n.'_fname']);
 }
-
 
 $showIDs = $_POST['showids'];
 $sortBy = ($_POST['sortby']<>'')?$_POST['sortby']:'sub_id';

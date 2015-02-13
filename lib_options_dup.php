@@ -66,6 +66,8 @@
 	$cformsSettings['form'.$FORMCOUNT]['cforms'.$FORMCOUNT.'_tellafriend'] = $cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'];
 	$cformsSettings['form'.$FORMCOUNT]['cforms'.$FORMCOUNT.'_dashboard'] = $cformsSettings['form'.$no]['cforms'.$no.'_dashboard'];
 	$cformsSettings['form'.$FORMCOUNT]['cforms'.$FORMCOUNT.'_maxentries'] = $cformsSettings['form'.$no]['cforms'.$no.'_maxentries'];
+	$cformsSettings['form'.$FORMCOUNT]['cforms'.$FORMCOUNT.'_startdate'] = $cformsSettings['form'.$no]['cforms'.$no.'_startdate'];
+	$cformsSettings['form'.$FORMCOUNT]['cforms'.$FORMCOUNT.'_enddate'] = $cformsSettings['form'.$no]['cforms'.$no.'_enddate'];
 
 	echo '<div id="message" class="updated fade"><p>'.__('The form has been duplicated, you\'re now working on the copy.', 'cforms').'</p></div>';
 

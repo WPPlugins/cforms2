@@ -21,7 +21,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		if( function_exists('my_cforms_filter') )
 			$_POST = my_cforms_filter($_POST);
 
-		if ( $cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)==0 ){
+		if ( ($cformsSettings['form'.$no]['cforms'.$no.'_maxentries']<>'' && get_cforms_submission_left($no)==0) || !cf_check_time($no) ){
 			$cflimit = 'reached';
 			return;
 		}
@@ -95,8 +95,9 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			$field_name = $field_stat[0];
   			$field_type = $field_stat[1];
 
+			$custom_names = ($cformsSettings['form'.$no]['cforms'.$no.'_customnames']=='1')?true:false;
 
-			if ( $custom_names ){
+    		if ( $custom_names ){
 
 				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
 
@@ -226,7 +227,6 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		else
 			$value = $_POST[$current_field];       // covers all other fields' values
 
-
 		//check boxes
 		if ( $field_type == "checkbox" || $field_type == "ccbox" ) {
 
@@ -291,21 +291,6 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 	//
 
 	$subID = ( substr($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'],0,1)=='2' && !$send2author )?'noid':write_tracking_record($no,$field_email);
-
-	//
-	// Files uploaded??
-	//
-	$filefield=0;
-    $temp = explode( '$#$',stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_upload_dir'])) );
-    $fileuploaddir = $temp[0];
-	if ( isset($_FILES['cf_uploadfile'.$no]) ) {
-		foreach( $_FILES['cf_uploadfile'.$no][tmp_name] as $tmpfile ) {
-            //copy attachment to local server dir
-            if ( is_uploaded_file($tmpfile) )
-            	move_uploaded_file($tmpfile,$fileuploaddir.'/'.$subID.'-'.str_replace(' ','_',$file['name'][$filefield]) );
-        	$filefield++;
-		}
-	}
 
 	//
 	// allow the user to use form data for other apps
@@ -512,7 +497,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 							// actual user message
 							$cmsghtml = $cformsSettings['form'.$no]['cforms'.$no.'_cmsg_html'];
 							$cmsghtml = check_default_vars($cmsghtml,$no);
-							$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track,$no));
+							$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track,$no) );
 
 							$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
 							$automsg .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -558,9 +543,14 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 		// redirect to a different page on suceess?
 		if ( $cformsSettings['form'.$no]['cforms'.$no.'_redirect']==1 ) {
+			if ( function_exists('my_cforms_logic') )
+            	$rp = my_cforms_logic($trackf, $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'],'redirection');  ### use trackf!
+            else
+            	$rp = $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'];
+
 			?>
 			<script type="text/javascript">
-				location.href = '<?php echo $cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'] ?>';
+				location.href = '<?php echo $rp; ?>';
 			</script>
 			<?php
 		}
@@ -568,6 +558,23 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
   	} // if first email already failed
 	else
 		$usermessage_text = __('Error occurred while sending the message: ','cforms') . '<br />'. $smtpsettings[0]?'<br />'.$sentadmin:'';
+
+
+	//
+	// Files uploaded??
+	//
+	$filefield=0;
+    $temp = explode( '$#$',stripslashes(htmlspecialchars($cformsSettings['form'.$no]['cforms'.$no.'_upload_dir'])) );
+    $fileuploaddir = $temp[0];
+
+	if ( isset($_FILES['cf_uploadfile'.$no]) ) {
+		foreach( $_FILES['cf_uploadfile'.$no][tmp_name] as $tmpfile ) {
+            //copy attachment to local server dir
+            if ( is_uploaded_file($tmpfile) )
+            	move_uploaded_file($tmpfile,$fileuploaddir.'/'.$subID.'-'.str_replace(' ','_',$_FILES['cf_uploadfile'.$no]['name'][$filefield]) );
+        	$filefield++;
+		}
+	}
 
 } //if isset & valid sendbutton
 
