@@ -224,7 +224,7 @@ function cforms_submitcomment($content) {
 			  
 				// if ccbox & checked
 			  if ($field_type == "ccbox" && $params ['field_' . $i]<>"-" )
-			      $ccme = true;
+			      $ccme = 'field_' . $i;
 			}
 
 			if ( $field_type == "emailtobox" ){  			//special case where the value needs to bet get from the DB!
@@ -445,7 +445,7 @@ function cforms_submitcomment($content) {
 	if( $sentadmin==1 )
 	{
 		  // send copy or notification?
-	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
+	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
 	    {
 
 					if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
@@ -463,7 +463,7 @@ function cforms_submitcomment($content) {
 						$headers2.= "CC: " . $replyto . $eol;
 					
 					$headers2.= "MIME-Version: 1.0"  .$eol;
-					if( $html_show_ac || ($html_show && $ccme) ){
+					if( $html_show_ac || ($html_show && ($ccme&&$trackf[$ccme]<>'-')) ){
 						$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 						$automessage = "This is a multi-part message in MIME format."  . $eol;
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -518,7 +518,7 @@ function cforms_submitcomment($content) {
 						$field_email = "\"{$taf_friendsname}\" <{$taf_friendsemail}>";
 
 					
-					if ( $ccme ) {
+					if ( $ccme&&$trackf[$ccme]<>'-' ) {
 						if ( $smtpsettings[0]=='1' )
 							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata,'ac' );
 						else

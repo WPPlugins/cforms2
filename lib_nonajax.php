@@ -162,7 +162,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			  $field_name = ($field_name[1]=='')?$field_name[0]:$field_name[1];
 				// if ccbox
 			  if ($field_type == "ccbox" && isset($_POST[$current_field]) )
-			      $ccme = true;
+			      $ccme = $field_name;
 			}
 
 
@@ -459,7 +459,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 	if( $sentadmin==1 ) {
 			  // send copy or notification?
-		    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
+		    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || ($ccme&&$trackf[$ccme]<>'-') )  // not if no email & already CC'ed
 		    {
 						if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
 							$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
@@ -476,7 +476,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 
 						$headers2.= "MIME-Version: 1.0"  .$eol;
 
-						if( $html_show_ac || ($html_show && $ccme ) ){
+						if( $html_show_ac || ($html_show && ($ccme&&$trackf[$ccme]<>'-')) ){
 							$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 							$automsg .= "This is a multi-part message in MIME format."  . $eol;
 							$automsg .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -529,7 +529,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 							$field_email = "\"{$taf_friendsname}\" <{$taf_friendsemail}>";
 
-						if ( $ccme ) {
+						if ( $ccme&&$trackf[$ccme]<>'-' ) {
 							if ( $smtpsettings[0]=='1' )
 								$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata, 'ac' );
 							else

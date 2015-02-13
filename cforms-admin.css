@@ -26,6 +26,7 @@ span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
 
 .tabletxt 	{ padding-top:5px; }
 .ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 10px 41px; }
+.exMsg		{ background: url(images/attn_config.gif) no-repeat; padding:2px 35px 10px 26px; display:block; }
 
 code		{ background:#D8FFCC; }
 .hidden 	{ display:none!important; }
@@ -457,6 +458,8 @@ li.field8th 		{ padding-top:4px; line-height:18px; font-size:9px; margin-left:11
 
 input.altx:active,
 input.xbutton:active	{ background-position:0 -15px!important; }
+
+option.disabled 		{ color:#999; }
 
 .chkno,
 .fieldisreq,

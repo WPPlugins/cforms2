@@ -50,7 +50,7 @@ function my_cforms_filter($POSTdata) {
 			$POSTdata['cf3_field_3'] = 'Mr./Mrs. '.$POSTdata['cf3_field_3'];
 	
 			// perhaps send an email or do somethign different			
-			@mail('your@email.com', 'cforms my_filter_nonAjax test', 'Just a test.', 'From: your@blog.com');	
+			@mail('your@email.com', 'cforms my_filter_nonAjax test', 'Form data array (nonAjax):'.print_r($POSTdata,1), 'From: your@blog.com');	
 	}		
 	return $POSTdata;
 	
@@ -71,7 +71,7 @@ function my_cforms_ajax_filter($params) {
 			$params['field_1'] = 'Mr./Mrs. '.$params['field_1'];
 	
 			// perhaps send an email or do somethign different			
-			@mail('your@email.com', 'cforms my_filter_Ajax test', 'Just a test, triggeres by cforms Ajax routine.', 'From: your@blog.com');	
+			@mail('your@email.com', 'cforms my_filter_Ajax test', 'Form data array (Ajax):'.print_r($params,1), 'From: your@blog.com');	
 
 	}
 	return $params;

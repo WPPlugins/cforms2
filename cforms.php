@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.4
+Version: 8.4.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,23 +12,18 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.4
+WHAT's NEW in cformsII - v8.4.1
 
-*) added feature: success message is now being parsed for {default} and {custom} variables 
-*) added feature: custom variables (referencing input field) can now be written as {_fieldXY}
-	with XY being the input field no. as it appears in the admin form configuration, e.g
-	{_field2}  =  2nd form field
-*) added feature: enhanced custom input field names: if "[id:]" present in field name string,
-	e.g. Your Name[id:fullname]|Your Name
-	then what's given as the 'id' is being used for the fields id/name
-*) other: changed focus to first missing/invalid input field, used to be the last field in 
-	the form
-*) bugfix: checkboxgroup ID bug resolved (thanks Stephen!)
-*) other: included a fix for other plugins that unnecessarily impose "prototpye" on all plugin
-	pages
+*) bugfix: some users experienced lost TAF setting when post was scheduled for a future date
+*) bugfix: forward slashes are not allowed in form names, and could have caused some issues
+*) bugfix: cforms WP comment feature : "Select:Email/Note" wizard dialog corrected
+*) bugfix: revived suppressed err msg when selecting more than one field of a unique field type
+*) bugfix: field type drop down entries 'misaligned' with wizard dialog(s)
+*) other: js/lang/en.js - renamed the lang file to the seemingly more common locale setting
+*) other: CC:me can (now post-form-submission) be suppressed
 
 */
-$localversion = '8.4';
+$localversion = '8.4.1';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -937,7 +932,7 @@ function enable_tellafriend($post_ID) {
 
 	if($tellafriend_status && intval($post_ID) > 0)
 		add_post_meta($post_ID, 'tell-a-friend', '1', true);
-	else
+	else if ( isset($_POST['post_ID']) )
 		delete_post_meta($post_ID, 'tell-a-friend');
 }
 

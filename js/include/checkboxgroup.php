@@ -6,7 +6,7 @@
 	<input type="text" id="cf_edit_label_group" name="cf_edit_label_group" value="">
 
 	<div class="cf_edit_groups_header">
-		<span><?php _e('Checkbox option', 'cforms'); ?></span>
+		<span><?php _e('Check/radio box option', 'cforms'); ?></span>
 		<span><?php _e('Optional value', 'cforms'); ?></span>
 		<span class="cf_br"><?php _e('Line break', 'cforms'); ?></span>
 	</div>

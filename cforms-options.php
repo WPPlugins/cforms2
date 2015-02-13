@@ -99,9 +99,6 @@ if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
 }
 
 
-### set to nothing
-$usermsg='&nbsp;';
-
 ### Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || isset($_REQUEST['Submit4']) || 
     isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) || isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) || 
@@ -251,43 +248,43 @@ if( strlen($fd)<=2 ) {
 						$captchaused=false;
 						$fileupload=false; ### only for hide/show options
 						
+						$alternate=' ';
+
 						for($i = 1; $i <= $field_count; $i++) {
-
 								$allfields[$i] = get_option('cforms'.$no.'_count_field_' . $i);
-
 								if ( strpos($allfields[$i],'verification')!==false )	$verificationused = true;
 								if ( strpos($allfields[$i],'captcha')!==false )			$captchaused = true;
 								if ( strpos($allfields[$i],'emailtobox')!==false )		$emailtoboxused = true;
 								if ( strpos($allfields[$i],'ccbox')!==false )			$ccboxused = true;
-								if ( strpos($allfields[$i],'upload')!==false )			$fileupload = true;
-
+								if ( strpos($allfields[$i],'upload')!==false )			$fileupload = true; //needed for config
 						}
-
-						$alternate=' ';
 						
 						for($i = 1; $i <= $field_count; $i++) {
-								$field_stat = explode('$#$', $allfields[$i]);
-								$field_name = __('New Field', 'cforms');
-								$field_type = 'textfield';
-								$field_required = '0';
-								$field_emailcheck = '0';
-								$field_clear = '0';
-								$field_disabled = '0';
-								$field_readonly = '0';
 
-								if(sizeof($field_stat) >= 3) {
-									$field_name = stripslashes(htmlspecialchars($field_stat[0]));
-									$field_type = $field_stat[1];
-									$field_required = $field_stat[2];
-									$field_emailcheck = $field_stat[3];
-									$field_clear = $field_stat[4];
-									$field_disabled = $field_stat[5];
-									$field_readonly = $field_stat[6];
-								}
-								else if(sizeof($field_stat) == 1){
-									add_option('cforms'.$no.'_count_field_' . $i, __('New Field', 'cforms').'$#$textfield$#$0$#$0$#$0$#$0$#$0');
-								}
-
+							$field_stat = explode('$#$', $allfields[$i] );
+							
+							### default vals
+							$field_name = __('New Field', 'cforms');
+							$field_type = 'textfield';
+							$field_required = '0';
+							$field_emailcheck = '0';
+							$field_clear = '0';
+							$field_disabled = '0';
+							$field_readonly = '0';
+	
+							if(sizeof($field_stat) >= 3) {
+								$field_name = stripslashes(htmlspecialchars($field_stat[0]));
+								$field_type = $allfields[$i] = $field_stat[1];
+								$field_required = $field_stat[2];
+								$field_emailcheck = $field_stat[3];
+								$field_clear = $field_stat[4];
+								$field_disabled = $field_stat[5];
+								$field_readonly = $field_stat[6];
+							}
+							else if(sizeof($field_stat) == 1){
+								add_option('cforms'.$no.'_count_field_' . $i, __('New Field', 'cforms').'$#$textfield$#$0$#$0$#$0$#$0$#$0');
+							}
+	
            				 switch ( $field_type ) {
 							case 'emailtobox':	$specialclass = 'style="background:#CBDDFE"'; break;
 							case 'ccbox':		$specialclass = 'style="background:#D8FFCA"'; break;
@@ -316,82 +313,68 @@ if( strlen($fd)<=2 ) {
 									<option value="textarea" <?php echo($field_type == 'textarea'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Multiple lines of text', 'cforms'); ?></option>
 									<option value="checkbox" <?php echo($field_type == 'checkbox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Check Box', 'cforms'); ?></option>
 									<option value="checkboxgroup" <?php echo($field_type == 'checkboxgroup'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Check Box Group', 'cforms'); ?></option>
+									<option value="radiobuttons" <?php echo($field_type == 'radiobuttons'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Radio Buttons', 'cforms'); ?></option>									
 									<option value="selectbox" <?php echo($field_type == 'selectbox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Select Box', 'cforms'); ?></option>
 									<option value="multiselectbox" <?php echo($field_type == 'multiselectbox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Multi Select Box', 'cforms'); ?></option>
-									<option value="radiobuttons" <?php echo($field_type == 'radiobuttons'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Radio Buttons', 'cforms'); ?></option>
-									<?php if ( !$ccboxused || $field_type=="ccbox" ) : ?>
-									<option value="ccbox" <?php echo($field_type == 'ccbox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('CC: option for user', 'cforms'); ?></option>
-									<?php	endif; ?>
-									<?php if ( !$emailtoboxused || $field_type=="emailtobox" ) : ?>
-									<option value="emailtobox" <?php echo($field_type == 'emailtobox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Multiple Recipients', 'cforms'); ?></option>
-									<?php	endif; ?>
-									<?php if ( !$verificationused || $field_type=="verification" ) : ?>
-										<option value="verification" <?php echo($field_type == 'verification'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Visitor verification (Q&amp;A)', 'cforms'); ?></option>
-									<?php	endif; ?>
-									<?php if ( !$captchaused || $field_type=="captcha" ) : ?>
-										<option value="captcha" <?php echo($field_type == 'captcha'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Captcha verification (image)', 'cforms'); ?></option>
-									<?php	endif; ?>
-									<?php ### if ( !$uploadused || $field_type=="upload" ) : ?>
-										<option value="upload" <?php echo($field_type == 'upload'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('File Upload Box', 'cforms'); ?></option>
-									<?php ### endif; ?>
-
-									<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
-										<option value="datepicker" <?php echo($field_type == 'datepicker'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Date Entry/Dialog', 'cforms'); ?></option>
-									<?php endif; ?>
+									<option value="upload" <?php echo($field_type == 'upload'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('File Upload Box', 'cforms'); ?></option>
+									<option<?php if ( get_option('cforms_datepicker')=='1' ) echo ' disabled="disabled" class="disabled"'; ?> value="datepicker" <?php echo($field_type == 'datepicker'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Date Entry/Dialog', 'cforms'); ?></option>
 									<option value="pwfield" <?php echo($field_type == 'pwfield'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Password Field', 'cforms'); ?></option>
 									<option value="hidden" <?php echo($field_type == 'hidden'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Hidden Field', 'cforms'); ?></option>
-
 									<option value="fieldsetend" <?php echo($field_type == 'fieldsetend'?' selected="selected"':''); ?>><?php _e('End Fieldset', 'cforms'); ?></option>
 
-									<?php if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) : ?>
-										<option value=""><?php _e('------------ special --------------', 'cforms'); ?></option>
-										<option value="yourname" <?php echo($field_type == 'yourname'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Name', 'cforms'); ?></option>
-										<option value="youremail" <?php echo($field_type == 'youremail'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Email', 'cforms'); ?></option>
-										<option value="friendsname" <?php echo($field_type == 'friendsname'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?></option>
-										<option value="friendsemail" <?php echo($field_type == 'friendsemail'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Email', 'cforms'); ?></option>
-									<?php endif; ?>
+									<option value="" class="disabled" disabled="disabled">					 <?php _e('--------- Special ------------', 'cforms'); ?></option>
+									<option<?php if ( $ccboxused && $field_type<>"ccbox" ) echo ' disabled="disabled" class="disabled"'; ?> value="ccbox" <?php echo($field_type == 'ccbox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('CC: option for user', 'cforms'); ?></option>
+									<option<?php if ( $emailtoboxused && $field_type<>"emailtobox" ) echo ' disabled="disabled" class="disabled"'; ?>  value="emailtobox" <?php echo($field_type == 'emailtobox'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Multiple Recipients', 'cforms'); ?></option>
+									<option<?php if ( $verificationused && $field_type<>"verification" ) echo ' disabled="disabled" class="disabled"'; ?>  value="verification" <?php echo($field_type == 'verification'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Visitor verification (Q&amp;A)', 'cforms'); ?></option>
+									<option<?php if ( $captchaused && $field_type<>"captcha" ) echo ' disabled="disabled" class="disabled"'; ?>  value="captcha" <?php echo($field_type == 'captcha'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Captcha verification (image)', 'cforms'); ?></option>
 
+									<?php if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)<>'1' ) $dis=' disabled="disabled" class="disabled"'; else $dis=''; ?>
+									<option<?php echo $dis; ?> value="" class="disabled" disabled="disabled"><?php _e('----- T-A-F form fields ------', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="yourname" <?php echo($field_type == 'yourname'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Name', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="youremail" <?php echo($field_type == 'youremail'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Email', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="friendsname" <?php echo($field_type == 'friendsname'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="friendsemail" <?php echo($field_type == 'friendsemail'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Email', 'cforms'); ?></option>
 
-									<?php if ( get_option('cforms'.$no.'_tellafriend')=='2' ) : ?>
-										<option value=""><?php _e('------------ special --------------', 'cforms'); ?></option>
-										<option value="cauthor" <?php echo($field_type == 'cauthor'?' selected="selected"':''); ?>><?php _e('Comment Author', 'cforms'); ?></option>
-										<option value="email" <?php echo($field_type == 'email'?' selected="selected"':''); ?>><?php _e('Author\'s Email', 'cforms'); ?></option>
-										<option value="url" <?php echo($field_type == 'url'?' selected="selected"':''); ?>><?php _e('Author\'s URL', 'cforms'); ?></option>
-										<option value="comment" <?php echo($field_type == 'comment'?' selected="selected"':''); ?>><?php _e('Author\'s Comment', 'cforms'); ?></option>
-										<option value="send2author" <?php echo($field_type == 'send2author'?' selected="selected"':''); ?>><?php _e('Select: Email/Comment', 'cforms'); ?></option>
-									<?php endif; ?>
+									<?php if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)<>'2' ) $dis=' disabled="disabled" class="disabled"'; else $dis=''; ?>
+									<option<?php echo $dis; ?> value="" class="disabled" disabled="disabled"><?php _e('--- WP comment form fields ---', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="cauthor" <?php echo($field_type == 'cauthor'?' selected="selected"':''); ?>><?php _e('Comment Author', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="email" <?php echo($field_type == 'email'?' selected="selected"':''); ?>><?php _e('Author\'s Email', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="url" <?php echo($field_type == 'url'?' selected="selected"':''); ?>><?php _e('Author\'s URL', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="comment" <?php echo($field_type == 'comment'?' selected="selected"':''); ?>><?php _e('Author\'s Comment', 'cforms'); ?></option>
+									<option<?php echo $dis; ?> value="send2author" <?php echo($field_type == 'send2author'?' selected="selected"':''); ?>><?php _e('Select: Email/Comment', 'cforms'); ?></option>
 
 								</select><?php
-										echo '<input '.(($field_count<=1)?'disabled="disabled"':'').' class="'.(($field_count<=1)?'noxbutton':'xbutton').'" type="submit" name="DeleteField'.$i.'" value="" title="'.__('Remove input field', 'cforms').'" alt="'.__('Remove input field', 'cforms').'" onfocus="this.blur()"/>';
+								
+								echo '<input '.(($field_count<=1)?'disabled="disabled"':'').' class="'.(($field_count<=1)?'noxbutton':'xbutton').'" type="submit" name="DeleteField'.$i.'" value="" title="'.__('Remove input field', 'cforms').'" alt="'.__('Remove input field', 'cforms').'" onfocus="this.blur()"/>';
 
-										if( in_array($field_type,array('hidden','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldisreq chkfld" type="checkbox" name="field_'.($i).'_required" value="required"'.($field_required == '1'?' checked="checked"':'').'/>';
-	
-	
-										if( ! in_array($field_type,array('textfield','youremail','friendsemail','email')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldisemail chkfld" type="checkbox" name="field_'.($i).'_emailcheck" value="required"'.($field_emailcheck == '1'?' checked="checked"':'').'/>';
-										
-										
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldclear chkfld" type="checkbox" name="field_'.($i).'_clear" value="required"'.($field_clear == '1'?' checked="checked"':'').'/>';
+								if( in_array($field_type,array('hidden','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) )
+									echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
+								else
+									echo '<input class="fieldisreq chkfld" type="checkbox" name="field_'.($i).'_required" value="required"'.($field_required == '1'?' checked="checked"':'').'/>';
 
 
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fielddisabled chkfld" type="checkbox" name="field_'.($i).'_disabled" value="required"'.($field_disabled == '1'?' checked="checked"':'').'/>';
+								if( ! in_array($field_type,array('textfield','youremail','friendsemail','email')) )
+									echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
+								else
+									echo '<input class="fieldisemail chkfld" type="checkbox" name="field_'.($i).'_emailcheck" value="required"'.($field_emailcheck == '1'?' checked="checked"':'').'/>';
+								
+								
+								if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) )
+									echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
+								else
+									echo '<input class="fieldclear chkfld" type="checkbox" name="field_'.($i).'_clear" value="required"'.($field_clear == '1'?' checked="checked"':'').'/>';
 
 
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldreadonly chkfld" type="checkbox" name="field_'.($i).'_readonly" value="required"'.($field_readonly == '1'?' checked="checked"':'').'/>';
+								if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
+									echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
+								else
+									echo '<input class="fielddisabled chkfld" type="checkbox" name="field_'.($i).'_disabled" value="required"'.($field_disabled == '1'?' checked="checked"':'').'/>';
+
+
+								if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
+									echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
+								else
+									echo '<input class="fieldreadonly chkfld" type="checkbox" name="field_'.($i).'_readonly" value="required"'.($field_readonly == '1'?' checked="checked"':'').'/>';
 
 							?></div> <!--itemContent-->
 

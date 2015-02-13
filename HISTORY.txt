@@ -2,6 +2,16 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.4.1
+
+*) bugfix: some users experienced lost TAF setting when post was scheduled for a future date
+*) bugfix: forward slashes are not allowed in form names, and could have caused some issues
+*) bugfix: cforms WP comment feature : "Select:Email/Note" wizard dialog corrected
+*) bugfix: revived suppressed err msg when selecting more than one field of a unique field type
+*) bugfix: field type drop down entries 'misaligned' with wizard dialog(s)
+*) other: js/lang/en.js - renamed the lang file to the seemingly more common locale setting
+*) other: CC:me can (now post-form-submission) be suppressed
+
 WHAT's NEW in cformsII - v8.4
 
 *) added feature: success message is now being parsed for {default} and {custom} variables 
