@@ -2,6 +2,12 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+cforms II - v5.52 (bugfix release)
+*) bugfix: Date Picker: fixed critical bug appearing on non "forms pages"
+*) bugfix: Date Picker: fixed semi critical bug when showing multiple forms on the same page
+*) bugfix: Dashboard feature: fixed SQL error in case no forms have been submitted yet
+*) other: XHTML strict: fixed "name" attribut in form tag for compliance
+
 cforms II - v5.51 (bugfix release)
 *) bugfix: removed some debug code (echo) in T-A-F (disable/enable)
 *) bugfix: fixed empty <ol> tag
