@@ -114,13 +114,17 @@ function download_cforms() {
 
 ### Add cforms menu to admin
 function cforms_menu() {
-	global $plugindir, $wpdb;
+	global $plugindir, $wpdb, $submenu;
 
 	$tablesup = ($wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions)?true:false;
 	
 	if (function_exists('add_menu_page')) {
-		add_menu_page(__('cforms II', 'cforms'), __('cforms II', 'cforms'), 'manage_cforms', $plugindir.'/cforms-options.php');
+		add_menu_page(__('cformsII', 'cforms'), __('cformsII', 'cforms'), 'manage_cforms', $plugindir.'/cforms-options.php');
 	}
+	elseif (function_exists('add_management_page')) {
+		add_management_page(__('cformsII', 'cforms'), __('cformsII', 'cforms'), 'manage_cforms', $plugindir.'/cforms-options.php');
+	}
+	
 	if (function_exists('add_submenu_page')) {
 		add_submenu_page($plugindir.'/cforms-options.php', __('Global Settings', 'cforms'), __('Global Settings', 'cforms'), 'manage_cforms', $plugindir.'/cforms-global-settings.php');
 		if ( ($tablesup || isset($_REQUEST['cforms_database'])) && !isset($_REQUEST['deletetables']) )
@@ -132,7 +136,7 @@ function cforms_menu() {
 
 function cforms_init() {
 	global $wpdb;
-	
+		
 	$role = get_role('administrator');
 	if(!$role->has_cap('manage_cforms')) {
 		$role->add_cap('manage_cforms');

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2008-02-25 07:26+0100\n"
+"POT-Creation-Date: 2008-03-03 13:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -453,7 +453,7 @@ msgstr ""
 #: cforms-global-settings.php:251
 msgid ""
 "Specific the ID(s) of <strong>pages or posts</strong> separated by comma on "
-"which you'd like to show cforms. The cforms header will onlcy be included "
+"which you'd like to show cforms. The cforms header will only be included "
 "specifically on those pages, helping to maintain all other pages neat."
 msgstr ""
 
@@ -3324,47 +3324,60 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: cforms-options.php:847 editor.php:158 js\insertdialog.php:92
+#: cforms-options.php:847 editor.php:182 js\insertdialog.php:92
+#: js\insertdialog25.php:93
 msgid "Cancel"
 msgstr ""
 
-#: cforms.php:473 lib_nonajax.php:183
+#: cforms.php:466 lib_nonajax.php:183
 msgid "Q&A"
 msgstr ""
 
-#: cforms.php:744 lib_nonajax.php:524
+#: cforms.php:737 lib_nonajax.php:524
 msgid "Error occurred while sending the auto confirmation message: "
 msgstr ""
 
-#: cforms.php:768 lib_nonajax.php:538
+#: cforms.php:761 lib_nonajax.php:538
 msgid "Error occurred while sending the message: "
 msgstr ""
 
-#: cforms.php:1339
+#: cforms.php:1332
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:1828
+#: cforms.php:1822 cforms.php:1828
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:1830
-msgid "Show Form"
+#: cforms.php:1833
+msgid "T-A-F enable this post/page"
 msgstr ""
 
-#: editor.php:24
+#: cforms.php:1879
+msgid "Add cforms default form"
+msgstr ""
+
+#: cforms.php:1879
+msgid "Add form \""
+msgstr ""
+
+#: cforms.php:1879
+msgid "\""
+msgstr ""
+
+#: editor.php:28
 msgid "cforms"
 msgstr ""
 
-#: editor.php:59
+#: editor.php:65 editor.php:132
 msgid "placeholder for:"
 msgstr ""
 
-#: editor.php:155 js\insertdialog.php:80
+#: editor.php:179 js\insertdialog.php:80 js\insertdialog25.php:81
 msgid "Your forms:"
 msgstr ""
 
-#: editor.php:157 js\insertdialog.php:89
+#: editor.php:181 js\insertdialog.php:89 js\insertdialog25.php:90
 msgid "Insert"
 msgstr ""
 
@@ -3514,40 +3527,40 @@ msgstr ""
 msgid "Existing cforms tracking tables updated."
 msgstr ""
 
-#: lib_dashboard.php:24
+#: lib_dashboard.php:25 lib_dashboard.php:29
 msgid "Recent cforms entries"
 msgstr ""
 
-#: lib_dashboard.php:31
+#: lib_dashboard.php:38
 msgid "No entries so far"
 msgstr ""
 
-#: lib_functions.php:122
-msgid "cforms II"
-msgstr ""
-
-#: lib_functions.php:125
-msgid "Global Settings"
-msgstr ""
-
-#: lib_functions.php:127
-msgid "Tracking"
-msgstr ""
-
-#: lib_functions.php:128
-msgid "Styling"
+#: lib_functions.php:122 lib_functions.php:125
+msgid "cformsII"
 msgstr ""
 
 #: lib_functions.php:129
+msgid "Global Settings"
+msgstr ""
+
+#: lib_functions.php:131
+msgid "Tracking"
+msgstr ""
+
+#: lib_functions.php:132
+msgid "Styling"
+msgstr ""
+
+#: lib_functions.php:133
 msgid "Help!"
 msgstr ""
 
-#: lib_functions.php:187
+#: lib_functions.php:191
 #, php-format
 msgid "For more information and support, visit the %s support forum %s. "
 msgstr ""
 
-#: lib_functions.php:188
+#: lib_functions.php:192
 msgid ""
 "Translation provided by Oliver Seidel, for updates <a href=\"http://"
 "deliciousdays.com/cforms-plugin\">check here.</a>"
@@ -3707,7 +3720,7 @@ msgstr ""
 msgid "You are posting comments too quickly. Slow down."
 msgstr ""
 
-#: js\insertdialog.php:73
+#: js\insertdialog.php:73 js\insertdialog25.php:74
 msgid "Pick a form"
 msgstr ""
 

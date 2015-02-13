@@ -4,10 +4,14 @@ function cforms_addbuttons() {
 		global $wp_db_version;
 		global $cforms_root;
 
+		// Check for WordPress 2.5+ and activated RTE
+		if ( $wp_db_version >= 6846 && 'true' == get_user_option('rich_editing') ) {
+				add_filter( 'mce_external_plugins', 'cforms_plugin', 0 );
+				add_filter( 'mce_buttons', 'cforms_button',0 );
+		}
 		// Check for WordPress 2.1+ and activated RTE
-		if ( 3664 <= $wp_db_version && 'true' == get_user_option('rich_editing') ) {
-				// add the button for wp21 in a new way
-				add_filter("mce_plugins", "cforms_button_plugin", 0);
+		elseif ( 3664 <= $wp_db_version && 'true' == get_user_option('rich_editing') ) {
+				add_filter("mce_plugins", "cforms_plugin", 0);
 				add_filter('mce_buttons', 'cforms_button', 0);
 				add_action('tinymce_before_init','cforms_button_script');
 		}
@@ -31,40 +35,54 @@ function cforms_css() {
 	global $cforms_root;
 	echo ".cformscss{ background: #F0F0EE url(".$cforms_root."/images/cfii_code_ed.jpg) no-repeat top right; overflow:hidden; padding:0; width:400px; }";
 }
-// used to insert button in wordpress 2.1x editor
+
+// used to insert button in wordpress 2.1x & 2.5x editor
 function cforms_button($buttons) {
 		array_push($buttons, "separator", "cforms");
 		return $buttons;
 }
 
 // Tell TinyMCE that there is a plugin (wp2.1)
-function cforms_button_plugin($plugins) {
+function cforms_plugin($plugins) {
+	global $cforms_root,$wp_db_version;
+	
+	if ( $wp_db_version >= 6846 )
+		$plugins['cforms'] = $cforms_root.'/js/editor_plugin25.js';
+	else
 		array_push($plugins, "-cforms");
-		return $plugins;
+
+	return $plugins;
 }
 
 // Load the TinyMCE plugin : editor_plugin.js (wp2.1)
 function cforms_button_script() {
-		global $cforms_root;
+
+		global $cforms_root,$wp_db_version;
 		$pluginURL = $cforms_root .'/js/';
 
+		$fns = getAllformNames();			
+
+		echo 'var placeholder="'.__('placeholder for:','cforms').'";';
+		echo 'var formnames=new Array('.$fns.');';
+		echo 'tinyMCE.loadPlugin("cforms", "'.$pluginURL.'");'."\n";
+		echo 'var purl="'.$pluginURL.'";'."\n";
+
+		return;
+}
+
+function getAllformNames() {
 		$fns = '';
 		$forms = get_option('cforms_formcount');	
 		for ($i=0;$i<$forms;$i++) {
 			$no = ($i==0)?'':($i+1);
 			$fns .= '"'.get_option('cforms'.$no.'_fname').'",';
 		}
-		$fns = substr($fns,0,-1);
-
-		echo 'var placeholder="'.__('placeholder for:','cforms').'";';
-		echo 'var formnames=new Array('.$fns.');';
-		echo 'var purl="'.$pluginURL.'"; tinyMCE.loadPlugin("cforms", "'.$pluginURL.'");'."\n";
-		return;
+		return substr($fns,0,-1);
 }
 
 // Load the Script for the Button(wp2.1)
 function insert_cforms_script() {
-		global $cforms_root;
+		global $cforms_root, $wp_db_version;
 		
 		$options = '';
 		$forms = get_option('cforms_formcount');	
@@ -72,11 +90,13 @@ function insert_cforms_script() {
 			$no = ($i==0)?'':($i+1);
 			$options .= '<option value=\"'.$no.'\">'.get_option('cforms'.$no.'_fname').'</option>';
 		}
+
+		$fns = getAllformNames();			
 		?>
 <style>
 #cformsins{
 	font-size:11px;
-	width:100%;
+<?php if ( $wp_db_version < 6846 ) echo "width:100%;"; ?>
 	margin:2px 4px 5px 4px;
 	text-align:center;
 	padding:2px 0;
@@ -108,7 +128,11 @@ function insert_cforms_script() {
 </style>
 <script type="text/javascript">
 	var globalPURL = "<?php echo $cforms_root ?>";
-			          
+
+	var placeholder = "<?php _e('placeholder for:','cforms') ?>";
+	var formnames = new Array(<?php echo $fns; ?>);
+	var purl = globalPURL+'/js/';		
+
 	function closeInsert(){
 		var el = document.getElementById("quicktags");
 		el.removeChild(document.getElementById("cformsins"));

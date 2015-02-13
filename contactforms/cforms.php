@@ -4,7 +4,7 @@ Plugin Name: cformsII
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.53
+Version: 8.0
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,13 +12,19 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cformsII - v7.53
-*) bugfix: SMTP support for username/pw was only workign in conjunction with SSL/TSL
-*) bugfix: SMTP did not properly resolve multiple "TO:" admin addresses
+WHAT's NEW in cformsII - v8.0   
+
+***
+***  WP 2.5 compatible
+***
+
+*) bugfix: checkbox would not be validated if no custom value was provided
+*) bugfix: several issues with "WP comment feature" and sending a note to the post author
+*) bugfix: Better SMTP integration / support for other SMTP Plugins,eg. "WP Mail SMTP"
 
 */
 
-$localversion = '7.53';
+$localversion = '8.0';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -46,8 +52,6 @@ if ( ABSPATH=='' || WPINC=='' ) {
 
 if ( $smtpsettings[0]=='1' ) {
 	if ( file_exists(dirname(__FILE__) . '/phpmailer/class.phpmailer.php') ) {
-		require_once(dirname(__FILE__) . '/phpmailer/class.phpmailer.php');
-		require_once(dirname(__FILE__) . '/phpmailer/class.smtp.php');
 		require_once(dirname(__FILE__) . '/phpmailer/cforms_phpmailer.php');
 	}
 	else
@@ -400,9 +404,12 @@ function cforms_submitcomment($content) {
 			    $field_name = substr($field_name,0,$pos);
 
 			// special WP comment fields
-			if( in_array($field_stat[1],array('cauthor','email','url','comment','send2author')) )
+			if( in_array($field_stat[1],array('cauthor','email','url','comment','send2author')) ){
 				$field_name = $field_stat[1];
-
+				if ( $field_stat[1] == 'email' )
+					$field_email = $params['field_' . $i];
+			}
+			
 			// special Tell-A-Friend fields
 			if ( $taf_friendsemail == '' && $field_type=='friendsemail' && $field_stat[3]=='1')
 					$field_email = $taf_friendsemail = $params ['field_' . $i];
@@ -544,13 +551,17 @@ function cforms_submitcomment($content) {
 	$replyto = preg_replace( array('/;|#|\|/'), array(','), stripslashes(get_option('cforms'.$no.'_email')) );
 
 	// multiple recipients? and to whom is the email sent? to_one = picked recip.
-	if ( $to_one <> "-1" ) {
+	if ( $isAjaxWPcomment!==false && $track['send2author']=='1' ){
+			$to = $wpdb->get_results("SELECT U.user_email FROM $wpdb->users as U, $wpdb->posts as P WHERE P.ID = {$Ajaxpid} AND U.ID=P.post_author");
+			$to = $replyto = ($to[0]->user_email<>'')?$to[0]->user_email:$replyto;
+	}
+	else if ( $to_one <> "-1" ) {
 			$all_to_email = explode(',', $replyto);
 			$replyto = $to = $all_to_email[ $to_one ];
 	} else
 			$to = $replyto;
 
-	// T-A-F overwrite?
+	// T-A-F override?
 	if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
 		$replyto = "\"{$taf_yourname}\" <{$taf_youremail}>";
 
@@ -1412,7 +1423,8 @@ function cforms($args = '',$no = '') {
 				 		$ba = 'b';
 				}
 				//if | val provided, then use "X" 
-				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.($field_value?' checked="checked"':'').' value="'.$opt[1].'"/>' . $after;
+				$val = ($opt[1]<>'')?' value="'.$opt[1].'"':'';
+				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.($field_value?' checked="checked"':'').$val.'/>' . $after;
 
 				break;
 
@@ -1816,15 +1828,25 @@ function taf_admin() {
 		$taf = $tmp["tell-a-friend"][0];
 		
 		$chk = ($taf=='1' || ($edit_post=='' && substr(get_option('cforms'.$i.'_tellafriend'),1,1)=='1') )?'checked="checked"':'';
-				
+
+		if ( $wp_db_version >= 6846 ){				
+			?>
+			<fieldset id="cformsTAF" class="postbox closed">
+				<h3><?php _e('cforms Tell-A-Friend', 'cforms'); ?></h3> 
+				<div class="inside">
+			<?php
+		}else{
+			?>
+			<fieldset id="cformsTAF" class="dbx-box">
+				<h3 class="dbx-handle"><?php _e('cforms Tell-A-Friend', 'cforms'); ?></h3> 
+				<div class="dbx-content">
+			<?php		
+		}
 		?>
-		<fieldset id="poststickystatusdiv" class="dbx-box">
-			<h3 class="dbx-handle"><?php _e('cforms Tell-A-Friend', 'cforms'); ?></h3> 
-			<div class="dbx-content">
-				<label for="tellafriend" class="selectit"><input type="checkbox" id="tellafriend" name="tellafriend" value="1"<?php echo $chk; ?>/>&nbsp;<?php _e('Show Form', 'cforms'); ?></label>
+				<label for="tellafriend" class="selectit"><input type="checkbox" id="tellafriend" name="tellafriend" value="1"<?php echo $chk; ?>/>&nbsp;<?php _e('T-A-F enable this post/page', 'cforms'); ?></label>
 			</div>
 		</fieldset>
-		<?php
+		<?php		
 	}
 }
 
@@ -1845,7 +1867,7 @@ function enable_tellafriend($post_ID) {
 
 function widget_cforms_init() {
 
-	global $cforms_root;
+	global $cforms_root, $wp_registered_widgets;
 
 	if (! function_exists("register_sidebar_widget")) {
 		return;
@@ -1855,7 +1877,7 @@ function widget_cforms_init() {
 		extract($args);
 		preg_match('/^.*widgetcform([^"]*)".*$/',$before_widget,$form_no);
 		$no = ($form_no[1]=='0')?'':(int)($form_no[1]+1);
-		echo $before_widget . "<!--$no-->";
+		echo $before_widget;
 		insert_cform($no);
 		echo $after_widget;
 	}
@@ -1863,13 +1885,12 @@ function widget_cforms_init() {
 	for ( $i=0;$i<get_option('cforms_formcount');$i++ ) {
 	
 		$no = ($i==0)?'':($i+1);
+		$name = 'cformsII'. (($i==0)?'':' no.'.($i+1));
 		$form = substr(get_option('cforms'.$no.'_fname'),0,10).'...';
-		$url = 'url('.$cforms_root.'/images/cfii.gif) no-repeat right 1px;';
-		
-		$nodisp = ($i==0)?'default':'#'.($i+1);
-		register_sidebar_widget('<span style="line-height:1.2em;padding:5px;display:block;height:31px;width:94%;position:relative; top:-1px; left:0;background:'.$url.'">cformsII ('.$nodisp.')<br />&raquo;'.$form.'</span>', 'widget_cforms','widgetcform'.$i);
-	}
 
+		register_sidebar_widget($name, 'widget_cforms', 'widgetcform'.$no);		
+		$wp_registered_widgets[sanitize_title($name)]['description'] = ($i==0)?__('Add cforms default form', 'cforms'):__('Add form "'.$form.'"', 'cforms');
+	}
 }
 
 // get # of submission left (max subs)
@@ -1913,9 +1934,9 @@ if (function_exists('add_action')){
 	}
 
 	// Set 'manage_database' Capabilities To Administrator
-	if ( $admin ) {
+	if ( true || $admin ) {
 		require_once(dirname(__FILE__) . '/lib_functions.php');
-		add_action('activate_'.$plugindir.'/cforms.php', 'cforms_init');
+		register_activation_hook(__FILE__, 'cforms_init');
 		add_action('admin_head', 'cforms_options_page_style');
 		add_action('admin_menu', 'cforms_menu');
 		add_action('init', 'download_cforms');

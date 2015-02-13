@@ -7,9 +7,10 @@
 .wrap p		{ font-family: sans-serif;  }
 .wrap h2	{ font: bold 34px monospace, serif!important; line-height:5px!important; }
 
-.backup		{ clear:right; background:#F7F8FD; border:1px solid #EEEEEE; padding:6px 0; margin:12px auto 20px; text-align:center; width:810px; }
+.backup		{ clear:right; background:#EAF3FA; border:1px solid #EEEEEE; padding:6px 0; margin:12px auto 20px; text-align:center; width:810px; }
 
-fieldset	{ padding: 3px 0; }
+fieldset	{ border:0pt none; margin:0pt; padding:0px 0pt; }
+
 h3,
 .cflegend	{ font: bold 24px sans-serif!important; color: #fff!important;
 				background: url(images/legend_bg.gif); margin:5px 0 0 0; padding: 4px 15px 4px 8px; }
@@ -51,7 +52,7 @@ h3 a.helptop { color:white!important; border-bottom:1px solid white; margin:10px
 
 .helpimg 	{ float:right; border:1px solid #e0e0e0; margin-left:20px; margin-right:30px; }
 
-.cftoc		{ margin:5px 0 0 0; padding: 20px 0 20px 50px; list-style:decimal; background: url(images/legend_bg.gif); color:navy; font-weight:bold; }
+.cftoc		{ margin:5px 0 0 0; padding: 20px 0 20px 50px; list-style:decimal; background: #FFFBCC; color:navy; font-weight:bold; }
 .cftoctitle	{ font-variant:small-caps; font: bold 24px sans-serif!important; color: white!important;
 				background: url(images/legend_bg.gif); margin:5px 0 0 0; padding: 4px 15px 4px 8px;}
 
@@ -172,7 +173,7 @@ info & infobuttons
 /****************************************************************
 FORM NAME etc
 *****************************************************************/
-.chgformbox 		{ list-style-type:none; display:inline-block; padding:5px 4px; margin:25px 0 0 0; background:#F7F8FD;}
+.chgformbox 		{ list-style-type:none; display:inline-block; padding:5px 4px; margin:25px 0 0 0; background:#EAF3FA;}
 .chgL				{ float:left; width:30%; margin-top:2px; }
 * html .chgL		{ margin-top:4px; }
 *+html .chgL		{ margin-top:4px; }
@@ -424,7 +425,7 @@ BUTTONS
 .dupbutton 		{ background: url( images/fade-butt-lightgreen.png ); }
 .chgbutton 		{ height:21px; }
 
-.chgbuttonhi 	{ height:21px; background: url( images/fade-butt-lightblue.png); }
+.chgbuttonhi 	{ height:21px; background: url( images/fade-butt-lightblue.png); border:0pt none !important; }
 
 .addbutton 		{ background: url( images/fade-butt-lightgreen.png ); }
 
@@ -486,7 +487,7 @@ li.field8th 		{ padding-top:4px; line-height:18px; font-size:9px; margin-left:11
 .fieldno 	{ font:normal 8px Tahoma; }
 
 .inpfld,
-.fieldtype	{ font:normal 11px Tahoma; width:277px; margin:0; background:#f8fafc; padding:3px 3px; height:21px; }
+.fieldtype	{ font:normal 11px Tahoma; width:277px; margin:0; background:#f8fafc; padding:3px 3px; height:21px; border:1px solid #ddd; }
 .inpfld		{ height:15px; }
 .fieldtype 	{ width:174px; padding:3px 0; }
 
