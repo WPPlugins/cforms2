@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2007-10-11 10:58+0200\n"
+"POT-Creation-Date: 2007-10-19 18:18+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1386,11 +1386,11 @@ msgstr ""
 msgid "The message was sent in reference to {Title}:"
 msgstr ""
 
-#: cforms-help.php:553 cforms-help.php:1081 cforms.php:212
+#: cforms-help.php:553 cforms-help.php:1081 cforms.php:203
 msgid "{Excerpt}"
 msgstr ""
 
-#: cforms-help.php:554 cforms-help.php:1073 cforms.php:210
+#: cforms-help.php:554 cforms-help.php:1073 cforms.php:201
 msgid "{Permalink}"
 msgstr ""
 
@@ -1998,7 +1998,7 @@ msgstr ""
 msgid "Predefined variables:"
 msgstr ""
 
-#: cforms-help.php:1041 cforms.php:204
+#: cforms-help.php:1041 cforms.php:195
 msgid "{Form Name}"
 msgstr ""
 
@@ -2006,7 +2006,7 @@ msgstr ""
 msgid "Inserts the form name (per your configuration)."
 msgstr ""
 
-#: cforms-help.php:1045 cforms.php:205
+#: cforms-help.php:1045 cforms.php:196
 msgid "{Page}"
 msgstr ""
 
@@ -2014,7 +2014,7 @@ msgstr ""
 msgid "Inserts the WP page the form was submitted from."
 msgstr ""
 
-#: cforms-help.php:1049 cforms.php:206
+#: cforms-help.php:1049 cforms.php:197
 msgid "{Date}"
 msgstr ""
 
@@ -2022,7 +2022,7 @@ msgstr ""
 msgid "Inserts the date of form submission (per your general WP settings)."
 msgstr ""
 
-#: cforms-help.php:1053 cforms.php:207
+#: cforms-help.php:1053 cforms.php:198
 msgid "{Time}"
 msgstr ""
 
@@ -2030,7 +2030,7 @@ msgstr ""
 msgid "Inserts the time of form submission (per your general WP settings)."
 msgstr ""
 
-#: cforms-help.php:1057 cforms.php:208
+#: cforms-help.php:1057 cforms.php:199
 msgid "{IP}"
 msgstr ""
 
@@ -2038,7 +2038,7 @@ msgstr ""
 msgid "Inserts visitor IP address."
 msgstr ""
 
-#: cforms-help.php:1061 cforms.php:218
+#: cforms-help.php:1061 cforms.php:209
 msgid "{ID}"
 msgstr ""
 
@@ -2066,7 +2066,7 @@ msgstr ""
 msgid "Inserts the URL of the WP post/page."
 msgstr ""
 
-#: cforms-help.php:1077 cforms.php:211
+#: cforms-help.php:1077 cforms.php:202
 msgid "{Title}"
 msgstr ""
 
@@ -3063,31 +3063,31 @@ msgstr ""
 msgid "Suffix for email tracking"
 msgstr ""
 
-#: cforms.php:371 cforms.php:1254
+#: cforms.php:362 cforms.php:1256
 msgid "Q&A"
 msgstr ""
 
-#: cforms.php:606
+#: cforms.php:601
 msgid "Error occured while sending the auto confirmation message: "
 msgstr ""
 
-#: cforms.php:627 cforms.php:1592
+#: cforms.php:622 cforms.php:1598
 msgid "Error occured while sending the message: "
 msgstr ""
 
-#: cforms.php:1578
+#: cforms.php:1584
 msgid "Error occured while sending the auto confirmation message."
 msgstr ""
 
-#: cforms.php:1858
+#: cforms.php:1864
 msgid "reset captcha image"
 msgstr ""
 
-#: cforms.php:2273
+#: cforms.php:2280
 msgid "cforms Tell-A-Friend"
 msgstr ""
 
-#: cforms.php:2275
+#: cforms.php:2282
 msgid "Include Form"
 msgstr ""
 
@@ -3145,7 +3145,7 @@ msgstr ""
 msgid "Existing cforms Tracking Tables updated."
 msgstr ""
 
-#: lib_dashboard.php:23
+#: lib_dashboard.php:21
 msgid "Recent cforms entries"
 msgstr ""
 

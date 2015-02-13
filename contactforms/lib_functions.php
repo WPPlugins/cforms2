@@ -171,7 +171,7 @@ function cforms_footer() {
 		</em>
 	</p>
 
-	<p align="center">Version <?php echo $localversion; ?></p>
+	<p align="center">Version v<?php echo $localversion; ?></p>
 <?php 
 }
 ?>

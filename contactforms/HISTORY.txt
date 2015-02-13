@@ -2,6 +2,15 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+cforms II - v5.51 (bugfix release)
+*) bugfix: removed some debug code (echo) in T-A-F (disable/enable)
+*) bugfix: fixed empty <ol> tag
+*) bugfix: fixed admin menu for Windows IIS web server
+*) bugfix: minor version display fix
+*) other: JS file for "popup date picker" now only loaded when feature is enabled
+*) other: renamed JS functions in "popup date picker" code (to avoid possible incompatiblities)
+*) other: select boxes & upload fields now also show a "required" txt label
+
 cforms II - v5.5
 *) feature: special regexp use: compare two input fields for equal content (e.g. email verification)
 *) feature: 'Tell-A-Friend' enable all posts/pages per click

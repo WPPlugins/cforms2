@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more.
 Author: Oliver Seidel
-Version: 5.5
+Version: 5.51
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,26 +12,17 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cforms II - v5.5
-*) feature: special regexp use: compare two input fields for equal content (e.g. email verification)
-*) feature: 'Tell-A-Friend' enable all posts/pages per click
-*) feature: 'Tell-A-Friend' default behaviour for new posts/pages
-*) feature: Fancy Javascript date picker
-*) feature: "WP Comment/Message to author" Feature
-*) feature: added dashboad support (showing last 5 entries)
-*) other: since 2.3 comes with update support,
-	I removed local update notification code (saves a few kb)
-*) bugfix: corrected form layout when no FIELDSETS are being used
-*) bugfix: radio button fix, in case no label/li ID's are enabled
-*) bugfix: made some changes to session mgmt in favour of keeping form content 
-	when hitting the browsers back button
-*) bugfix: fixed use of special character "." as an empty trailing line in TXT messages
-*) other: tuned code a bit, hopefully with a performance gain 
-*) bugfix: fixed weird caching phenomena when deleting of forms	
-*) bugfix: fixed non ajax regexp processing
+WHAT's NEW in cforms II - v5.51
+*) other: Tell-A-Friend: sender now is CC'ed on the email to Friend
+*) other: JS file for "popup date picker" now only loaded when feature is enabled
+*) other: select boxes & upload fields now also show a "required" txt label
+*) bugfix: removed some debug code (echo) in T-A-F (disable/enable)
+*) bugfix: fixed empty <ol> tag
+*) bugfix: fixed admin menu for Windows IIS web server
+*) bugfix: minor version display fix
 */
 
-$localversion = 'v5.5';
+$localversion = '5.51';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -533,6 +524,10 @@ function cforms_submitcomment($content) {
 
 					$headers2 = "From: ". $frommail . $eol;
 					$headers2.= "Reply-To: " . $replyto . $eol;
+					
+					if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
+						$headers2.= "CC: " . $replyto . $eol;
+					
 					$headers2.= "MIME-Version: 1.0"  .$eol;
 					if( $html_show_ac || ($html_show && $ccme) ){
 						$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
@@ -591,13 +586,13 @@ function cforms_submitcomment($content) {
 					
 					if ( $ccme ) {
 						if ( $smtpsettings[0]=='1' )
-							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata );
+							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata,'ac' );
 						else
 							$sent = @mail($field_email, encode_header(stripslashes($t[1])), $fmessage, $headers2); //takes $message!!
 					}
 					else {
 						if ( $smtpsettings[0]=='1' )
-							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '' );
+							$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '','ac' );
 						else
 							$sent = @mail($field_email, encode_header(stripslashes($t[0])), stripslashes($automessage), $headers2);
 					}
@@ -1513,6 +1508,10 @@ function cforms($args = '',$no = '') {
 
 							$headers2 = "From: ". $frommail . $eol;
 							$headers2.= "Reply-To: " . $replyto . $eol;
+
+							if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) //TAF: add CC
+								$headers2.= "CC: " . $replyto . $eol;
+
 							$headers2.= "MIME-Version: 1.0"  .$eol;
 
 							if( $html_show_ac || ($html_show && $ccme ) ){
@@ -1570,13 +1569,13 @@ function cforms($args = '',$no = '') {
 
 							if ( $ccme ) {
 								if ( $smtpsettings[0]=='1' )
-									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata, '' );
+									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[1]), $message, $formdata, $htmlmessage, $htmlformdata, 'ac' );
 								else
 									$sent = @mail($field_email, encode_header(stripslashes($t[1])), $fmessage, $headers2); //the admin one
 							}
 							else {
 								if ( $smtpsettings[0]=='1' )
-									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '' );
+									$sent = cforms_phpmailer( $no, $frommail, $replyto, $field_email, stripslashes($t[0]) , $cmsg , '', $cmsghtml, '', 'ac' );
 								else
 									$sent = @mail($field_email, encode_header(stripslashes($t[0])), stripslashes($automsg), $headers2); //takes the above
 							}
@@ -2058,7 +2057,7 @@ function cforms($args = '',$no = '') {
 		// adding "required" text if needed
 		if($field_emailcheck == 1)
 			$content .= '<span class="emailreqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_emailrequired')).'</span>';
-		else if($field_required == 1 && $field_type <> 'checkbox' && $field_type <> 'multiselectbox' && $field_type <> 'selectbox' && $field_type <> 'upload' )
+		else if($field_required == 1 && $field_type <> 'checkbox' )
 			$content .= '<span class="reqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
 
 		//close out li item
@@ -2111,13 +2110,7 @@ function cforms($args = '',$no = '') {
 	$content .= $indent . $tab . '</form>' . $nl;
 
 	if ( get_option('cforms_datepicker')=='1' )
-		$content .= $indent . $tab . '<div id="datepicker" style="position:absolute;visibility:hidden;background-color:white;layer-background-color:white;"></div>' . $nl;
-
-	//link love? you bet ;)
-		$content .= $indent . $tab . '<p class="linklove" id="ll'. $no 	.'"><a href="http://www.deliciousdays.com/cforms-plugin"><em>cforms</em> contact form by delicious:days</a></p>' . $nl;
-	
-
-	//either show message above or below
+		$content .= $indent . $tab . '<div id="datepicker" style="position:absolute;visibility:hidden;background-color:white;layer-background-color:white;z-index:999;"></div>' . $nl; $content .= $indent . $tab . '<p class="linklove"><a href="http://www.deliciousdays.com/cforms-plugin"><em>cforms</em> contact form by delicious:days</a></p>' . $nl;
 	if( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' )
 		$content .= $indent . $tab . '<p id="usermessage'.$no.'b" class="info ' . $usermessage_class . '" >' . $usermessage_text . '</p>' . $nl;
 
@@ -2150,15 +2143,16 @@ function cforms_style() {
 	global $cforms_root, $localversion;
 	echo "\n\t<!-- Start Of Script Generated By cforms v".$localversion." [Oliver Seidel | www.deliciousdays.com] -->\n";
 	echo "\t".'<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/styling/' . get_option('cforms_css') . '" />'."\n";
-	echo "\t".'<script type="text/javascript" src="' . $cforms_root. '/js/simplecalendar.js"></script>'."\n";
 	echo "\t".'<script type="text/javascript" src="' . $cforms_root. '/js/cforms.js"></script>'."\n";
-	if( get_option('cforms_datepicker')=='1' )
+	if( get_option('cforms_datepicker')=='1' ){
+		echo "\t".'<script type="text/javascript" src="' . $cforms_root. '/js/simplecalendar.js"></script>'."\n";
 		echo "\t".'<script type="text/javascript">'."\n".
 			 "\t".'var dp = new CalendarPopup(\'datepicker\');'."\n".
 			 "\t".'dp.setTodayText(\''.stripslashes(get_option('cforms_dp_today')).'\');'."\n".
 			 "\t".'dp.setMonthNames('.stripslashes(get_option('cforms_dp_months')).');'."\n".
 			 "\t".'dp.setDayHeaders('.stripslashes(get_option('cforms_dp_days')).');'."\n".
 			 "\t".'</script>'."\n";
+	}
 	echo "\t".'<!-- End Of Script Generated By cforms -->'."\n\n";
 }
 

@@ -4,7 +4,7 @@ Donate link: http://www.deliciousdays.com/
 Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.3
-Stable tag: 5.5
+Stable tag: 5.51
 
 cforms II is an extremely customizable, flexible & powerful contact form plugin.
 
@@ -118,4 +118,3 @@ Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum
 == Screenshots ==
 
 [Please visit the cforms plugin page for screenshots & sample](http://www.deliciousdays.com/cforms-plugin)
-

@@ -517,7 +517,7 @@ if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
 	if ( isset($_REQUEST['addTAF']) ){
 	
 		foreach($posts as $post) {
-		echo $post->ID.'-';
+//		echo $post->ID.'-';
 			if ( add_post_meta($post->ID, 'tell-a-friend', '1', true) )
 				$allenabled++;
 		}
