@@ -5,7 +5,7 @@
 .wrap li,
 .wrap td,
 .wrap p		{ font-family: sans-serif;  }
-.wrap h2	{ font: bold 34px monospace, serif!important; line-height:5px!important; }
+.wrap h2	{  }
 
 .backup		{ clear:right; background:#F7F8FD; border:1px solid #EEEEEE; padding:6px 0; margin:12px auto 20px; text-align:center; width:810px; }
 
@@ -119,6 +119,7 @@ info & infobuttons
 *****************************************************************/
 .infobutton			{ clear:both; display:none; border:0; }
 .infotxt			{ clear:both; width:50%; margin:22px auto; text-align:justify; font-size:0.9em; }
+.optionsboxR .infotxt { margin:22px 0; width:90%; }
 /****************************************************************
 FORM NAME etc
 *****************************************************************/

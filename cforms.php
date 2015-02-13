@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.6
+Version: 8.6.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,24 +12,26 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.6
+WHAT's NEW in cformsII - v8.6.1
 
-*) feature: added default states for check boxes, radio boxes, drop downs etc.
+*) feature: 'Comment Luv' fully supported by cforms' WP comment form feature
+*) feature: 'Subscribe To Comment' plugin fully supported by cforms' WP comment form feature
+*) feature: 'WP Ajax Edit Comments' plugin fully supported by cforms' WP comment form feature
+*) feature: CAPTCHA not shown when users are logged in
+*) feature: WP comment form feature supports gravatars (see HTML template for new comments -> HELP)
+*) bugfix: turning WP's "wp_autop" filter off, could cause form rendering issues 
+*) bugfix: fixed jumpin check box when check box is 'required' and toggled
+*) bugfix: when CAPTCHA was set to case insensitive, reloading proper captcha was iffy in some cases
+*) other: supports WP2.6 "wp-load" / alternative wp-config.php option
+*) other: added "wp-load" support to buttonsnap class
+*) other: enhanced rendering of cforms comments (for WP post/page comments)
+	see new comment template on global settings for new options and best pratice setup
+*) other: some general house keeping
 
-*) bugfix: fixed proper cforms tag insertion when using PHP4 (known PHP strrpos issue)
-*) bugfix: fixed funny "!" characters in long emails (when lines had gotten too long)
-*) bugfix: fixed better handling of very large upload files (when "no email attachments" are selected)
-
-*) other: added 'echo' to insert_custom_cform
-*) other: some adjustments to the file upload handling routine
-*) other: changed to use of $_SERVER['REQUEST_URI'] to accommodate IIS server peculiarities
-*) other: check for PHPMailer class (to avoid loading conflicts)
-
-*) other: updated to use jQuery 1.2.6 
 *)
 
 */
-$localversion = '8.6';
+$localversion = '8.6.1';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -251,10 +253,10 @@ function cforms($args = '',$no = '') {
 		$fieldTitle = ($obj[1]<>'')?' title="'.str_replace('"','&quot;',stripslashes($obj[1])).'"':'';
 		
 		### special treatment for selectboxes  
-		if (  in_array($field_type,array('multiselectbox','selectbox','radiobuttons','send2author','checkbox','checkboxgroup','ccbox','emailtobox'))  ){
+		if (  in_array($field_type,array('multiselectbox','selectbox','radiobuttons','send2author','luv','subscribe','checkbox','checkboxgroup','ccbox','emailtobox'))  ){
 
 			$chkboxClicked = array();
-			if (  in_array($field_type,array('checkbox','ccbox')) && strpos($obj[0],'|set:')>1 ){
+			if (  in_array($field_type,array('luv','subscribe','checkbox','ccbox')) && strpos($obj[0],'|set:')>1 ){
 				$chkboxClicked = explode('|set:', stripslashes($obj[0]) );
 				$obj[0] = $chkboxClicked[0];
 			}
@@ -289,7 +291,7 @@ function cforms($args = '',$no = '') {
 
 		$defaultvalue = '';
 		### setting the default val & regexp if it exists
-		if ( ! in_array($field_type,array('fieldsetstart','fieldsetend','radiobuttons','send2author','checkbox','checkboxgroup','ccbox','emailtobox','multiselectbox','selectbox','verification')) ) {
+		if ( ! in_array($field_type,array('fieldsetstart','fieldsetend','radiobuttons','send2author','luv','subscribe','checkbox','checkboxgroup','ccbox','emailtobox','multiselectbox','selectbox','verification')) ) {
 
 		    ### check if default val & regexp are set
 		    $obj = explode('|', $obj[0],3);
@@ -328,10 +330,18 @@ function cforms($args = '',$no = '') {
 		$field_class = '';
 		
 		switch ($field_type){
+			case 'luv':
+				$input_id = $input_name = 'luv';
+				break;
+			case 'subscribe':
+				$input_id = $input_name = 'subscribe';
+				break;
 			case 'verification':
 				$input_id = $input_name = 'cforms_q'.$no;
 				break;
 			case 'captcha':
+				if( is_user_logged_in() )
+					continue(2);
 				$input_id = $input_name = 'cforms_captcha'.$no;
 				break;
 			case 'upload':
@@ -406,7 +416,7 @@ function cforms($args = '',$no = '') {
 
 
 		### print label only for non "textonly" fields! Skip some others too, and handle them below indiv.
-		if( ! in_array($field_type,array('hidden','textonly','fieldsetstart','fieldsetend','ccbox','checkbox','checkboxgroup','send2author','radiobuttons')) )
+		if( ! in_array($field_type,array('hidden','textonly','fieldsetstart','fieldsetend','ccbox','luv','subscribe','checkbox','checkboxgroup','send2author','radiobuttons')) )
 			$content .= $nttt . '<li'.$liID.$liERR.'>'.$insertErr.'<label' . $labelID . ' for="'.$input_id.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
 
 		
@@ -420,6 +430,9 @@ function cforms($args = '',$no = '') {
 		$dp = '';
 		$naming = false;
 		$field  = '';
+		$val = '';
+		$force_checked = false;
+		
 		switch($field_type) {
 
 			case "upload":
@@ -464,7 +477,7 @@ function cforms($args = '',$no = '') {
 		    	$verification=true;
 				break;
 
-			case "captcha":			
+			case "captcha":
 				$_SESSION['turing_string_'.$no] = rc();
 				
 				$field = '<input type="text" name="'.$input_name.'" id="cforms_captcha'.$no.'" class="secinput' . $field_class . '" value=""'.$fieldTitle.'/>'.
@@ -530,6 +543,28 @@ function cforms($args = '',$no = '') {
 	           		 $field .= '<input type="hidden" name="'.$input_name.'_regexp" id="'.$input_id.'_regexp" value="'.$reg_exp.'"'.$fieldTitle.'/>';
 				break;
 
+			case "subscribe":
+				if ( class_exists('sg_subscribe') && $field_type=='subscribe' ){
+					global $sg_subscribe;
+					sg_subscribe_start();
+					if( ($email = $sg_subscribe->current_viewer_subscription_status())=='admin' && current_user_can('manage_options') ){
+						$field .= '<li'.$liID.'>'.str_replace('[manager_link]', $sg_subscribe->manage_link($email, true, false), $sg_subscribe->author_text).'</li>';
+						continue;
+					}else if($email<>''){
+						$field .= '<li'.$liID.'>'.str_replace('[manager_link]', $sg_subscribe->manage_link($email, true, false), $sg_subscribe->subscribed_text).'</li>';
+						continue;					
+					}
+					$val = ' value="subscribe"';
+				}
+			case "luv":
+				if ( function_exists('comment_luv') && $field_type=='luv' ){
+					get_currentuserinfo() ;
+					global $user_level;
+					if( $user_level==10 )
+						continue (2);
+					//empty for now
+					$val = ' value="luv"';
+				}			
 	   		case "ccbox":
 			case "checkbox":
 				if ( ! $field_value )
@@ -554,7 +589,8 @@ function cforms($args = '',$no = '') {
 				 		$ba = 'b';
 				}
 				### if | val provided, then use "X" 
-				$val = ($opt[1]<>'')?' value="'.$opt[1].'"':'';
+				if( $val=='' )
+					$val = ($opt[1]<>'')?' value="'.$opt[1].'"':'';
 				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.$val.$fieldTitle.$preChecked.'/>' . $after;
 
 				break;
@@ -657,7 +693,8 @@ function cforms($args = '',$no = '') {
 				$field.= $nttt . '</select>';
 				break;
 
-			case "send2author":				
+			case "send2author":
+				$force_checked = ( strpos($field_stat[0],'|set:')===false )? true:false;		
 			case "radiobuttons":
 				$liID_b = ($liID <>'')?substr($liID,0,-1) . 'items"':'';	### only if label ID's active
 
@@ -675,7 +712,7 @@ function cforms($args = '',$no = '') {
 
 						if( $field_value == '' ) {
 
-								if ( strpos($radioPreset[1],'true')!==false )
+								if ( strpos($radioPreset[1],'true')!==false || ($force_checked && $id==1))
 								    $checked = ' checked="checked"';
 								    
 						}	else
@@ -702,11 +739,11 @@ function cforms($args = '',$no = '') {
 		### adding "required" text if needed
 		if($field_emailcheck == 1)
 			$content .= '<span class="emailreqtxt">'.stripslashes(get_option('cforms'.$no.'_emailrequired')).'</span>';
-		else if($field_required == 1 && $field_type <> 'checkbox')
+		else if($field_required == 1 && !in_array($field_type,array('ccbox','luv','subscribe','checkbox')) )
 			$content .= '<span class="reqtxt">'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
 
 		### close out li item
-		if ( ! in_array($field_type,array('hidden','fieldsetstart','fieldsetend','radiobuttons','checkbox','checkboxgroup','ccbox','textonly','send2author')) )
+		if ( ! in_array($field_type,array('hidden','fieldsetstart','fieldsetend','radiobuttons','luv','subscribe','checkbox','checkboxgroup','ccbox','textonly','send2author')) )
 			$content .= '</li>';
 		
 	} ### all fields
@@ -826,7 +863,8 @@ function cforms_style() {
 }
 
 function findlast( $haystack,$needle,$offset=NULL ){
-    return strlen($haystack) - strpos( strrev($haystack) , strrev($needle) , $offset) - strlen($needle);
+	if( ($pos = strpos( strrev($haystack) , strrev($needle) , $offset)) === false ) return false;
+    return strlen($haystack) - $pos - strlen($needle);
 }
 
 ### replace placeholder by generated code
@@ -858,6 +896,7 @@ function cforms_insert( $content ) {
 
 			$Fid = substr($content,$a+10,($b-$a-10));
 			$Fname = '';
+
 			if ( ($fQ=strpos($Fid,'"'))!==false )
 				$Fname = sanitize_title_with_dashes(substr( $Fid, $fQ+1, strpos($Fid,'"',$fQ+1)-$fQ-1 ));
 

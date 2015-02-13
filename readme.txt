@@ -4,7 +4,7 @@ Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
 Tags: contact form, ajax, contact, form, input, comments, post, sidebar, spam, admin
 Requires at least: 2.0.2
 Tested up to: 2.6
-Stable tag: 8.6
+Stable tag: 8.6.1
 
 cforms II is the most customizable, flexible & powerful ajax supporting contact form plugin (& comment form)!
 
@@ -13,6 +13,8 @@ cforms II is the most customizable, flexible & powerful ajax supporting contact 
 cforms is a highly customizable, flexible and powerful form builder plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
 = WHAT'S NEW? =
+
+cforms' WP comment feature **supports the following comment plugins**: [Comment Luv](http://www.fiddyp.co.uk/commentluv-wordpress-plugin/), [Subscribe To Comment](http://txfx.net/code/wordpress/subscribe-to-comments/) & [WP Ajax Edit Comments](http://www.raproject.com/ajax-edit-comments-20/)!
 
 For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
 

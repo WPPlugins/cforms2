@@ -52,11 +52,11 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			else
 				$field_stat = explode('$#$', $customfields[$i-1]);
 
-
+			$jump = in_array($field_type,array('captcha')) && is_user_logged_in();			
 			// filter non input fields
-			while ( $field_stat[1] == 'fieldsetstart' || $field_stat[1] == 'fieldsetend' || $field_stat[1] == 'textonly' ) {
+			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) || ($jump) ) {
 
-					if ( $field_stat[1] <> 'textonly' ){ // include and make only fieldsets pretty!
+					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
 
 						//just for email looks
 						$space='-'; 

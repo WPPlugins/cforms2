@@ -2,8 +2,12 @@
 //
 // WP comment feature
 //
-$wpconfig = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-config.php';
-require_once($wpconfig);
+### supporting WP2.6 wp-load
+$abspath = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content'));
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
 
 global $smtpsettings, $styles, $subID, $cforms_root, $wpdb, $track, $wp_db_version, $comment_author_IP;
 
@@ -22,6 +26,8 @@ $fieldsetnr	 = 1;
 $c_errflag	 = false;
 $custom_error= '';
 $usermessage_class='';
+
+global $comment;
 	
 //
 // VALIDATE all fields 
@@ -56,6 +62,14 @@ if ( $isAjaxWPcomment ){
 			$comment_author_url   = trim($track['url']);
 			$comment_content      = trim($track['comment']);
 			$user_ID			  = $user->ID;
+
+			###supporting subscribe-to
+			if ( class_exists('sg_subscribe') && trim($track['subscribe'])=='subscribe' )
+				$_POST['subscribe'] = 'subscribe';
+
+			###supporting commentluv
+			if ( function_exists('comment_luv') && trim($track['luv'])=='luv' )
+				$_POST['luv'] = 'luv';
 			
 			// If the user is logged in
 			if ( $user->ID ) {
@@ -94,7 +108,7 @@ if ( $isAjaxWPcomment ){
 				  return;
 				}
 			}
-				
+						
 			$comment_id = wp_new_comment( $commentdata );
 			$comment = get_comment($comment_id);
 
@@ -110,11 +124,21 @@ if ( $isAjaxWPcomment ){
 			
 			$template = str_replace('{moderation}', preg_replace ( '|\r?\n|', '<br />',$comment_in_mod),$template);
 			$template = str_replace('{id}',         $comment_id,$template);
-			$template = str_replace('{usercomment}',preg_replace ( '|\r?\n|', '<br />',$comment_content),$template);
+
+			### support for AjaxEditComments 
+			if ( class_exists('WPrapAjaxEditComments') ){
+				$WPrapAjaxEditComments = new WPrapAjaxEditComments();
+				//$WPrapAjaxEditComments->commentClassName = '';
+				$comment->comment_content = $WPrapAjaxEditComments->add_edit_links($comment->comment_content);
+			}
+			$template = str_replace('{usercomment}',preg_replace ( '|\r?\n|', '<br />',$comment->comment_content),$template);
+
 			$template = str_replace('{url}',        $comment_author_url,$template);
 			$template = str_replace('{author}',     $comment_author,$template);
 			$template = str_replace('{date}',       mysql2date(get_option('date_format'), current_time('mysql')),$template);
 			$template = str_replace('{time}',       gmdate(get_option('time_format'), current_time('timestamp')),$template);
+			if ( function_exists('get_avatar') )
+				$template = str_replace('{avatar}',     get_avatar( $comment->comment_author_email, stripslashes(htmlspecialchars( get_option('cforms_avatar') )) ), $template);
 			
 			$WPresp = stripslashes( get_option('cforms_commentParent') ).'$#$'. $template .'$#$'. preg_replace ( '|\r?\n|', '<br />', stripslashes(get_option('cforms_commentsuccess')));
 			$WPsuccess = true;

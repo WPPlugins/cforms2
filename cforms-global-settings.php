@@ -110,6 +110,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_commentParent',	$_REQUEST['cforms_commentParent']);
 	update_option('cforms_commentHTML',		$_REQUEST['cforms_commentHTML']);
 	update_option('cforms_commentInMod',	$_REQUEST['cforms_commentInMod']);
+	update_option('cforms_avatar',			$_REQUEST['cforms_avatar']);
 
 	$smtpsettings[0]=$_REQUEST['cforms_smtp_onoff']?'1':'0';
 	$smtpsettings[1]=$_REQUEST['cforms_smtp_host'];
@@ -219,12 +220,12 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				</div>
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_commentParent"><strong><?php _e('Parent Comment Container', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="text" id="cforms_commentParent" name="cforms_commentParent" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_commentParent') )); ?>"/><a class="infobutton" href="#" name="it8"><?php _e('Note &raquo;', 'cforms'); ?></a></div>
+					<div class="optionsboxR"><input type="text" id="cforms_commentParent" name="cforms_commentParent" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_commentParent') )); ?>"/><br /><a class="infobutton" href="#" name="it8"><?php _e('Note &raquo;', 'cforms'); ?></a></div>
 					<p class="infotxt ex" id="it8"><?php _e('The HTML <strong>element ID</strong> of the parent element containing<br />all comments, for example:', 'cforms'); ?><br />
 						<code>
-						&lt;/h2&gt;<br />
-						&lt;ol id="<u style="color:#f37891">commentlist</u>"&gt;<br />
-						&nbsp;&nbsp;&lt;li id="comment-126"&gt;<br />
+						[...]&lt;/h2&gt;<br />
+						&lt;ol id="<u style="color:#f37891">mycommentlist</u>"&gt;<br />
+						&nbsp;&nbsp;&lt;li id="comment-126"&gt;[...]<br />
 						</code>
 					</p>
 				</div>
@@ -236,8 +237,8 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_commentHTML"><strong><?php _e('New comment HTML template', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR">
-						<div id="r17" class="rbox"><textarea rows="80px" cols="200px" name="cforms_commentHTML" id="cforms_commentHTML"><?php echo stripslashes(htmlspecialchars(get_option('cforms_commentHTML'))); ?></textarea><div id="rh17"></div></div><a class="infobutton" href="#" name="it9"><?php _e('Supported Variables &raquo;', 'cforms'); ?></a>
+					<div class="optionsboxR" style="margin-bottom:10px;">
+						<div id="r17" class="rbox"><textarea rows="80px" cols="200px" name="cforms_commentHTML" id="cforms_commentHTML"><?php echo stripslashes(htmlspecialchars(get_option('cforms_commentHTML'))); ?></textarea><div id="rh17"></div></div><a class="infobutton" href="#" name="it9"><?php _e('Supported Variables &raquo;', 'cforms'); ?></a>&nbsp;&nbsp;&nbsp;<a class="infobutton" href="#" name="it9b"><?php _e('Default Template &raquo;', 'cforms'); ?></a>
 						<br />
 					</div>
 					<div class="infotxt ex" id="it9">
@@ -249,16 +250,42 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 							<tr><td class="bleft">{url}</td><td class="bright"><?php _e('The author\'s website', 'cforms'); ?></td></tr>
 							<tr><td class="bleft">{date}</td><td class="bright"><?php _e('Current date.', 'cforms'); ?></td></tr>
 							<tr><td class="bleft">{time}</td><td class="bright"><?php _e('Current time.', 'cforms'); ?></td></tr>
-						</table></div>
+							<tr><td class="bleft">{avatar}</td><td class="bright"><?php _e('User avatar.', 'cforms'); ?></td></tr>
+						</table>
+					</div>
+					<div class="infotxt ex" id="it9b">
+<code>
+&lt;li class="alt" id="comment-{id}"&gt;<br />
+{avatar}<br />
+&lt;cite&gt;&lt;a href="{url}" rel="external nofollow"&gt;{author}&lt;/a&gt;&lt;/cite&gt; Says:<br />
+{moderation}<br />
+&lt;br/&gt;<br />
+&lt;small class="commentmetadata"&gt;<br />
+&lt;a href="#comment-{id}"&gt;{date}, {time}&lt;/a&gt;<br />
+&lt;/small&gt;<br />
+&lt;p&gt;{usercomment}&lt;/p&gt;<br />
+&lt;/li&gt;<br />
+</code>
+					</div>
 				</div>
+
+				<div class="optionsbox" style="margin-top:10px;margin-bottom:5px;">					
+					<div class="optionsboxL"></div><div class="optionsboxR"><strong><?php _e('Avatar Settings', 'cforms'); ?></strong></div>
+				</div>
+
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_avatar"><strong><?php _e('Size (in pixel)', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_avatar" name="cforms_avatar" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_avatar') )); ?>"/></div>
+				</div>
+				
 			</div>
 		</fieldset>
 
 		<fieldset id="inandexclude" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Enabling cforms for specific pages', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Include cforms header data only on specific pages', 'cforms') ?></p>
 
 			<div id="o27">
-				<p><?php _e('Specific the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will only be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
+				<p><?php _e('Specify the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will only be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_include"><strong><?php _e('Page/Post ID(s)', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_include" name="cforms_include" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_include') )); ?>"/><br /><?php _e('Leave empty to enable for your entire blog', 'cforms') ?></div>
@@ -436,7 +463,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit7" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#captcha';"/><a id="b26" class="blindminus" onfocus="this.blur()" onclick="toggleui(26);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('CAPTCHA Image Settings', 'cforms') ?></p>
 
 			<div id="o26">						   
-				<p><?php _e('Below you can find a few switches and options to change the default look of the captcha image. Feel free to upload your own backgrounds and fonts to the respective directories (<em>cforms/captchabg/</em> &amp; <em>cforms/captchafonts/</em>).', 'cforms') ?></p>
+				<p><?php _e('Below you can find a few switches and options to change the default look of the captcha image. Feel free to upload your own backgrounds and fonts to the respective directories (<code>cforms/captchabg/</code> &amp; <code>cforms/captchafonts/</code> or your custom folder: <code>/plugins/cforms-custom/</code> ).', 'cforms') ?></p>
 	
 				<?php 
 					$captcha = get_option('cforms_captcha_def'); 
@@ -583,7 +610,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#tracking';"/><a id="b14" class="blindminus" onfocus="this.blur()" onclick="toggleui(14);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Database Input Tracking', 'cforms') ?></p>
 
 			<div id="o14">
-				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, this will create two new tables and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
+				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, two new tables will be created and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
 		
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
@@ -598,7 +625,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><span class="abbr" title="<?php _e('Make sure to enable your forms individually as well!', 'cforms') ?>"><strong><?php _e('Show last form submissions on dashboard.', 'cforms') ?></strong></span></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><span class="abbr" title="<?php _e('Make sure to enable your forms individually as well!', 'cforms') ?>"><strong><?php _e('Show last form submissions on dashboard', 'cforms') ?></strong></span></label></div>
 				</div>
 				
 				<?php if ( $wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions ) :?>

@@ -39,9 +39,10 @@
 
 		add_option('cforms_commentsuccess', __('Thank you for leaving a comment.', 'cforms'));
 		add_option('cforms_commentWait', '15');
-		add_option('cforms_commentParent', 'commentlist');
+		add_option('cforms_commentParent', 'mycommentlist');
 		add_option('cforms_commentHTML', "<li id=\"comment-{id}\">{moderation}\n<p>{usercomment}</p>\n<p>\n<cite>Comment by <a href=\"{url}\" rel=\"external nofollow\">{author}</a> &mdash; {date} @ <a href=\"#comment-{id}\">{time}</a></cite>\n</p>\n</li>");
 		add_option('cforms_commentInMod', '<em>'.__('Your comment is awaiting moderation.', 'cforms').'</em>');
+		add_option('cforms_avatar', '32');
 
 		add_option('cforms_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
 		add_option('cforms_header_html', '<p style="font:1em arial; font-weight:bold;">' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '</p>' );		

@@ -9,11 +9,17 @@ one in your WordPress plugins/ folder.
 
 
 
-Updating the plugin 
--------------------
+!! Updating the plugin 
+----------------------
 cforms v8+ supports one-click installer. NOTE THAT using the auto
 update feature may overwrite your customized (styles, images) files!
 Make sure you back them up *first*!
+
+NOTE:
+To be fully on the safe side, create a custom folder under /plugins/ :
+custom-cforms/
+and move all your custom files into it, this folder will protect your
+changes going forward, WP's auto update can not overwrite these.
 
 If you update maually, please deactivate the plugin before you install 
 the update (replacing the current cforms dir with the new one)

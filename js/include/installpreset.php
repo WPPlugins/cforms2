@@ -1,7 +1,10 @@
-<?php
-
-require_once('../../../../../wp-config.php');
-
+<?php 
+### supporting WP2.6 wp-load
+$abspath='../../../../../';
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
 ?>
 	<p>
 		<label for="cf_edit_label_select"><?php _e('Please select a predefined form:', 'cforms'); ?></label>

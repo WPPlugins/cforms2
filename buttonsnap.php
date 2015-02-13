@@ -446,7 +446,13 @@ function buttonsnap_dirname($src = '') {global $buttonsnap; return dirname($butt
 function buttonsnap_register_marker($marker, $cssclass) {global $buttonsnap; return $buttonsnap->register_marker($marker, $cssclass);}
 endif;
 if (!defined('ABSPATH')) {
-  require_once($buttonsnap->include_up('wp-config.php'));
+
+	### oliver: supporting WP2.6 wp-load
+	if ( file_exists( ABSPATH . 'wp-load.php') )
+		require_once( ABSPATH . 'wp-load.php' );
+	else
+		require_once( $buttonsnap->include_up('wp-config.php') );
+
   $buttonsnap->go_solo();
 }
 else {

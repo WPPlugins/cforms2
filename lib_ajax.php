@@ -3,8 +3,13 @@
 // ajax submission of form
 //
 
-$wpconfig = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-config.php';
-require_once($wpconfig);
+### supporting WP2.6 wp-load
+$abspath = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content'));
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
+
 
 require_once(dirname(__FILE__) . '/lib_aux.php');
 
@@ -24,8 +29,14 @@ function reset_captcha( $no = '' ){
 		$path = preg_replace( '|.*(/wp-content/.*)/.*|','${1}', __FILE__ );
 	
 	$path = get_bloginfo('wpurl') . $path;
+
+	$captcha = get_option('cforms_captcha_def');
+	if ( $captcha['i']=='i' )
+		$tu = strtolower($_SESSION['turing_string_'.$no]);
+	else
+		$tu = $_SESSION['turing_string_'.$no];
 	
-	$newimage = md5($_SESSION['turing_string_'.$no]).'|'.$no.'|'.$path.'/cforms-captcha.php?ts='.$no.str_replace('&amp;','&',get_captcha_uri());	 
+	$newimage = md5($tu).'|'.$no.'|'.$path.'/cforms-captcha.php?ts='.$no.str_replace('&amp;','&',get_captcha_uri());	 
 	return $newimage;
 }
 
@@ -98,15 +109,27 @@ function cforms_submitcomment($content) {
 	//space for pre formatted text layout
 	$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
 
+	### for comment luv
+	get_currentuserinfo();
+	global $user_level;
+
+	### Subscribe-To-Comments
+	$isSubscribed=='';
+	if ( class_exists('sg_subscribe') ){
+		global $sg_subscribe;
+		sg_subscribe_start();
+		$isSubscribed = $sg_subscribe->current_viewer_subscription_status();
+	}
 
 	for($i = 1; $i <= sizeof($params)-2; $i++) {
 
 			$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
 
+			$jump = in_array($field_type,array('captcha')) && is_user_logged_in();
 			// filter non input fields
-			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) ) {
+			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) || ($jump) ) {
 																				
-					if ( $field_stat[1] <> 'textonly' ){ // include and make only fieldsets pretty!
+					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
 
 							//just for email looks
 							$space='-'; 
@@ -186,7 +209,7 @@ function cforms_submitcomment($content) {
 
 
 			// special WP comment fields
-			if( in_array($field_stat[1],array('cauthor','email','url','comment','send2author')) ){
+			if( in_array($field_stat[1],array('luv','subscribe','cauthor','email','url','comment','send2author')) ){
 				$field_name = $field_stat[1];
 				if ( $field_stat[1] == 'email' )
 					$field_email = $params['field_' . $i];
@@ -361,7 +384,7 @@ function ajaxMail($isAjaxWPcomment,$no,$field_email,$formdata,$htmlformdata,$taf
 			$to = $replyto;
 
 	// T-A-F override?
-	if ( $taf_youremail && $taf_friendsemail && substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' )
+	if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' && $taf_youremail && $taf_friendsemail )
 		$replyto = "\"{$taf_yourname}\" <{$taf_youremail}>";
 
 

@@ -45,7 +45,26 @@ for($i = 1; $i <= $field_count; $i++) {
 				continue;
 			}
 		}
+		
+		### captcha not for logged in users
+		if( in_array($field_type,array('captcha')) && is_user_logged_in() )
+			continue;
 
+		### if subscribe not shown, skip
+		$isSubscribed=='';
+		if ( class_exists('sg_subscribe') ){
+			global $sg_subscribe;
+			sg_subscribe_start();
+			$isSubscribed = $sg_subscribe->current_viewer_subscription_status();
+		}
+		if( in_array($field_type,array('subscribe')) && $isSubscribed<>'' )
+			continue;
+			
+		### comment luv
+		get_currentuserinfo();
+		global $user_level;
+		if( in_array($field_type,array('luv')) && $user_level==10 )
+			continue;
 
 		//input field names & label
 		$custom_names = (get_option('cforms'.$no.'_customnames')=='1')?true:false;
@@ -63,26 +82,14 @@ for($i = 1; $i <= $field_count; $i++) {
 			} else
 				$current_field = $_REQUEST[ cf_sanitize_ids($input_name[1]) ];
 			
-			if ( is_array($current_field) )
-				$current_field = $current_field;
-			else
-				$current_field = stripslashes($current_field);
-			
 		}
-		else{
-			if( in_array($field_type,array('comment','url','email','cauthor')) )  // WP comment field name exceptions
-				$current_field = $_REQUEST[$field_type];
-			else
-				$current_field = $_REQUEST['cf'.$no.'_field_' . ((int)$i+(int)$off)];
-				
-			if ( is_array($current_field) )
-				$current_field = $current_field;
-			else
-				$current_field = stripslashes($current_field);
-		}
-
+		else
+			$current_field = $_REQUEST['cf'.$no.'_field_' . ((int)$i+(int)$off)];				
 		
-//		echo "***".('cf'.$no.'_field_' . ((int)$i+(int)$off)).'***'.$current_field."***<br>";
+		if( in_array($field_type,array('luv','subscribe','comment','url','email','cauthor')) )  // WP comment field name exceptions
+			$current_field = $_REQUEST[$field_type];
+
+		$current_field = is_array($current_field) ? $current_field : stripslashes($current_field);
 		
 		if( $field_emailcheck ) {  // email field
 		
