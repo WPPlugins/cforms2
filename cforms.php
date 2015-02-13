@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.4.1
+Version: 8.4.2
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,18 +12,15 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.4.1
+WHAT's NEW in cformsII - v8.4.2
 
-*) bugfix: some users experienced lost TAF setting when post was scheduled for a future date
-*) bugfix: forward slashes are not allowed in form names, and could have caused some issues
-*) bugfix: cforms WP comment feature : "Select:Email/Note" wizard dialog corrected
-*) bugfix: revived suppressed err msg when selecting more than one field of a unique field type
-*) bugfix: field type drop down entries 'misaligned' with wizard dialog(s)
-*) other: js/lang/en.js - renamed the lang file to the seemingly more common locale setting
-*) other: CC:me can (now post-form-submission) be suppressed
+*) bugfix: date picker field would be greyed out even if enabled in global settings
+*) bugfix: check box group label ID <> input field ID, broke xHTML strict
+*) bugfix: fixed support for special characters on the "Tracking" page (Viewing)
+*) bugfix: fixed support for special characters on the "Tracking" page (Downloading)
 
 */
-$localversion = '8.4.1';
+$localversion = '8.4.2';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -564,7 +561,7 @@ function cforms($args = '',$no = '') {
 							$field .= $nttt . $tab . '<br />';
 						else
 							$field .= $nttt . $tab . '<input' . $readonly.$disabled . ' type="checkbox" id="'. $input_id .'-'. $id . '" name="'. $input_name . '[]" value="'.$opt[1].'" '.$checked.' class="cf-box-b"'.$fieldTitle.'/>'.
-									  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-group-after"><span>'.$opt[0] . "</span></label>";
+									  '<label' . $labelIDx . ' for="'. $input_id .'-'. ($id++) . '" class="cf-group-after"><span>'.$opt[0] . "</span></label>";
 											
 					}
 				$field .= $nttt . '</li>';

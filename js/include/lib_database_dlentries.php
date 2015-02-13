@@ -90,7 +90,7 @@ function getCSVTAB($arr,$format='csv'){
 				$buffer = substr($buffer,0,-1) . $br;
 				
 			$sub_id = $entry->sub_id;	
-			$buffer .= __('Form','cforms').': "' . $fnames[$n]. '"'. $format .'"'. $entry->sub_date .'"' . $format;
+			$buffer .= __('Form','cforms').': "' . utf8_decode($fnames[$n]). '"'. $format .'"'. utf8_decode($entry->sub_date) .'"' . $format;
 		}
 
 		$buffer .= '"' . str_replace('"','""', utf8_decode(stripslashes($entry->field_val))) . '"' . $format;
@@ -101,7 +101,7 @@ function getCSVTAB($arr,$format='csv'){
 function getXML($arr){
 	global $fnames;
 
-	$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+	$xml = "<?xml version=\"1.0\"?>\n";
 	
 	$sub_id ='';
 	foreach ($arr as $entry) {
@@ -114,10 +114,10 @@ function getXML($arr){
 			if ( $sub_id<>'' ) 
 				$xml .= "</entry>\n";
 
-			$xml .= '<entry form="'.utf8_encode( $fnames[$n]).'" date="'.utf8_encode( $entry->sub_date )."\">\n";				
+			$xml .= '<entry form="'.utf8_decode( $fnames[$n]).'" date="'.utf8_decode( $entry->sub_date )."\">\n";				
 			$sub_id = $entry->sub_id;	
 		}		
-		$xml .= "<data><![CDATA[".utf8_encode( stripslashes($entry->field_val) )."]]></data>\n";
+		$xml .= "<data><![CDATA[".utf8_decode( stripslashes($entry->field_val) )."]]></data>\n";
 	}
 	if($sub_id<>'')
 	 $xml .= "</entry>\n";

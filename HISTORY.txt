@@ -2,6 +2,13 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.4.2
+
+*) bugfix: date picker field would be greyed out even if enabled in global settings
+*) bugfix: check box group label ID <> input field ID, broke xHTML strict
+*) bugfix: fixed support for special characters on the "Tracking" page (Viewing)
+*) bugfix: fixed support for special characters on the "Tracking" page (Downloading)
+
 WHAT's NEW in cformsII - v8.4.1
 
 *) bugfix: some users experienced lost TAF setting when post was scheduled for a future date

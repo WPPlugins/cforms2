@@ -58,7 +58,7 @@ header("Cache-Control: no-cache, must-revalidate" );
 header("Pragma: no-cache" );
 header("Content-type: text/xml");
 
-$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+$xml = "<?xml version=\"1.0\"?>\n";
 $xml .= "<rows>";
 $xml .= "<page>$page</page>";
 $xml .= "<total>$total</total>";
@@ -67,10 +67,10 @@ foreach ($result as $entry) {
 	$n = ( $entry->form_id=='' )?'1':$entry->form_id;	
 	$xml .= "<row id='".$entry->id."'>";
 	$xml .= "<cell><![CDATA[".$entry->id."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $fnames[$n] )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->email )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->sub_date )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->ip )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $fnames[$n] )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->email )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->sub_date )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->ip )."]]></cell>";
 	$xml .= "</row>";
 }
 
