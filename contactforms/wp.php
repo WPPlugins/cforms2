@@ -7,7 +7,7 @@ if (defined('ABSPATH')) {
 	function cforms_info($show='') {
 		switch($show) {
 	    case 'localversion' :
-	    	$info = 350;
+	    	$info = 400;
 	    	break;
 	    case 'remoteversion':
 	    	$info = 'http://www.deliciousdays.com/download/cforms.txt';

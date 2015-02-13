@@ -30,6 +30,12 @@ code.codehighlight 	{ background:#D8FFCC; }
 /****************************************************************
 Options Page: Tracking
 *****************************************************************/
+#stylebox 			{ font-family: monospace; font-size:0.9em; width:80%; height:500px; }
+
+
+/****************************************************************
+Options Page: Tracking
+*****************************************************************/
 .dataheader,
 .selectrow,
 .datarow			{ list-style-type:none; clear:both; margin:0; padding:0; margin:0 auto; width:710px; overflow:hidden; }
@@ -49,7 +55,7 @@ li.col6				{ width:30px; font-size:10px; }
 input.delete,
 input.downloadselectedcforms,
 input.showselected			{ font-size:10px; padding: 1px 5px; margin:20px 0; overflow:visible; }
-input.delete				{ background: url( images/fade-butt-red.png ); }
+input.delete				{ background: url(images/fade-butt-red.png ); }
 select.downloadformat		{ font-size:10px; width:6em; padding:1px; margin:20px 0;}
 select.downloadformat,
 input.downloadselectedcforms{ background: url( images/fade-butt-lightgreen.png );  }
