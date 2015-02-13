@@ -1,11 +1,9 @@
 <?php
 
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
-	if ( function_exists (wp_cache_close) ){ 
-		wp_cache_flush();
+	if ( function_exists (wp_cache_close) ) 
 		wp_cache_close();
-	}
-	
+
 	// current form
 	$noDISP = '1'; $no='';
 	if( $_REQUEST['no']<>'1' )
@@ -101,10 +99,9 @@
 		update_option('cforms'.$i.'_maxentries',$tempo);
 		
 		//sorry, but WP2.2 doesn quickly enough flush the cache!
-		if ( function_exists (wp_cache_init) ){
+		if ( function_exists (wp_cache_init) ) 
 			wp_cache_init();
-			wp_cache_flush();
-		} 
+
 	}
 
 	$alloptions =  $wpdb->query("DELETE FROM `$wpdb->options` WHERE option_name LIKE 'cforms{$FORMCOUNT}_%'");

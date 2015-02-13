@@ -4,10 +4,8 @@
 	$no = $noDISP = $FORMCOUNT;
 	
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
-	if ( function_exists (wp_cache_close) ) {
-		wp_cache_flush();
+	if ( function_exists (wp_cache_close) ) 
 		wp_cache_close();
-	}
 
 	update_option('cforms_formcount', (string)($FORMCOUNT));
 
@@ -45,7 +43,7 @@
 	add_option('cforms'.$no.'_limittxt', __('<strong>No more submissions accepted at this time.</strong>', 'cforms'));
 	add_option('cforms'.$no.'_working', __('One moment please...', 'cforms'));
 	add_option('cforms'.$no.'_popup', 'nn');
-	add_option('cforms'.$no.'_showpos', 'ynyyy');
+	add_option('cforms'.$no.'_showpos', 'ynyy');
 	
 	add_option('cforms'.$no.'_redirect', '0');
 	add_option('cforms'.$no.'_redirect_page', __('http://redirect.to.this.page', 'cforms'));		
@@ -65,9 +63,7 @@
 	echo '<div id="message" class="updated fade"><p>'.__('A new form with default fields has been added.', 'cforms').'</p></div>';
 	
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
-	if ( function_exists (wp_cache_init) ){
+	if ( function_exists (wp_cache_init) ) 
 		wp_cache_init();
-		wp_cache_flush();
-	} 
 		
 ?>

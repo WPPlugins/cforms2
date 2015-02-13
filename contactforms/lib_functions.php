@@ -158,7 +158,7 @@ function cforms_init() {
 function cforms_options_page_style() {  
  	// other admin pages
 	global $cforms_root,$wpmu_version,$wp_version;
-	
+
 	if (!isset($_SERVER['REQUEST_URI'])){
 	    if(isset($_SERVER['SCRIPT_NAME']))
 	        $_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'];

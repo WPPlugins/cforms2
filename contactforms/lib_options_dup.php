@@ -9,10 +9,9 @@
 	$FORMCOUNT=$FORMCOUNT+1;
 
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
-	if ( function_exists (wp_cache_close) ) {
-		wp_cache_flush();
+	if ( function_exists (wp_cache_close) ) 
 		wp_cache_close();
-	}
+	
 	update_option('cforms_formcount', (string)($FORMCOUNT));
 	
 	add_option('cforms'.$FORMCOUNT.'_count_fields', get_option('cforms'.$no.'_count_fields'));
@@ -63,10 +62,8 @@
 	echo '<div id="message" class="updated fade"><p>'.__('The form has been duplicated, you\'re now working on the copy.', 'cforms').'</p></div>';
 
 	//sorry, but WP2.2 doesn quickly enough flush the cache!
-	if ( function_exists (wp_cache_init) ){
+	if ( function_exists (wp_cache_init) ) 
 		wp_cache_init();
-		wp_cache_flush();
-	}
 	
 	//set $no afterwards: need it to duplicate fields
 	$no = $noDISP = $FORMCOUNT;
