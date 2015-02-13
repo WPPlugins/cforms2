@@ -130,6 +130,9 @@ label.cf-group-after span {
 	color:#000000;
 	width:230px;
 }
+.cform .cf_date {
+	width:210px!important;
+}
 
 .cform select,
 .cform select:hover {

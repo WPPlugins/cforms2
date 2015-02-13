@@ -93,7 +93,16 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_dp_days', 		$_REQUEST['cforms_dp_days']);
 	update_option('cforms_dp_start', 		$_REQUEST['cforms_dp_start']);
 	update_option('cforms_dp_months', 		$_REQUEST['cforms_dp_months']);
-	update_option('cforms_dp_today', 		$_REQUEST['cforms_dp_today']);
+
+	$nav=array();
+	$nav[0]=$_REQUEST['cforms_dp_prevY'];
+	$nav[1]=$_REQUEST['cforms_dp_prevM'];
+	$nav[2]=$_REQUEST['cforms_dp_nextY'];
+	$nav[3]=$_REQUEST['cforms_dp_nextM'];
+	$nav[4]=$_REQUEST['cforms_dp_close'];
+	$nav[5]=$_REQUEST['cforms_dp_choose'];	
+	update_option('cforms_dp_nav', 			$nav);
+
 	update_option('cforms_include', 		$_REQUEST['cforms_include']);
 
 	update_option('cforms_commentsuccess',	$_REQUEST['cforms_commentsuccess']);
@@ -281,8 +290,19 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					<div class="optionsboxR"><input type="text" id="cforms_dp_months" name="cforms_dp_months" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_months') )); ?>"/></div>
 				</div>
 				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_dp_today"><strong><?php _e('Today', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="text" id="cforms_dp_today" name="cforms_dp_today" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_today') )); ?>"/></div>
+					<?php $nav = get_option('cforms_dp_nav'); ?>
+					<div class="optionsboxL"><label for="cforms_dp_prevY"><strong><?php _e('Previous Year', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_prevY" name="cforms_dp_prevY" value="<?php echo stripslashes(htmlspecialchars( $nav[0] )); ?>"/></div>
+					<div class="optionsboxL"><label for="cforms_dp_prevM"><strong><?php _e('Previous Month', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_prevM" name="cforms_dp_prevM" value="<?php echo stripslashes(htmlspecialchars( $nav[1] )); ?>"/></div>
+					<div class="optionsboxL"><label for="cforms_dp_nextY"><strong><?php _e('Next Year', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_nextY" name="cforms_dp_nextY" value="<?php echo stripslashes(htmlspecialchars( $nav[2] )); ?>"/></div>
+					<div class="optionsboxL"><label for="cforms_dp_nextM"><strong><?php _e('Next Month', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_nextM" name="cforms_dp_nextM" value="<?php echo stripslashes(htmlspecialchars( $nav[3] )); ?>"/></div>
+					<div class="optionsboxL"><label for="cforms_dp_close"><strong><?php _e('Close', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_close" name="cforms_dp_close" value="<?php echo stripslashes(htmlspecialchars( $nav[4] )); ?>"/></div>
+					<div class="optionsboxL"><label for="cforms_dp_choose"><strong><?php _e('Choose Date', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_choose" name="cforms_dp_choose" value="<?php echo stripslashes(htmlspecialchars( $nav[5] )); ?>"/></div>
 				</div>
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_dp_start"><strong><?php _e('Week start day', 'cforms'); ?></strong></label></div>

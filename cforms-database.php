@@ -165,7 +165,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 			if( $sub_id<>$entry->sub_id ){
 				$sub_id = $entry->sub_id;
 				echo '<div class="showform">Form: <span>'. stripslashes(get_option('cforms'.$entry->form_id.'_fname')) . '</span> &nbsp; <em>(ID:' . $entry->sub_id . ')</em>' .
-						'&nbsp; <input class="allbuttons altx" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
+						'&nbsp; <input class="allbuttons xbutton" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
 			}
 
 			$name = $entry->field_name==''?'&nbsp;':stripslashes($entry->field_name);

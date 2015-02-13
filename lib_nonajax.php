@@ -65,7 +65,7 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 						if ( strlen($field_stat[0]) < (($customspace*2)-2) )
 							$space = str_repeat("-", $n );
 							
-						$formdata .= substr("\n$space$field_stat[0]$space",0,($customspace*2)) . "\n\n";
+						$formdata .= substr("\n$space".stripslashes($field_stat[0])."$space",0,($customspace*2)) . "\n\n";
 						$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
 						
 						if ( $field_stat[1] == 'fieldsetstart' )
@@ -95,11 +95,15 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 			}
 			else
 				$current_field = 'cf'.$no.'_field_' . $i;
-			
+
+			// check if fields needs to be cleared
+		    $obj = explode('|', $field_name,3);
+			$defaultval = stripslashes($obj[1]);
+			if ( $_POST[$current_field] == $defaultval && $field_stat[4]=='1')
+				$_POST[$current_field] = '';			
 
 			// strip out default value
-			if ( ($pos=strpos($field_name,'|')) )
-			    $field_name = substr($field_name,0,$pos);
+			$field_name = $obj[0];
 
 			// special Tell-A-Friend fields
 			if ( !$taf_friendsemail && $field_type=='friendsemail' && $field_stat[3]=='1')

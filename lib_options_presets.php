@@ -10,8 +10,6 @@
 		    return;
 		}
 
-	//$remove =  $wpdb->query("DELETE FROM `$wpdb->options` WHERE option_name LIKE 'cforms{$no}_count_field_%'");
-
 	$i = 1;
 	$taf = false;
 	foreach( $fields as $field ){
@@ -21,6 +19,18 @@
 		if( $data[0]=='ff' ){
 			update_option("cforms{$no}_count_field_{$i}",$data[1]);
 			$i++;
+		}
+		else if( $data[0]=='mx' ){
+			update_option("cforms{$no}_maxentries",$data[1]);
+		}
+		else if( $data[0]=='su' ){
+			update_option("cforms{$no}_submit_text",$data[1]);
+		}
+		else if( $data[0]=='lt' ){
+			update_option("cforms{$no}_limittxt",$data[1]);
+		}
+		else if( $data[0]=='rd' ){
+			update_option("cforms{$no}_redirect",$data[1]);
 		}
 		else if( $data[0]=='ri' ){
 			update_option("cforms{$no}_required",$data[1]);

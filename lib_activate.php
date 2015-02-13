@@ -79,7 +79,14 @@
 		add_option('cforms_dp_date', 'MM/dd/yyyy');
 		add_option('cforms_dp_days', __('"S","M","T","W","T","F","S"', 'cforms'));
 		add_option('cforms_dp_months', __('"January","February","March","April","May","June","July","August","September","October","November","December"', 'cforms'));
-		add_option('cforms_dp_today', __('Today', 'cforms'));
+
+		$nav[0]=__('Previous Year', 'cforms');
+		$nav[1]=__('Previous Month', 'cforms');
+		$nav[2]=__('Next Year', 'cforms');
+		$nav[3]=__('Next Month', 'cforms');
+		$nav[4]=__('Close', 'cforms');
+		$nav[5]=__('Choose Date', 'cforms');	
+		add_option('cforms_dp_nav', $nav);
 		
 		// updates existing tracking db
 		if ( $wpdb->get_var("show tables like '$wpdb->cformsdata'") == $wpdb->cformsdata ) {

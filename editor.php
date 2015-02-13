@@ -6,18 +6,18 @@ function cforms_addbuttons() {
 
 		// Check for WordPress 2.5+ and activated RTE
 		if ( $wp_db_version >= 6846 && 'true' == get_user_option('rich_editing') ) {
-				add_filter( 'mce_external_plugins', 'cforms_plugin', 0 );
-				add_filter( 'mce_buttons', 'cforms_button',0 );
+				add_filter( 'mce_external_plugins', 'cforms_plugin');
+				add_filter( 'mce_buttons', 'cforms_button');
 		}
 		// Check for WordPress 2.1+ and activated RTE
 		elseif ( 3664 <= $wp_db_version && 'true' == get_user_option('rich_editing') ) {
-				add_filter("mce_plugins", "cforms_plugin", 0);
-				add_filter('mce_buttons', 'cforms_button', 0);
+				add_filter("mce_plugins", "cforms_plugin");
+				add_filter('mce_buttons', 'cforms_button');
 				add_action('tinymce_before_init','cforms_button_script');
 		}
 
 		if ( class_exists('buttonsnap') ) {				
-				add_action('marker_css','cforms_css',0);
+				add_action('marker_css','cforms_css');
 				buttonsnap_separator();
 				buttonsnap_register_marker('cforms','cformscss');
 				buttonsnap_jsbutton($cforms_root . '/images/button.gif', __('cforms', 'cforms'), 'cforms_buttonscript();');

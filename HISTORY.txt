@@ -2,6 +2,43 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.2
+
+*) NOTE for v8.x:
+*) MAJOR CHANGES for ajax support; *cforms.js* doesn't have to be edited anymore
+*) (ok, there is maybe a 1% that you do have to) please do not replace new cforms.js 
+*) with your old, customized cforms.js!
+
+*) feature: new, more robust datepicker feature!
+*) bugfix: fixed T-A-F custom field display for post/pages for WP2.5
+*) bugfix: T-A-F custom field would not show for pages
+*) bugfix: fixed a rare but critical bug when using checkboxgroups|radiobuttons & datepicker
+*) bugfix: fixed escaped quotes in Fieldsets names in emails (text part)
+*) bugfix: one click updater was mistakenly disabled by "plugin name"
+*) other: fixed delete button on tracking (item) page
+*) other: if field is set to "auto clear", it will be also now cleared before 
+   submission if the default value is still present
+
+
+WHAT's NEW in cformsII - v8.1
+
+*) feature: additional form presets 
+*) feature: |title:  now available to add 'titles' to input fields
+*) feature: auto guessing (during activation) of proper Ajax path settings (cforms.js)
+*) feature: drop down box- and radiob button options can now be moved around in the "edit dialog"
+*) bugfix: fixed issue textarea being erased when custom error triggered and shown
+*) bugfix: fixed/improved Javascript 'jump to error' feature
+*) bugfix: fixed issue with 'hanging' input field editor (wizard dialog)
+*) bugfix: fixed issue with field-2-field validation
+*) bugfix: fixed broken edit field dialog, 'wizard'(IE6, possibly IE7)
+*) bugfix: {Page} var corrected for Ajax 
+*) bugfix: properly localized months in confirmation emails
+*) other: slimmer main cforms file, hopefully helping narrow down PHP MEM issues
+*) other: major code clean-up
+*) other: improved and streamlined 'Install Form Preset' Dialog
+*) other: admin UI WP2.5'yfied
+
+
 WHAT's NEW in cformsII - v8.02
 
 ***

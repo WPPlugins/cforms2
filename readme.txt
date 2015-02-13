@@ -4,24 +4,20 @@ Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
 Tags: contact form, ajax, contact, form, input, comments, post, sidebar, spam, admin
 Requires at least: 2.0.2
 Tested up to: 2.5
-Stable tag: 8.02
+Stable tag: 8.2
 
-cforms II is the most customizable, flexible & powerful ajax supporting contact form plugin!
+cforms II is the most customizable, flexible & powerful ajax supporting contact form plugin (&comment form)!
 
 == Description ==
 
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
-= WP 2.5 Support & One-Click Updates =
-
-cforms v8+ fully supports WP2.5 as well as (hopefully) one-click updates going foward.
-
-PLEASE NOTE:
-As part of the *one-click update support*, cforms v8+ will come with a new directory structure - please backup/remove your old **/contactforms/** directory after upgrading!
+**NOTE**
+The *datepicker* feature has been renewed, please double check your settings (old & new)!
 
 = WHAT'S NEW? =
 
-For *WHAT'S NEW* and a complete version history (new [features](http://www.deliciousdays.com/cforms-plugin), bug fixes etc.), see [here.](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)
+For *WHAT'S NEW* and a complete [version history](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
 
 = Localization =
 
@@ -39,9 +35,7 @@ For *WHAT'S NEW* and a complete version history (new [features](http://www.delic
 
 == Installation ==
 
-Please see the [cforms plugin home page](http://www.deliciousdays.com/cforms-plugin) for details.
-
-Check out the [cforms CSS Guide and webcast](http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1) on layout customization.
+Please see the [cforms plugin home page](http://www.deliciousdays.com/cforms-plugin) for details. Check out the [cforms CSS Guide and webcast](http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1) on layout customization.
 
 == Frequently Asked Questions ==
 
@@ -49,7 +43,4 @@ Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum
 
 == Screenshots ==
 
-Please visit the [cforms plugin page](http://www.deliciousdays.com/cforms-plugin) for screenshots & sample.
-
-Check out the [cforms CSS Guide and webcast](http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1) on layout customization.
-
+Please visit the [cforms plugin page](http://www.deliciousdays.com/cforms-plugin) for screenshots & user examples.
