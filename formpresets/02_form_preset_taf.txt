@@ -1,5 +1,4 @@
-_("Basic: Tell A Friend Form")
-_("If you would like to setup a special T-A-F form, then please use this preset as a basis. It comes with the necessary (special) TAF input fields, verifies and sets the TAF option, switches the current theme and sets a generic tell-a-friend message.")
+Basic: Tell A Friend Form
 ff~~~Tell A Friend$#$fieldsetstart$#$0$#$0$#$0$#$0
 ff~~~Your Name|Your Name$#$yourname$#$1$#$0$#$1$#$0
 ff~~~Your Email$#$youremail$#$1$#$1$#$0$#$0

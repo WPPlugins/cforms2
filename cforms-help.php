@@ -32,7 +32,7 @@ if(!current_user_can('manage_cforms')) {
 				<li><a href="#hfieldsets" onclick="setshow(19)"><?php _e('Fieldsets', 'cforms'); ?></a> &raquo;</li>
 				<li><a href="#regexp" onclick="setshow(19)"><?php _e('Using regular expressions with form fields', 'cforms'); ?></a> &raquo;</li>
 			</ul></li>
-			<li><a href="#customerr" onclick="setshow(20)"><?php _e('Custom error messages &amp; titles', 'cforms'); ?></a> &raquo;</li>
+			<li><a href="#customerr" onclick="setshow(20)"><?php _e('Custom error messages', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#hook" onclick="setshow(21)"><?php _e('Advanced: (Post-)Processing of submitted data', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#dynamicforms" onclick="setshow(22)"><?php _e('Advanced: Real-time creation of dynamic forms', 'cforms'); ?></a> &raquo;</li>
 			<li><a href="#variables" onclick="setshow(23)"><?php _e('Using variables in email subjects &amp; messages', 'cforms'); ?></a> &raquo;</li>
@@ -501,7 +501,7 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
-					<code><?php _e('Spam Protection|title:We don\'t like spam bots|err:Please enter the CAPTCHA code correctly! If text is unreadable, try reloading.', 'cforms'); ?></code></td>
+					<code><?php _e('Spam Protection|err:Please enter the CAPTCHA code correctly! If text is unreadable, try reloading.', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
@@ -845,26 +845,22 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br />
 		</table>
 	</div>
 
-	
-	    <h3 id="customerr"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b20" class="blindminus" onfocus="this.blur()" onclick="toggleui(20);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">4.</span><?php _e('Custom error messages &amp; titles', 'cforms'); ?></h3>
+		
+	    <h3 id="customerr"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b20" class="blindminus" onfocus="this.blur()" onclick="toggleui(20);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">4.</span><?php _e('Custom error messages', 'cforms'); ?></h3>
 
 		<div id="o20">
-			<p><?php echo sprintf(__('On top of their labels, input fields can have titles, too. Simply append a %s to a given field configuration string.', 'cforms'),'<code>|title:XXX</code>'); ?></p>
-			<p><?php echo sprintf(__('If you like to add custom error messages (next to your generic <a href="%s" %s>success</a> and <a href="%s" %s>error</a> messages) for your input fields, simply append a %s to a given <em>definition string/field name</em>. HTML is supported.', 'cforms'),'?page=' . $plugindir . '/cforms-options.php#cforms_success','onclick="setshow(1)"','?page=' . $plugindir . '/cforms-options.php#cforms_failure','onclick="setshow(1)"','<code>|err:XXX</code>'); ?></p>
-			<p class="ex"><?php echo sprintf(__('Please note the order of these special attributes, first %s (if applicable), then %s.', 'cforms'),'<code>|title:XXX</code>','<code>|err:XXX</code>');?></p>
+			<p>
+				<?php echo sprintf(__('If you like to add custom error messages (next to your generic <a href="%s" %s>success</a> and <a href="%s" %s>error</a> messages) for your input fields, simply append a %s to a given <em>field name</em>. HTML is supported.', 'cforms'),'?page=' . $plugindir . '/cforms-options.php#cforms_success','onclick="setshow(1)"','?page=' . $plugindir . '/cforms-options.php#cforms_failure','onclick="setshow(1)"','<code>|err:XXX</code>'); ?> 			
+			</p>
 			
 			<table class="hf" cellspacing="2" border="4" width="95%">
 				<tr>
 					<td class="bleft"><span class="abbr" title="<?php _e('Extended entry format for the Field Name', 'cforms'); ?>"><?php _e('Format:', 'cforms'); ?></span></td>
-					<td class="bright"><?php echo sprintf(__('field name %1$s your title here %3$s %2$s your error message %3$s', 'cforms'),'<span style="color:red; font-weight:bold;">|title:<em>','<span style="color:red; font-weight:bold;">|err:<em>','</em></span>'); ?></td>
+					<td class="bright"><?php echo sprintf(__('field name %s your error message %s', 'cforms'),'<span style="color:red; font-weight:bold;">|err:<em>','</em></span>'); ?></td>
 				</tr>
 				<tr>
 					<td class="bleft"><?php _e('Example 1:', 'cforms'); ?></td><td class="bright">
-						<code><?php _e('Your Name|title:Only alphabetic characters allowed!', 'cforms'); ?></code></td>
-				</tr>
-				<tr>
-					<td class="bleft"><?php _e('Example 1:', 'cforms'); ?></td><td class="bright">
-						<code><?php _e('Your Name|title:Please provide your first and last name!|err:Please enter your full name.', 'cforms'); ?></code></td>
+						<code><?php _e('Your Name|err: please enter your full name.', 'cforms'); ?></code></td>
 				</tr>
 				<tr>
 					<td class="bleft"><?php _e('Example 2:', 'cforms'); ?></td><td class="bright">
@@ -877,7 +873,7 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br />
 				</tr>			
 				<tr>
 					<td class="ball" colspan="2">
-						<?php _e('<strong>Custom error messages</strong> can be applied to any input field that can be flagged "<strong>Required</strong>", <strong>titles</strong> to any input field.', 'cforms'); ?>
+						<?php _e('<strong>Custom error messages</strong> can be applied to any input field that can be flagged "<strong>Required</strong>".', 'cforms'); ?>
 					</td>
 				</tr>			
 			</table>

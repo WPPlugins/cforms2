@@ -1,4 +1,4 @@
-<?php require_once('../../../../../wp-config.php'); ?>
+<?php require_once('../../../../../wp-blog-header.php'); ?>
 
 <form method="post"/>
 
@@ -10,9 +10,6 @@
 
 	<label for="cf_edit_regexp"><?php echo sprintf(__('Regular expression (e.g. %s). See Help! for more examples.', 'cforms'),'^[A-Za-z ]+$'); ?></label>
 	<input type="text" id="cf_edit_regexp" name="cf_edit_regexp" value="">
-
-	<label for="cf_edit_title"><?php _e('Input field title', 'cforms'); ?></label>
-	<input type="text" id="cf_edit_title" name="cf_edit_title" value="">
 
 	<label for="cf_edit_customerr"><?php _e('Custom error message', 'cforms'); ?></label>
 	<input type="text" id="cf_edit_customerr" name="cf_edit_customerr" value="">

@@ -192,9 +192,9 @@ if(!empty($_POST['save_css'])){
 	<form id="editcss" method="post" action="" name="editcss">
 	
 			 <fieldset class="cformsoptions">
-				<p class="cflegend" style="margin-top:10px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="save_css" class="allbuttons updbutton" value="<?php _e('Update Changes &raquo;', 'cforms'); ?>"/><?php _e('Basic CSS editor. Current style file: ', 'cforms'); echo '<span style="color:#D54E21;">'.$style.'</span>' ?></p>
+				<p class="cflegend" style="margin-top:10px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="save_css" class="allbuttons updbutton" value="<?php _e('Update Changes &raquo;', 'cforms'); ?>"/><?php _e('Basic CSS editor. Current style file: ', 'cforms'); echo '<span style="color:blue;">'.$style.'</span>' ?></p>
 
-				<p><?php _e('Use this simple editor to further tailor your forms\' style to meet your requirements. Currently you\'re editing: ', 'cforms'); echo '<span style="color:#D54E21;">'.$style.'</span>' ?></p>
+				<p><?php _e('Use this simple editor to further tailor your forms\' style to meet your requirements. Currently you\'re editing: ', 'cforms'); echo '<span style="color:blue;">'.$style.'</span>' ?></p>
 
 			    <textarea rows="20" cols="118" id="stylebox" name="csseditor"><?php 
 					     

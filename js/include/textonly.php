@@ -1,4 +1,4 @@
-<?php require_once('../../../../../wp-config.php'); ?>
+<?php require_once('../../../../../wp-blog-header.php'); ?>
 
 <form method="post"/>
 

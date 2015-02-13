@@ -1,29 +1,33 @@
 <?php
 
-### 
-### please see cforms.php for more information
-### 
+/*
+please see cforms.php for more information
+*/
 
 load_plugin_textdomain('cforms');
 
 $plugindir   = dirname(plugin_basename(__FILE__));
 $cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
 
+
 ### Check Whether User Can Manage Database
-if(!current_user_can('manage_cforms'))
+if(!current_user_can('manage_cforms')) {
 	die(__('Access Denied','cforms'));
+}
 
 
-### default to 1 & get real #
+// default to 1 & get real #
 $FORMCOUNT=get_option('cforms_formcount');
 
-### if all data has been erased quit
+
+// if all data has been erased quit
 if ($FORMCOUNT == ''){
 	?>
 	<div class="wrap">
 	<h2><?php _e('All cforms data has been erased!', 'cforms') ?></h2>
 	<p><?php _e('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms') ?></p>
 	</div>
+
 	<?php
 	return;
 }
@@ -42,33 +46,35 @@ if(isset($_REQUEST['addbutton'])){
 
 } else {
 
-	### set paramters to default, if not exists
+	// set paramters to default, if not exists
 	$noDISP='1';$no='';
-	if( isset($_REQUEST['switchform']) ) { ### only set when hitting form chg buttons
+	if( isset($_REQUEST['switchform']) ) { // only set when hitting form chg buttons
 		if( $_REQUEST['switchform']<>'1' )
 			$noDISP = $no = $_REQUEST['switchform'];
 	}
-	else if( isset($_REQUEST['go']) ) { ### only set when hitting form chg buttons
+	else if( isset($_REQUEST['go']) ) { // only set when hitting form chg buttons
 		if( $_REQUEST['pickform']<>'1' )
 			$noDISP = $no = $_REQUEST['pickform'];
 	}
 	else{
-		if( isset($_REQUEST['noSub']) && (int)$_REQUEST['noSub']>1 ) ### otherwise stick with the current form
+		if( isset($_REQUEST['noSub']) && (int)$_REQUEST['noSub']>1 ) // otherwise stick with the current form
 			$noDISP = $no = $_REQUEST['noSub'];
 	}
   
 }
 
-### PRESETS
-if ( isset($_REQUEST['formpresets']) )
+// PRESETS
+if ( isset($_REQUEST['preset']) ){
+
 	require_once(dirname(__FILE__) . '/lib_options_presets.php');
 
- 
-### default: $field_count = what's in the DB
+}
+
+//default: $field_count = what's in the DB
 $field_count = get_option('cforms'.$no.'_count_fields');
 
 
-### check if T-A-F action is required
+//check if T-A-F action is required
 $alldisabled=false;
 $allenabled=0;
 if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
@@ -79,6 +85,7 @@ if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
 	if ( isset($_REQUEST['addTAF']) ){
 	
 		foreach($posts as $post) {
+//		echo $post->ID.'-';
 			if ( add_post_meta($post->ID, 'tell-a-friend', '1', true) )
 				$allenabled++;
 		}
@@ -91,7 +98,7 @@ if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
 }
 
 
-### new field added (will actually be added below!)
+// new field added (will actually be added below!)
 if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
 {
 		$field_count = $_POST['field_count_submit'] + $_POST['AddFieldNo'];
@@ -99,10 +106,10 @@ if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
 }
 
 
-### set to nothing
+// set to nothing
 $usermsg='&nbsp;';
 
-### Update Settings
+// Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || isset($_REQUEST['Submit4']) || 
     isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) || isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) || 
 	isset($_REQUEST['Submit9']) || isset($_REQUEST['AddField']) || array_search("X", $_REQUEST) ) {
@@ -111,7 +118,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 }
 
 
-### delete field if we find one and move the rest up
+// delete field if we find one and move the rest up
 $deletefound = 0;
 if(strlen(get_option('cforms'.$no.'_count_field_' . $field_count)) > 0) {
 
@@ -129,23 +136,24 @@ if(strlen(get_option('cforms'.$no.'_count_field_' . $field_count)) > 0) {
 		}
 		
 		$temp_count++;
-	} ### while
+	} // while
 
-	if($deletefound == 1) {  ### now delete
+	if($deletefound == 1) {  //now delete
 	  delete_option('cforms'.$no.'_count_field_' . $field_count);
 		$field_count--;
 	}
 
-} ### if
+} //if
 
 
-### check possible errors
+// check possible errors
 require_once(dirname(__FILE__) . '/lib_options_err.php');
 
 
-### 
-### prep drop down box for form selection
-### 
+//
+// prep drop down box for form selection
+//
+
 $formlistbox = ' <select id="pickform" name="pickform">';
 
 for ($i=1; $i<=$FORMCOUNT; $i++){
@@ -158,12 +166,12 @@ for ($i=1; $i<=$FORMCOUNT; $i++){
 $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go" value="'.__('Go', 'cforms').'"/>';
 
 
-### make sure at least the default FROM: address is set
+// make sure at least the default FROM: address is set
 if ( get_option('cforms'.$no.'_fromemail') == '' ) 
 	update_option('cforms'.$no.'_fromemail', '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>');
 
 
-### check if HTML needs to be enabled
+// check if HTML needs to be enabled
 $fd=get_option('cforms'.$no.'_formdata');
 if( strlen($fd)<=2 ) {
 	$fd .= ( get_option('cforms'.$no.'_header_html')<>''  )?'1':'0';
@@ -173,6 +181,7 @@ if( strlen($fd)<=2 ) {
 
 
 ?>
+
 <div class="wrap" id="top">
 
 	<img src="<?php echo $cforms_root; ?>/images/cfii.gif" alt="" align="right"/><img src="<?php echo $cforms_root; ?>/images/p1-title.jpg" alt=""/>
@@ -205,6 +214,10 @@ if( strlen($fd)<=2 ) {
 		<?php echo sprintf(__('<a href="%s" %s>Here</a> is a quick step by step quide to get you up and running quickly.', 'cforms'),'?page='. $plugindir.'/cforms-help.php#guide','onclick="setshow(17)"'); ?>
 	</p>
 
+	<?php
+	$presets  = '<select name="formpresets" id="formpresets">'.get_form_presets().'</select>'.
+				'<input id="preset" type="submit" name="preset" class="allbuttons" value="'.__('Install Preset', 'cforms').'" onclick="javascript:document.mainform.action=\'#\';return confirm(\'' .__('Do you really want to *replace* all your input fields with this new preset?', 'cforms').'\');" />';
+	?>
 
 	<form enctype="multipart/form-data" id="cformsdata" name="mainform" method="post" action="#anchorfields">
 
@@ -217,7 +230,7 @@ if( strlen($fd)<=2 ) {
 			<input id="cforms_fname" name="cforms_fname" class="cforms_fname" size="40" value="<?php echo stripslashes(get_option('cforms'.$no.'_fname'));  ?>" title="<?php _e('You may give each form an optional name to better identify incoming emails.', 'cforms') ?>"/>
 			<input id="cforms_ajax" type="checkbox" class="cforms_ajax" name="cforms_ajax" <?php if(get_option('cforms'.$no.'_ajax')=="1") echo "checked=\"checked\""; ?>/>
 			<label for="cforms_ajax" class="bignumber"><?php _e('Ajax enabled', 'cforms') ?></label>
-			<input type="button" class="jqModalInstall allbuttons" name="<?php echo $cforms_root; ?>/js/include/" id="preset" value="<?php _e('Install a form preset', 'cforms'); ?>"/>
+			<?php echo $presets; ?>
 		</p>
 
 		<p>
@@ -227,7 +240,7 @@ if( strlen($fd)<=2 ) {
 					   sprintf(__('Besides the generic success &amp; failure messages below, you can add <a href="%s" %s>custom error messages</a>.', 'cforms'),'?page='.$plugindir.'/cforms-help.php#customerr','onclick="setshow(20)"'); ?>
 		</p>
 
-		<p class="ex" id="cformswarning"><?php echo __('Please save the new order of fields (<em>Update Settings</em>)!','cforms'); ?></p>
+		<p id="cformswarning"><?php echo __('Please save the new order of fields (<em>Update Settings</em>)!','cforms'); ?></p>
 
 		<ul class="tableheader">
 			<li class="field1th"><?php _e('No.', 'cforms'); ?></li>
@@ -244,12 +257,12 @@ if( strlen($fd)<=2 ) {
 	<div id="allfields" class="groupWrapper">
 					
 						<?php
-						### pre-check for verification field
+						// pre-check for verification field
 						$ccboxused=false;
 						$emailtoboxused=false;
 						$verificationused=false;
 						$captchaused=false;
-						$fileupload=false; ### only for hide/show options
+						$fileupload=false; // only for hide/show options
 						
 						for($i = 1; $i <= $field_count; $i++) {
 
@@ -307,8 +320,7 @@ if( strlen($fd)<=2 ) {
 																
 								<span class="itemHeader<?php echo ($alternate<>'')?' altmove':''; ?>" title="<?php _e('Drag me','cforms')?>">&nbsp;</span>						
 								<strong class="fieldno"><?php echo (($i<10)?'0':'').$i; ?></strong>
-								
-								<input title="<?php _e('Please enter field definition', 'cforms'); ?>" class="inpfld" <?php echo $specialclass; ?> name="field_<?php echo($i); ?>_name" id="field_<?php echo($i); ?>_name" size="30" value="<?php echo ($field_type == 'fieldsetend')?'--':$field_name; ?>" /><a href="#" class="jqModal" title="<?php echo $cforms_root.'/js/include/'; ?>"><img class="wrench" src="<?php echo $cforms_root; ?>/images/wrench.gif" alt="<?php _e('edit', 'cforms'); ?>" title="<?php _e('edit', 'cforms'); ?>"/></a><select title="<?php _e('Pick a field type', 'cforms'); ?>" class="fieldtype selfld" <?php echo $specialclass; ?> name="field_<?php echo($i); ?>_type" id="field_<?php echo($i); ?>_type">
+								<input class="inpfld" <?php echo $specialclass; ?> name="field_<?php echo($i); ?>_name" id="field_<?php echo($i); ?>_name" size="30" value="<?php echo ($field_type == 'fieldsetend')?'--':$field_name; ?>" /><a href="#" class="jqModal" title="<?php echo $cforms_root.'/js/include/'; ?>"><img class="wrench" src="<?php echo $cforms_root; ?>/images/wrench<?php echo ($alternate<>'')?'-alt':''; ?>.gif" alt="<?php _e('edit', 'cforms'); ?>" title="<?php _e('edit', 'cforms'); ?>"/></a><select class="fieldtype selfld" <?php echo $specialclass; ?> name="field_<?php echo($i); ?>_type" id="field_<?php echo($i); ?>_type">
 
 									<option value="fieldsetstart" <?php echo($field_type == 'fieldsetstart'?' selected="selected"':''); ?>><?php _e('New Fieldset', 'cforms'); ?></option>
 									<option value="textonly" <?php echo($field_type == 'textonly'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Text only (no input)', 'cforms'); ?></option>
@@ -331,9 +343,9 @@ if( strlen($fd)<=2 ) {
 									<?php if ( !$captchaused || $field_type=="captcha" ) : ?>
 										<option value="captcha" <?php echo($field_type == 'captcha'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Captcha verification (image)', 'cforms'); ?></option>
 									<?php	endif; ?>
-									<?php ### if ( !$uploadused || $field_type=="upload" ) : ?>
+									<?php //if ( !$uploadused || $field_type=="upload" ) : ?>
 										<option value="upload" <?php echo($field_type == 'upload'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('File Upload Box', 'cforms'); ?></option>
-									<?php ### endif; ?>
+									<?php //endif; ?>
 
 									<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
 										<option value="datepicker" <?php echo($field_type == 'datepicker'?' selected="selected"':''); ?>>&nbsp;&nbsp;<?php _e('Date Entry/Dialog', 'cforms'); ?></option>
@@ -361,43 +373,47 @@ if( strlen($fd)<=2 ) {
 										<option value="send2author" <?php echo($field_type == 'send2author'?' selected="selected"':''); ?>><?php _e('Select: Email/Comment', 'cforms'); ?></option>
 									<?php endif; ?>
 
-								</select><?php
-										echo '<input '.(($field_count<=1)?'disabled="disabled"':'').' class="'.(($field_count<=1)?'noxbutton':'xbutton').'" type="submit" name="DeleteField'.$i.'" value="" title="'.__('Remove input field', 'cforms').'" alt="'.__('Remove input field', 'cforms').'" onfocus="this.blur()"/>';
+								</select>
+						            <?php
+							          echo '<input '.(($field_count<=1)?'disabled="disabled"':'').' class="'.(($field_count<=1)?'noxbutton':(($alternate<>'')?'altx':'xbutton')).'" type="submit" name="DeleteField'.$i.'" value="" title="'.__('Remove input field', 'cforms').'" alt="'.__('Remove input field', 'cforms').'" onfocus="this.blur()"/>';
+						            ?>
+								
+									<?php if( in_array($field_type,array('hidden','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) ) : ?>
+										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
+									<?php else : ?>
+										<input class="fieldisreq chkfld" type="checkbox" name="field_<?php echo($i); ?>_required" value="required"  <?php echo($field_required == '1'?' checked="checked"':''); ?> />								
+									<?php endif; ?>
 
-										if( in_array($field_type,array('hidden','checkboxgroup', 'radiobuttons','fieldsetstart','fieldsetend','ccbox','captcha','verification','textonly')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldisreq chkfld" type="checkbox" name="field_'.($i).'_required" value="required"'.($field_required == '1'?' checked="checked"':'').'/>';
-	
-	
-										if( ! in_array($field_type,array('textfield','youremail','friendsemail','email')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldisemail chkfld" type="checkbox" name="field_'.($i).'_emailcheck" value="required"'.($field_emailcheck == '1'?' checked="checked"':'').'/>';
-										
-										
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldclear chkfld" type="checkbox" name="field_'.($i).'_clear" value="required"'.($field_clear == '1'?' checked="checked"':'').'/>';
+									<?php if( ! in_array($field_type,array('textfield','youremail','friendsemail','email')) ) : ?>
+										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
+									<?php else : ?>
+										<input class="fieldisemail chkfld" type="checkbox" name="field_<?php echo($i); ?>_emailcheck" value="required"  <?php echo($field_emailcheck == '1'?' checked="checked"':''); ?> />
+									<?php endif; ?>
+									
 
+									<?php if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) : ?>
+										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
+									<?php else : ?>
+										<input class="fieldclear chkfld" type="checkbox" name="field_<?php echo($i); ?>_clear" value="required"  <?php echo($field_clear == '1'?' checked="checked"':''); ?> />
+									<?php endif; ?>
 
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fielddisabled chkfld" type="checkbox" name="field_'.($i).'_disabled" value="required"'.($field_disabled == '1'?' checked="checked"':'').'/>';
+									<?php if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) ) : ?>
+										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
+									<?php else : ?>
+										<input class="fielddisabled chkfld" type="checkbox" name="field_<?php echo($i); ?>_disabled" value="required"  <?php echo($field_disabled == '1'?' checked="checked"':''); ?> />
+									<?php endif; ?>
 
+									<?php if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) ) : ?>
+										<img class="chkno" src="<?php echo $cforms_root; ?>/images/chkbox_grey.gif" alt="<?php _e('n/a', 'cforms'); ?>" title="<?php _e('Not available.', 'cforms'); ?>"/>
+									<?php else : ?>
+										<input class="fieldreadonly chkfld" type="checkbox" name="field_<?php echo($i); ?>_readonly" value="required"  <?php echo($field_readonly == '1'?' checked="checked"':''); ?> />
+									<?php endif; ?>
 
-										if( ! in_array($field_type,array('pwfield','textarea','textfield','datepicker','checkbox','checkboxgroup','selectbox','multiselectbox','radiobuttons','upload')) )
-											echo '<img class="chkno" src="'.$cforms_root.'/images/chkbox_grey.gif" alt="'.__('n/a', 'cforms').'" title="'.__('Not available.', 'cforms').'"/>';
-										else
-											echo '<input class="fieldreadonly chkfld" type="checkbox" name="field_'.($i).'_readonly" value="required"'.($field_readonly == '1'?' checked="checked"':'').'/>';
-
-							?></div> <!--itemContent-->
+							</div> <!--itemContent-->
 
 						</div> <!--groupItem-->
 						
-				<?php	}	### for  ?>
+				<?php	}	// for  ?>
 			</div> <!--groupWrapper-->
 
 		<div class="addfieldbox"><input type="text" name="AddFieldNo" value="1" class="addfieldno"/><input type="submit" name="AddField" class="addfield" title="<?php _e('Add another input field', 'cforms'); ?>" value=" " onfocus="this.blur()" onclick="javascript:document.mainform.action='#anchorfields';" /></div>
@@ -824,28 +840,37 @@ if( strlen($fd)<=2 ) {
 	<?php cforms_footer(); ?>
 </div>
 
-<?php
-add_action('admin_footer', 'insert_cfmodal');
-function insert_cfmodal(){
-	global $cforms_root,$noDISP;
-?>
-	<div class="jqmWindow" id="cf_editbox">
-		<div class="cf_ed_header jqDrag">Input Field Settings</div>
-		<div class="cf_ed_main">
-			<div id="cf_target"></div>
-			<div class="controls"><a href="#" id="ok" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_ok.gif" alt="<?php _e('OK', 'cforms') ?>" title="<?php _e('OK', 'cforms') ?>"/></a><a href="#" id="cancel" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_cancel.gif" alt="<?php _e('Cancel', 'cforms') ?>" title="<?php _e('Cancel', 'cforms') ?>"/></a></div>
-		</div>
+<div class="jqmWindow" id="cf_editbox">
+	<div class="cf_ed_header jqDrag">Input Field Settings</div>
+	<div class="cf_ed_main">
+		<div id="cf_target"></div>
+		<div class="controls"><a href="#" id="ok" class="jqmClose"><?php _e('OK', 'cforms') ?></a><a href="#" id="cancel" class="jqmClose"><?php _e('Cancel', 'cforms') ?></a></div>
 	</div>
-	<div class="jqmWindow" id="cf_installbox">
-		<div class="cf_ed_header jqDrag">cforms out-of-the-box-form repository</div>
-		<div class="cf_ed_main">
-			<form name="installpreset" method="POST">		
-				<div id="cf_installtarget"></div>
-				<div class="controls"><a href="#" id="okInstall" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_ok.gif" alt="<?php _e('Install', 'cforms') ?>" title="<?php _e('OK', 'cforms') ?>"/></a><a href="#" id="cancelInstall" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_cancel.gif" alt="<?php _e('Cancel', 'cforms') ?>" title="<?php _e('Cancel', 'cforms') ?>"/></a></div>
-				<input type="hidden" name="noSub" value="<?php echo $noDISP; ?>"/>
-			</form>
-		</div>
-	</div>
+</div>
+
 <?php
+function get_form_presets(){
+	$fullplugindir	= ABSPATH . 'wp-content/plugins/' . dirname(plugin_basename(__FILE__));
+	$presetsdir		= $fullplugindir.'/formpresets/';
+	$list = $title	= '';
+	$allfiles		= array();
+	
+	if ($handle = opendir($presetsdir)) {
+	    while (false !== ($file = readdir($handle))) {
+	        if ($file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
+				array_push($allfiles,$file);
+	    }
+	    closedir($handle);
+	}
+	sort($allfiles);
+	foreach( $allfiles as $file ){
+		if ( $fhandle = fopen($presetsdir.$file, "r") ) {
+		    if (!feof($fhandle))
+		        $title = fgets($fhandle, 4096);
+		    fclose($fhandle);
+		}
+		$list .= '<option value="'.$file.'">' .$title. '</option>';
+	}
+    return ($list=='')?'<li>'.__('Not available','cforms').'</li>':$list;
 }
 ?>

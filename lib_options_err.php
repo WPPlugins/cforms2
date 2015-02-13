@@ -37,7 +37,7 @@ if ( get_option('cforms'.$no.'_header')=='' && (($userconfirm&4)==0) ) {
 
 // check for URI prefix
 if ( $uriprefix<>'' && (($userconfirm&8)==0) ) {
-		$text = sprintf(__('It seems that your ROOT directory for Wordpress is %s. <strong>cforms</strong> tried to auto-adjust its settings accordingly, however if you still encounter issues with Ajax (form submission & CAPTCHA reset) please open the file %s in your cforms plugin folder and check the %s variable. (After changing the file, please emtpy your browser cache!)', 'cforms'),"<strong>$uriprefix</strong>",'<strong>js/cforms.js</strong>','<strong>sajax_uri</strong>');
+		$text = sprintf(__('It seems that your ROOT directory for Wordpress is %s. If you encounter issues with Ajax (form submission & CAPTCHA reset) please check the file %s in your cforms plugin folder and set the %s variable accordingly.', 'cforms'),"<strong>$uriprefix</strong>",'<strong>js/cforms.js</strong>','<strong>sajax_uri</strong>');
 		showmesssage(8);
 } 
 

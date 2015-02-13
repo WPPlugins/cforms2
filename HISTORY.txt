@@ -2,30 +2,6 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cformsII - v8.1
-
-*) NOTE:
-*) MAJOR CHANGES for ajax support; *cforms.js* doesn't have to be edited anymore
-*) (ok, there is maybe a 1% that you do have to) please do not replace new cforms.js 
-*) with your old, customized cforms.js!
-
-*) feature: additional form presets 
-*) feature: |title:  now available to add 'titles' to input fields
-*) feature: auto guessing (during activation) of proper Ajax path settings (cforms.js)
-*) feature: drop down box- and radiob button options can now be moved around in the "edit dialog"
-*) bugfix: fixed issue textarea being erased when custom error triggered and shown
-*) bugfix: fixed/improved Javascript 'jump to error' feature
-*) bugfix: fixed issue with 'hanging' input field editor (wizard dialog)
-*) bugfix: fixed issue with field-2-field validation
-*) bugfix: fixed broken edit field dialog, 'wizard'(IE6, possibly IE7)
-*) bugfix: {Page} var corrected for Ajax 
-*) bugfix: properly localized months in confirmation emails
-*) other: slimmer main cforms file, hopefully helping narrow down PHP MEM issues
-*) other: major code clean-up
-*) other: improved and streamlined 'Install Form Preset' Dialog
-*) other: admin UI WP2.5'yfied
-
-
 WHAT's NEW in cformsII - v8.02
 
 ***
