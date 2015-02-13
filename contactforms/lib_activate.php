@@ -37,6 +37,12 @@
 		add_option('cforms_fromemail', get_bloginfo('admin_email') );
 		add_option('cforms_bcc', '');
 
+		add_option('cforms_commentsuccess', __('Thank you for leaving a comment.', 'cforms'));
+		add_option('cforms_commentWait', '15');
+		add_option('cforms_commentParent', 'commentlist');
+		add_option('cforms_commentHTML', "<li id=\"comment-{id}\">{moderation}\n<p>{usercomment}</p>\n<p>\n<cite>Comment by <a href=\"{url}\" rel=\"external nofollow\">{author}</a> &mdash; {date} @ <a href=\"#comment-{id}\">{time}</a></cite>\n</p>\n</li>");
+		add_option('cforms_commentInMod', '<em>'.__('Your comment is awaiting moderation.'.'</em>', 'cforms'));
+
 		add_option('cforms_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
 		add_option('cforms_header_html', '<p style="font:1em arial; font-weight:bold;">' . __('a form has been submitted on {Date}, via: {Page} [IP {IP}]', 'cforms') . '</p>' );		
 		add_option('cforms_formdata', '1111');
@@ -47,11 +53,11 @@
 		add_option('cforms_submit_text', __('Submit', 'cforms'));
 		add_option('cforms_success', __('Thank you for your comment!', 'cforms'));
 		add_option('cforms_failure', __('Please fill in all the required fields.', 'cforms'));
-		add_option('cforms_limittxt', __('<strong>No more submissions accepted at this time.</strong>', 'cforms'));
+		add_option('cforms_limittxt', '<strong>'.__('No more submissions accepted at this time.'.'</strong>', 'cforms'));
 		add_option('cforms_codeerr', __('Please double-check your verification code.', 'cforms'));
 		add_option('cforms_working', __('One moment please...', 'cforms'));
 		add_option('cforms_popup', 'nn');
-		add_option('cforms_showpos', 'ynyy');
+		add_option('cforms_showpos', 'ynyyy');
 		add_option('cforms_database', '0');
 
 		add_option('cforms_css', 'cforms.css');

@@ -37,9 +37,7 @@ code		{ background:#D8FFCC; }
 .blindminus,
 .blindplus 	{ overflow:hidden; width:18px; height:18px; margin:0.3em 0.25em 0 0; display:block; float:left; background: url(images/plusminus.gif) no-repeat 0 0; border:none; text-decoration:none; }
 .blindminus	{ background-position: 0 -18px; }
-#o0,#o1,#o2,#o3,#o4,#o5,#o6,#o7,#o8,#o9,
-#o10,#o11,#o12,#o13,#o14,#o15,#o16,#o17,#o18,#o19,#o20,
-#o20,#o21,#o22,#o23,#o24,#o25,#o26,#o27,#o28,#o29,#o30 { padding-bottom:40px; }
+#o0,#o1,#o2,#o3,#o4,#o5,#o6,#o7,#o8,#o9,#o10,#o11,#o12,#o13,#o14,#o15,#o16,#o17,#o18,#o19,#o20,#o20,#o21,#o22,#o23,#o24,#o25,#o26,#o27,#o28,#o29,#o30 { padding-bottom:40px; }
 /****************************************************************
   HELP page
 *****************************************************************/
@@ -213,24 +211,24 @@ input.formupd		{ margin:13px 0 0 4px; }
 .areadesc			{ margin:5px 0 0 0; }
 
 .optionsbox 		{ clear:both; margin:1px auto; width:850px; font-size:11px; overflow:hidden; }
-.optionsboxL		{ float:left; text-align:right; width:166px; margin-right:10px; padding-top:2px; }
+.optionsboxL		{ float:left; text-align:right; width:166px; margin-right:10px; padding-top:3px; }
 .optionsboxR	 	{ float:left; width:550px; position:relative; }
 .optionsbox input,
 .optionsbox input:focus,
 .optionsbox textarea:focus,
-.optionsbox textarea	{ font-size:11px; padding-top:2px; border:1px solid #ececec; }
+.optionsbox textarea	{ font-size:11px; padding:2px 3px 3px 3px; border:1px solid #ececec; }
 .optionsbox input 		{ width:320px; }
+.optionsbox input.cap	{ width:6em; margin-right:10px; }
 
 .optionsboxRxl 		{ float:left; width:650px; position:relative; }
 .optionsboxRxl pre  { margin-top:0; width:440px; background:#F7F8FD; }
 .optionsboxRxl span	{ margin-bottom:5px; display:block; }
 
-/*
-#cforms_cmsg,
-#cforms_cmsg_html,
-#cforms_header_html,
-#cforms_header		{ height:10em; width:430px; }
-*/
+.optionsboxR label.second-l { display:-moz-inline-box; width:70px; margin-right:10px; }
+.optionsboxR label.second-l strong { display:block; text-align:right; width:70px; }
+
+* html .optionsboxR label.second-l { display:inline-block; }
+*+html .optionsboxR label.second-l { display:inline-block; }
 
 .updtsetting			{ text-align:right; padding:0; margin:-25px 0 0 0;}
 
@@ -270,6 +268,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cforms_taftrick,
 #cforms_errorLI,
 #cforms_errorINS,
+#cforms_jump,
 #cforms_smtp_onoff		{ width:16px; margin-top:4px; background:none; border:none; }
 
 * html #cforms_popup1,
@@ -302,6 +301,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 * html #cforms_taftrick,
 * html #cforms_errorLI,
 * html #cforms_errorINS,
+* html #cforms_jump,
 * html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 *+html #cforms_popup1,
@@ -334,6 +334,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 *+html #cforms_taftrick,
 *+html #cforms_errorLI,
 *+html #cforms_errorINS,
+*+html #cforms_jump,
 *+html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 #cforms_smtp_port	{ width:3em; }
@@ -585,8 +586,10 @@ input.xbutton:active	{ background-position:0 -15px!important; }
 	padding: 0;
 }
 
+/*              */
 /* popup window */
 /*              */
+
 .jqmWindow {
     display: none;
     position: fixed; top: 25%; left: 50%;
@@ -635,3 +638,21 @@ div.jqDrag {cursor: move;}
 .jqmWindow .cf_edit_plus { border:none; background: url(images/cf_edit_plus.gif) no-repeat; display:block; width:47px; height:13px; font-size:1px; margin-top:3px; 	}
 .jqmWindow .add_group_item { padding:1px 0 0 13px; }
 
+/*              */
+/* color picker */
+/*              */
+
+.optionsbox input.colorswatch { cursor: crosshair; height:20px; padding:0; vertical-align:top; width:20px; border:0; background:url(images/colorpicker-bg.gif) no-repeat top left;}
+* html .optionsbox input.colorswatch { height:19px; width:19px; margin-top:1px; }
+input#inputID1, input#inputID2 { margin-right:2px; }
+#mini { color: #999; cursor: move; font-family: arial, helvetica, san-serif; font-size: 11px; position: absolute; background: #000; padding-bottom: 8px; border: 7px solid #555; width: 148px; height: 155px; z-index: 100; overflow:hidden; }
+#mini div { margin: 0; padding: 0; }
+#mini .north { background: #111; border-bottom: 1px solid #171717; }
+#mini .north div { color: #999; float: right; padding: 1px 7px; cursor: pointer; -moz-user-select: none; -khtml-user-select: none; user-select: none; font:normal 15px Verdana; }
+#mini .north div:hover { color: #de83ad; }
+#mini .south { margin: 32px 0 0 10px; cursor: crosshair; -moz-user-select: none; -khtml-user-select: none; user-select: none; }
+#mini .south div { background: url('images/miniCurr.gif') no-repeat; position: absolute; height: 9px; width: 9px; z-index: 101; }
+#mini .south img { height: 100%; width: 100%; position: relative; top: -8px; left: -1px; }
+#mini #mHEX { padding: 5px 0 4px 7px; cursor: text; float: left; display:none; }
+#mini #mHEX:hover { color: #DE83AD }
+#mini #mSize { float: right; top: -14px; left: 7px; height: 14px; width: 14px; cursor: se-resize; }

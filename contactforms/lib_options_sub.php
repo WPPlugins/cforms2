@@ -39,7 +39,7 @@
 					$emailtobox=true;
 				}
 						
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('pwfield','textfield','datepicker','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) {
+				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('pwfield','textfield','datepicker','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','yourname','youremail','friendsname','friendsemail','email','cauthor','url','comment')) ) {
 					$required = 1;
 				}
 				
@@ -47,7 +47,7 @@
 					$emailcheck = 1;
 				}
 
-				if(isset($_REQUEST['field_' . $i . '_clear']) && in_array($type,array('pwfield','textfield','datepicker','textarea','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) {
+				if(isset($_REQUEST['field_' . $i . '_clear']) && in_array($type,array('pwfield','textfield','datepicker','textarea','yourname','youremail','friendsname','friendsemail','email','cauthor','url','comment')) ) {
 					$clear = 1;
 				}
 
@@ -75,12 +75,13 @@
 	update_option('cforms'.$no.'_ajax',       $_REQUEST['cforms_ajax']?'1':'0');
 	update_option('cforms'.$no.'_popup',     ($_REQUEST['cforms_popup1']?'y':'n').($_REQUEST['cforms_popup2']?'y':'n') );
 
-	if ( $_REQUEST['cforms_redirect']=='2' ){
+/*	if ( $_REQUEST['cforms_redirect']=='2' ){
 		$tmp = substr(get_option('cforms'.$no.'_showpos'),2);
 		update_option('cforms'.$no.'_showpos', 'yn'.$tmp );
 	}
 	else
-		update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n') );
+*/
+	update_option('cforms'.$no.'_showpos',   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n').($_REQUEST['cforms_jump']?'y':'n') );
 
 	update_option('cforms'.$no.'_fname',    preg_replace("/\\\+/", "\\",$_REQUEST['cforms_fname']));	
 	update_option('cforms'.$no.'_csubject', preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']).'$#$'.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_ccsubject']) );
@@ -115,7 +116,7 @@
 	update_option('cforms'.$no.'_action_page',   preg_replace("/\\\+/", "\\",$_REQUEST['cforms_action_page']));
 	update_option('cforms'.$no.'_tracking',      preg_replace("/\\\+/", "\\",$_REQUEST['cforms_tracking']));
 
-	if ( isset($_REQUEST['cforms_taftrick']) && get_option('cforms'.$no.'_tellafriend')==0 )
+	if ( isset($_REQUEST['cforms_taftrick']) && (get_option('cforms'.$no.'_tellafriend')==0 || get_option('cforms'.$no.'_tellafriend')==3) )
 		update_option('cforms'.$no.'_tellafriend', '3');		
 	else
 		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') );

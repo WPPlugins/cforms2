@@ -1,6 +1,73 @@
 /*
-Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
+Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
+
+WHAT's NEW in cforms II - v7.51
+*) bugfix: WP comment feature: "comment in moderation" wasn't displayed properly
+*) bugfix: CAPTCHA reload didn't appreciate custom settings
+*) bugfix: fixed "values" for checkboxes (Help! has been updated, too)
+	if no value provided, 'X' is being used to indicate a checked box
+	if a value is given, then that value is being used in the admin email
+*) other: added <Line Break> capability to radio boxes!
+*) other: REGEXP Validation: if present, validation *WILL* happen regardless of 'is required setting'
+
+WHAT's NEW in cforms II - v7.5
+*) feature: WP comments feature completely revised
+	+) no more dependency on wp-comments-post.php
+	+) fully supporting comment form validation (esp. nonAjax!)
+	+) Ajax'iefied
+
+*) bugfix: PHP regexp testing for '0' caused a false positive
+*) bugfix: T-A-F enable new posts/pages by default -> was broken if TAF form was your default (1st) form
+*) bugfix: a few CSS fixes (.mailerr and other)
+*) other: major admin UI clean-up, making it xHTML compliant again
+
+WHAT's NEW in cforms II - v7.4
+*) feature: CHANGED and improved "custom processing" (see /my-functions.php)
+	function my_cforms_action : gets triggered after user input validation and processing
+	function my_cforms_filter : after validation, before processing (nonAJAX)
+	function my_cforms_ajax_filter : after validation, before processing (AJAX)
+	
+*) feature: new system variables referencing the currently logged in user (see Help)
+*) bugfix: WP comment feature wasn't fully working for logged-in users
+*) bugfix: several, related to multi-selectbox (quotes in values, 'required' flag etc., ajax submission broken)
+*) bugfix: new option 'Extra variables' was reset under certain circumstances
+*) bugfix: general formatting issue with escaped input characters, e.g. ", \ etc.  - no one noticed??
+*) bugfix: email validity check now accepts the + character
+*) bugfix: removed bogus >>  echo"***WPCOMMENT";
+*) other: removed <br/> from radio boxes, now supporting inline radio-boxes
+
+WHAT's NEW in cforms II - v7.3
+*) feature: added {Author} default variable
+*) feature: added IP lookup (GeoMapLookup) to Tracking Table
+*) feature: calendar shows "Year" navigation
+*) feature: enable cforms only for specified pages, keeps your blog neat
+*) critical bugfix: anyone using "WP Cache enabled" *may* be affected by malefunctioning form deletion/duplication
+*) bugfix: line breaks in multi-line text fields are now displayed correctly in the (HTML) admin email
+*) bugfix: captcha reset link was corrupted
+*) other: CAPTCHA now case sensitive (supporting UPPER and lower case)!
+*) other: enabled structuring of drop down "select lists" with multiple " &nbsp; ", e.g.
+	item 1
+	&nbsp;&nbsp;item 1.1
+	item 2
+	&nbsp;&nbsp;item 2.1
+	&nbsp;&nbsp;&nbsp;item 2.1.1
+
+WHAT's NEW in cforms II - v7.2
+*) feature: system {variables} can now be used for the "default values"
+*) feature: "jump to error" (javascript) can now be turned off
+*) feature: added option to turn off CSS (styling) completely
+*) feature: added support for full CAPTCHA customization
+*) bugfix: fixed hidden field support for Ajax
+*) bugfix: added CharSet=utf-8 to SMTP mailer support
+*) bugfix: fixed support for complex field labels,e.g. "Your Name<span class="req">*</span>"
+*) bugfix: frozen widget panel corrected
+*) bugfix: minor XHTML tweak to fix STRICT compliance
+*) bugfix: corrected extra <li> when using cform's "WP COMMENT FEATURE"
+*) other: modified handling of unset/unknown {variables}, in v7x unset variables would be printed as such
+*) other: adjusted tracked time of submissions to reflect blog settings (offset)
+*) other: Show Message "below form" can be activated in "form HIDE mode"
+*) other: removed rawurldecode() for hidden fields
 
 WHAT's NEW in cforms II - v7.11
 *) critical fix: some server / browser combos caused the site to stall
