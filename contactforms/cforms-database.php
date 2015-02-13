@@ -300,7 +300,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 							<li class="col2" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo stripslashes(get_option('cforms'.$entry->form_id.'_fname')); ?></li>
 							<li class="col3" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->email; ?></li>
 							<li class="col4" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->sub_date; ?></li>
-							<li class="col5" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->ip; ?></li>
+							<li class="col5" onclick="checkentry('e<?php echo $entry->id; ?>')"><a href="http://geomaplookup.cinnamonthoughts.org/?ip=<?php echo $entry->ip; ?>" title="<?php _e('IP Lookup', 'cforms') ?>"><?php echo $entry->ip; ?></a></li>
 							<li class="col6" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo '<a href="#" onclick="document.form.showid.value=\''.$entry->id.'\';document.form.submit();">'; ?><?php _e('view', 'cforms') ?></a></li>
 						</ul>
 	

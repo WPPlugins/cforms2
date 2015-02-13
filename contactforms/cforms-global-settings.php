@@ -80,7 +80,7 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 // Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || 
 	isset($_REQUEST['Submit4']) || isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) ||
-	isset($_REQUEST['Submit7']) ) {
+	isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) ) {
 
 //	update_option('cforms_linklove', $_REQUEST['cforms_linklove']?'1':'0');
 	update_option('cforms_show_quicktag', $_REQUEST['cforms_show_quicktag']?'1':'0');
@@ -94,6 +94,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_dp_start', $_REQUEST['cforms_dp_start']);
 	update_option('cforms_dp_months', $_REQUEST['cforms_dp_months']);
 	update_option('cforms_dp_today', $_REQUEST['cforms_dp_today']);
+	update_option('cforms_include', $_REQUEST['cforms_include']);
 
 	$smtpsettings[0]=$_REQUEST['cforms_smtp_onoff']?'1':'0';
 	$smtpsettings[1]=$_REQUEST['cforms_smtp_host'];
@@ -138,7 +139,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					  sub_date timestamp,
 					  email varchar(40) default '', 
 					  ip varchar(15) default '', 
-					  PRIMARY KEY  (id) );";
+					  PRIMARY KEY  (id) ) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 
 			require_once(ABSPATH . 'wp-admin/upgrade-functions.php');
 			dbDelta($sql);
@@ -147,7 +148,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					  f_id int(11) unsigned auto_increment primary key, 
 					  sub_id int(11) unsigned NOT NULL, 
 					  field_name varchar(100) NOT NULL default '', 
-					  field_val text);";
+					  field_val text) ENGINE=MyISAM DEFAULT CHARSET=utf8;";
 
 			require_once(ABSPATH . 'wp-admin/upgrade-functions.php');
 			dbDelta($sql);
@@ -179,6 +180,18 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 	<form id="cformsdata" name="mainform" method="post" action="">
 	 <input type="hidden" name="cforms_database_new" value="<?php if(get_option('cforms_database')=="0") echo 'true'; ?>"/>
+
+		<fieldset id="inandexclude" class="cformsoptions">
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b27" class="blindminus" onfocus="this.blur()" onclick="toggleui(27);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Enabling cforms for specific pages', 'cforms') ?></p>
+
+			<div id="o27">
+				<p><?php _e('Specific the ID(s) of <strong>pages or posts</strong> separated by comma on which you\'d like to show cforms. The cforms header will onlcy be included specifically on those pages, helping to maintain all other pages neat.', 'cforms') ?></p>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_include"><strong><?php _e('Page/Post ID(s)', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_include" name="cforms_include" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_include') )); ?>"/><br /><?php _e('Leave empty to enable for your entire blog', 'cforms') ?></div>
+				</div>
+			</div>
+		</fieldset>
 
 		<fieldset id="popupdate" class="cformsoptions">
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit6" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><a id="b9" class="blindminus" onfocus="this.blur()" onclick="toggleui(9);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Popup Date Picker', 'cforms') ?></p>

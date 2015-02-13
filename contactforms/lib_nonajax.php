@@ -4,6 +4,7 @@
 // VALIDATE all fields 
 //
 
+$cflimit = '';
 //print_r($_POST);
 for($i = 1; $i <= $field_count; $i++) {
 
@@ -146,7 +147,7 @@ for($i = 1; $i <= $field_count; $i++) {
 		else if( $field_type == 'captcha' ){  // captcha verification
 		
         		$validations[$i+$off] = 1;
-				if ( $_SESSION['turing_string_'.$no] <> strtolower($_POST['cforms_captcha'.$no]) ) {
+				if ( $_SESSION['turing_string_'.$no] <> $_POST['cforms_captcha'.$no] ) {
 						$validations[$i+$off] = 0;
 						$err = !($err)?2:$err;
 						}
@@ -260,6 +261,11 @@ if ( $err<>0 && $c_errflag )
 // all valid? get ready to send
 //
 if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
+
+		if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 ){
+			$cflimit = 'reached';
+			return;
+		}
 
 		$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
 

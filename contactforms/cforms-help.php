@@ -910,7 +910,7 @@ if ( isset($_POST['send2author']) &amp;&amp; $_POST['send2author']=='1' ) { // c
 	
 			<p><?php _e('If you require the submitted data to be sent to a 3rd party or would like to make use of the data otherwise, here is how:', 'cforms'); ?></p>
 			<ol>
-				<li><?php _e('Edit your WP theme\'s <strong>function.php</strong> file and add a <em>new action</em>', 'cforms');?></li>
+				<li><?php _e('Edit your WP theme\'s <strong>functions.php</strong> file and add a <em>new action</em>', 'cforms');?></li>
 				<li><?php _e('Take the below code sample and modify as required', 'cforms');?></li>
 			</ol>
 	
@@ -1129,6 +1129,10 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 				<tr>
 					<td class="bleft">{Permalink}</td>
 					<td class="bright"><code><?php _e('Inserts the URL of the WP post/page.', 'cforms'); ?></code></td>
+				</tr>
+				<tr>
+					<td class="bleft">{Author}</td>
+					<td class="bright"><code><?php _e('Inserts the Author\'s name (<em>Nickname</em>).', 'cforms'); ?></code></td>
 				</tr>
 				<tr>
 					<td class="bleft">{Title}</td>

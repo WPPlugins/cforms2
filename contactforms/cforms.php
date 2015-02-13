@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 7.2
+Version: 7.3
 Author URI: http://www.deliciousdays.com
 */
 
@@ -16,24 +16,24 @@ Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 *** PLEASE NOTE UPDATED "WP comment feature" code snippet, check with the HELP page
 ***
 
-WHAT's NEW in cforms II - v7.2
-*) feature: system {variables} can now be used for the "default values"
-*) feature: "jump to error" (javascript) can now be turned off
-*) feature: added option to turn off CSS (styling) completely
-*) feature: added support for full CAPTCHA customization
-*) bugfix: fixed hidden field support for Ajax
-*) bugfix: added CharSet=utf-8 to SMTP mailer support
-*) bugfix: fixed support for complex field labels,e.g. "Your Name<span class="req">*</span>"
-*) bugfix: frozen widget panel corrected
-*) bugfix: minor XHTML tweak to fix STRICT compliance
-*) bugfix: corrected extra <li> when using cform's "WP COMMENT FEATURE"
-*) other: modified handling of unset/unknown {variables}, in v7x unset variables would be printed as such
-*) other: adjusted tracked time of submissions to reflect blog settings (offset)
-*) other: Show Message "below form" can be activated in "form HIDE mode"
-*) other: removed rawurldecode() for hidden fields
+WHAT's NEW in cforms II - v7.3
+*) feature: added {Author} default variable
+*) feature: added IP lookup (GeoMapLookup) to Tracking Table
+*) feature: calendar shows "Year" navigation
+*) feature: enable cforms only for specified pages, keeps your blog neat
+*) critical bugfix: anyone using "WP Cache enabled" *may* be affected by malefunctioning form deletion/duplication
+*) bugfix: line breaks in multi-line text fields are now displayed correctly in the (HTML) admin email
+*) bugfix: captcha reset link was corrupted
+*) other: CAPTCHA now case sensitive (supporting UPPER and lower case)!
+*) other: enabled structuring of drop down "select lists" with multiple " &nbsp; ", e.g.
+	item 1
+	&nbsp;&nbsp;item 1.1
+	item 2
+	&nbsp;&nbsp;item 2.1
+	&nbsp;&nbsp;&nbsp;item 2.1.1
 */
 
-$localversion = '7.2';
+$localversion = '7.3';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -218,11 +218,12 @@ function check_default_vars($m,$no) {
 		if ( get_option('cforms'.$no.'_tellafriend')=='2' ) // WP comment fix
 			$page = $permalink;
 
-		$find = $wpdb->get_row("SELECT post_title, post_excerpt FROM $wpdb->posts WHERE ID='$pid'");
+		$find = $wpdb->get_row("SELECT p.post_title, p.post_excerpt, u.user_nicename FROM $wpdb->posts AS p LEFT JOIN ($wpdb->users AS u) ON p.post_author = u.ID WHERE p.ID='$pid'");
 		
 		$m 	= str_replace( '{Form Name}',	get_option('cforms'.$no.'_fname'), $m );
 		$m 	= str_replace( '{Page}',		$page, $m );
 		$m 	= str_replace( '{Date}',		$date, $m );
+		$m 	= str_replace( '{Author}',		$find->user_nicename, $m );
 		$m 	= str_replace( '{Time}',		$time, $m );
 		$m 	= str_replace( '{IP}',			cf_getip(), $m );
 		$m 	= str_replace( '{BLOGNAME}',	get_option('blogname'), $m );
@@ -277,6 +278,10 @@ function cforms_submitcomment($content) {
 	$segments = explode('$#$', $content[0]);
 	$params = array();
 
+	$wpsettings = substr( dirname(__FILE__),0,strpos(dirname(__FILE__),'wp-content')) . 'wp-settings.php';
+
+	if ( file_exists($wpsettings) )
+		include_once($wpsettings);
 
 	for($i = 1; $i <= sizeof($segments); $i++)
 		$params['field_' . $i] = $segments[$i];
@@ -299,6 +304,12 @@ function cforms_submitcomment($content) {
 
 	$taf_youremail = false;
 	$taf_friendsemail = false;
+
+	// form limit reached
+	if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 ){
+	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
+	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_limittxt'))) . $hide;
+	}
 
 	//space for pre formatted text layout
 	$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
@@ -524,7 +535,7 @@ function cforms_submitcomment($content) {
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
 		$htmlmessage = check_default_vars($htmlmessage,$no);
-		$htmlmessage = str_replace('=','=3D', stripslashes( check_cust_vars($htmlmessage,$track) ) );
+		$htmlmessage = str_replace(array("=","\n"),array("=3D","<br />\n"), stripslashes( check_cust_vars($htmlmessage,$track) ) );
 
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 		$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -604,7 +615,7 @@ function cforms_submitcomment($content) {
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
 						$cmsghtml = check_default_vars($cmsghtml,$no);
-						$cmsghtml = str_replace('=','=3D', check_cust_vars($cmsghtml,$track) );
+						$cmsghtml = str_replace(array("=","\n"),array("=3D","<br />\n"), check_cust_vars($cmsghtml,$track) );
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
@@ -858,7 +869,7 @@ function reset_captcha( $no = '' ){
 	
 	$path = get_bloginfo('wpurl') . $path;
 	
-	$newimage = md5(strtolower($_SESSION['turing_string_'.$no])) . '|' . $no . '|' . $path  . '/cforms	-captcha.php?ts='.$no.get_captcha_uri();	 
+	$newimage = md5($_SESSION['turing_string_'.$no]).'|'.$no.'|'.$path.'/cforms-captcha.php?ts='.$no.get_captcha_uri();	 
 	return $newimage;
 }
 
@@ -924,6 +935,7 @@ function cforms($args = '',$no = '') {
 		$usermessage_class = ' success';
 		$usermessage_text = preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')) );
 		$success=true;
+		echo"***WPCOMMENT";
 	}
 	
 	$break='<br />';
@@ -944,9 +956,14 @@ function cforms($args = '',$no = '') {
 	// redirect == 2 : hide form?    || or if max entries reached!
 	if ( (get_option('cforms'.$no.'_redirect')==2 && isset($_POST['sendbutton'.$no]) && $all_valid) )
 		return $content;
-	else if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 )
-		return $content.stripslashes(get_option('cforms'.$no.'_limittxt'));
-	
+	else if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 ){
+
+		if ( $cflimit == "reached" )
+			return stripslashes(get_option('cforms'.$no.'_limittxt'));
+		else
+			return $content.stripslashes(get_option('cforms'.$no.'_limittxt'));
+		
+	}
  	
  	//alternative form action
 	$alt_action=false;
@@ -1478,7 +1495,7 @@ function cforms($args = '',$no = '') {
 		$content .= $nttt .'<input type="hidden" name="cforms_a'.$no.'" id="cforms_a'.$no.'" value="' . md5(rawurlencode(strtolower($q[1]))) . '"/>';
 
 	if ( $captcha )
-		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5(strtolower($_SESSION['turing_string_'.$no])) . '"/>';
+		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5($_SESSION['turing_string_'.$no]) . '"/>';
 
 	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).substr(get_option('cforms'.$no.'_showpos'),4,1).$custom_error;
 
@@ -1561,24 +1578,36 @@ function rc()
 
 // some css for positioning the form elements
 function cforms_style() {
-	global $cforms_root, $localversion;
-	echo "\n<!-- Start Of Script Generated By cforms v".$localversion." [Oliver Seidel | www.deliciousdays.com] -->\n";
-	if( get_option('cforms_no_css')<>'1' )
-		echo '<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/styling/' . get_option('cforms_css') . '" />'."\n";
-	echo '<script type="text/javascript" src="' . $cforms_root. '/js/cforms.js"></script>'."\n";
-	if( get_option('cforms_datepicker')=='1' ){
-		echo '<script type="text/javascript" src="' . $cforms_root. '/js/simplecalendar.js"></script>'."\n";
-		echo '<script type="text/javascript">'."\n".
-			 'var dp;'."\n". 
-			 'function dpinit(){'."\n". 
-			 "\t".'dp = new CalendarPopup(\'datepicker\');'."\n".
-			 "\t".'dp.setTodayText(\''.stripslashes(get_option('cforms_dp_today')).'\');'."\n".
-			 "\t".'dp.setMonthNames('.stripslashes(get_option('cforms_dp_months')).');'."\n".
-			 "\t".'dp.setDayHeaders('.stripslashes(get_option('cforms_dp_days')).');'."\n".
-			 "\t".'dp.setWeekStartDay('.stripslashes(get_option('cforms_dp_start')).');}'."\n".
-			 '</script>'."\n";
+	global $wp_query, $cforms_root, $localversion;
+
+	// add content actions and filters
+	$page_obj = $wp_query->get_queried_object();
+	
+	$onPages  = str_replace(' ','',stripslashes(htmlspecialchars( get_option('cforms_include') )));	
+	$onPagesA = explode(',', $onPages);
+
+	if( $onPages=='' || in_array($page_obj->ID,$onPagesA) ){
+
+		echo "\n<!-- Start Of Script Generated By cforms v".$localversion." [Oliver Seidel | www.deliciousdays.com] -->\n";
+		if( get_option('cforms_no_css')<>'1' )
+			echo '<link rel="stylesheet" type="text/css" href="' . $cforms_root . '/styling/' . get_option('cforms_css') . '" />'."\n";
+		echo '<script type="text/javascript" src="' . $cforms_root. '/js/cforms.js"></script>'."\n";
+		if( get_option('cforms_datepicker')=='1' ){
+			echo '<script type="text/javascript" src="' . $cforms_root. '/js/simplecalendar.js"></script>'."\n";
+			echo '<script type="text/javascript">'."\n".
+				 'var dp;'."\n". 
+				 'function dpinit(){'."\n". 
+				 "\t".'dp = new CalendarPopup(\'datepicker\');'."\n".
+				 "\t".'dp.setTodayText(\''.stripslashes(get_option('cforms_dp_today')).'\');'."\n".
+				 "\t".'dp.showYearNavigation();'."\n".
+				 "\t".'dp.setMonthNames('.stripslashes(get_option('cforms_dp_months')).');'."\n".
+				 "\t".'dp.setDayHeaders('.stripslashes(get_option('cforms_dp_days')).');'."\n".
+				 "\t".'dp.setWeekStartDay('.stripslashes(get_option('cforms_dp_start')).');}'."\n".
+				 '</script>'."\n";
+		}
+		echo '<!-- End Of Script Generated By cforms -->'."\n\n";
+		
 	}
-	echo '<!-- End Of Script Generated By cforms -->'."\n\n";
 }
 
 
@@ -1812,7 +1841,6 @@ if (function_exists('add_action')){
 
 }
 
-// add content actions and filters
 add_filter('wp_head', 'cforms_style'); 
 add_filter('the_content', 'cforms_insert',10);
 
