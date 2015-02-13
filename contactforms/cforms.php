@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms offers convenient deployment of multiple contact forms throughout your blog or even on the same page. The form submission utilizes AJAX, however, falls back to a standard method in case AJAX/Javascript is not supported.
 Author: Oliver Seidel
-Version: 4.2
+Version: 4.5
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,7 +12,7 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-v4.2 (maintenance & bug fixes)
+v4.5 (maintenance & bug fixes)
 *) NOTE: the format for check box groups has been enhanced, see HELP!
 *) feature: (optional) ID's for labels for even greater level of customization!
 *) bugfix: "Subject for Email" could not be saved "Is Required"

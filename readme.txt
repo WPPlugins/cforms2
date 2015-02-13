@@ -3,21 +3,21 @@ Contributors: olivers
 Donate link: http://www.deliciousdays.com/
 Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
-Tested up to: 2.1.3
-Stable tag: 4.2
+Tested up to: 2.2
+Stable tag: 4.5
 
 cforms is a highly customizable, flexible and powerful contact form plugin, 
-covering a variety of features from attachments to multi form management.
+covering a variety of features from attachments to multi form management!
 
 == Description ==
 
-= Please Note, May 10th =
-When updating from any earlier version to v4.2 make backup copies of your 
+= Please Note, May 10th  =
+When updating from any version prior to v4.5, please make backup copies of your 
 own customized theme files (.css). The form structure and CSS has changed,
-in favour of much cleaner code base.
+in favour of much cleaner and more robust code base.
 
-If you'd like to customize the default CSS theme and are not a CSS expert,
-you may find [this document](http://www.deliciousdays.com/download/cforms-css-guide.pdf) helpful.	
+If you'd like to customize the default **cforms** CSS theme and are not a CSS expert,
+you may find [this document](http://www.deliciousdays.com/download/cforms-css-guide.pdf) helpful!	
 
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, 
@@ -172,32 +172,6 @@ and more help.
 == Screenshots ==
 
 [Please visit the cforms plugin page for screenshots & samples](http://www.deliciousdays.com/cforms-plugin)
-
-== A custom form example ==
-
-Please download [this zip](http://www.deliciousdays.com/download/custom-cform-example.zip) which includes the following files:
-
-* cforms-extra.css
-* fieldset_bg_sample2.jpg
-* fieldset_bg_sample2b.jpg
-* fieldset_bg_sample2c.jpg
-* submitbtn2.jpg
-* form_tshirt_order.txt
-
-1. All images go into your `contactforms/images/` directory
-2. The CSS code in `cforms-extra.css` has to be copy/pasted into your `cforms.css` file
-3. Create form #4 and 'upload' using the **Restore** feature `form_tshirt_order.txt`
-4. Done
-
-**Note:** *If you'd like to use the above styling for any other form(s), change the ID's accordingly. E.g. change*
-
-`#cforms4form p.subtitle`
-
-*to for instance (form #2)*
-
-`#cforms2form p.subtitle`
-
-**Screenshot** [custom form](http://www.deliciousdays.com/wp-content/themes/dd/images/cforms/form_tshirt_order.jpg)
 
 == A more advanced dynamic form example ==
 
