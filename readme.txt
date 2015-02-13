@@ -4,7 +4,7 @@ Donate link: http://www.deliciousdays.com/
 Tags: email, secure, custom, contact, form, visitor, input, order
 Requires at least: 1.6+
 Tested up to: 2.1.3
-Stable tag: 3.4
+Stable tag: 3.5
 
 cforms is a highly customizable, flexible and powerful contact form plugin, 
 covering a variety of features from attachments to multi form management.
@@ -15,7 +15,8 @@ cforms is a highly customizable, flexible and powerful contact form plugin,
 covering a variety of use cases and features from attachments to multi form 
 management, you can even have multiple forms on the same page!
 
-# Plugin Features
+= Plugin Features =
+* Full localization support (currently: English, German)
 * File attachments (upload)
 * Multiple forms on one or many pages / posts
 * Ajax supported form submission (w/ graceful fall-back)
@@ -24,7 +25,7 @@ management, you can even have multiple forms on the same page!
 * Role Manager support
 * Backup & Restore of individual forms
 * Cloning, duplication of forms
-* Tracking of submitted data per DB
+* Tracking of submitted data per DB (unique form submission IDs)
 * SPAM protection
 * Submission status (success/failure) optionally via Alert Box
 * Form validation & *regular expressions*
@@ -41,10 +42,17 @@ management, you can even have multiple forms on the same page!
 	* "CC me" check box for visitors
 	* multiple form recipient (drop down list)
 	* visitor verification
-* Default values for single/multi-line input fields
+* Default values for single/multi-line input fields (w/ auto clear,reset)
 * Fully integrated with TinyMCE & std editor (buttons)
 * Clean separation of CSS styling and form code
 * Validates
+
+= Localization =
+cforms has been revised to fully support WP localization. If you'd like to contribute a language translation, please get in touch.
+If you have suggestions or would like to point out typos etc, please contact the actual author (see list below) of the respective localization.
+
+* Currently, cforms include the following language packs (besides English):
+	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
 
 == Installation ==
 
@@ -62,13 +70,13 @@ or disregard the option and do it manually.
 ---
 
 = Inserting a form in a posts or page =
-To do so, please insert `<!--cforms-->` for the first form and/or `<!--cforms**X**-->` for your other forms in the code view/edit
+To do so, please insert `<!--cforms-->` for the first form and/or `<!--cformsX-->` for your other forms in the code view/edit
 mode to include them in either your **pages** or **posts**.
 
 
 = Inserting a form via the PHP function call =
 Alternatively, you can specifically insert a form (into the sidebar, footer etc. ) per the PHP function call `insert_cform();`
-for the default (first) form and/or `insert_cform('**X**');` for any other, subsequent form.
+for the default (first) form and/or `insert_cform('X');` for any other, subsequent form.
 
 _**Note**: "**X**" represents the number of the form, starting with **2**, 3,4 ..and so forth._
 
@@ -134,42 +142,9 @@ See the "**Other Notes**" section for another example.
 
 == Frequently Asked Questions ==
 
-= The Submit Button is being pushed to the bottom of the page? =
+**Quick Note, April 29th:** Due to a new bug that was unfortunately introduced as part of the recent effort to make cforms 100% -localizable- v3.5 was just patched to allow form input fields to **be deleted again**.
 
-Try changing the CSS style for the *send button* `.cform input.sendbutton {...` in this way:
-Remove these attributes: `clear:both; float:right;`
-And add these instead: `margin: 0 0 0 310px; float:none!important;`
-
-= The form is being pushed to the bottom on my blog?! =
-
-Check your blog template. 99% it's due to a *div container* (holding the post data) that's **not floated properly**! This often happens to 3-column layouts but could also happen to 2-column blog templates.
-
-*Update*: Check your `cforms.css` files for the following line
-`
-.cformfieldsets { margin:10px 0; padding:8px 0 11px 0; border:1px solid #adadad; border-left-color:#ececec; border-top-color:#ececec; **clear:left;** }
-`
-and remove the last attribute: `clear:left;`. This should help fix many of the issues seen especially with 3 column WP themes that come with a non-floated middle column. 
-
-If it still looks funny (and/or your sendbutton seems displaced) try also to remove the following two lines:
-
-1. `* html .cformfieldsets { position: relative; margin-top:20px; padding-top:15px; } /*ie6 hack*/`
-2. `* html .cform legend   { position:absolute; top: -10px; left: 10px; margin-left:0; } /*ie hack*/`
-
-*The above 2 lines were meant to make **IE fieldsets** look like FF (nicer), but if they cause you headaches, simply remove them.* 
-
-= My browser shows a TinyMCE error ("realtinyMCE" is undefined) ?! =
-
-This might be a known Wordpress issue, check [here](http://trac.wordpress.org/ticket/3882) for more info and possible work-arounds, fixes until the next release of WP takes care of it.
-
-= The general layout of my form doesn't look right!? =
-
-Please check and tweak your cforms.css stylesheet for proper configuration. The default classes should provide reasonable formatting of the form & fields, but every WP theme / layout behaves a little different.
-
-= The 2nd form I created has a different layout!? =
-
-In previous plugin releases, the CSS information for the 2nd form had been customized for demo purposes, this has been removed as of release 3.3. In any event, feel free to edit `cforms.css` and remove the top block (indicated as demo).
-
-[Please visit the cforms plugin forum for more help](http://www.deliciousdays.com/cforms-forum)
+Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum) for a up-to-date [FAQ](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) and more help.
 
 == Screenshots ==
 
