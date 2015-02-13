@@ -1,36 +1,36 @@
 <?php
 // phpmailer support
-function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $message, $formdata, $htmlmessage, $htmlformdata, $fileext='' ) {	
+function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $message, $formdata, $htmlmessage, $htmlformdata, $fileext='' ) {
 
-	global $smtpsettings, $phpmailer;
+	global $smtpsettings, $phpmailer, $cformsSettings;
 
-	if ( file_exists(dirname(__FILE__) . '/class.phpmailer.php') ) {
+	if ( file_exists(dirname(__FILE__) . '/class.phpmailer.php') && !class_exists('PHPMailer') ) {
 		require_once(dirname(__FILE__) . '/class.phpmailer.php');
 		require_once(dirname(__FILE__) . '/class.smtp.php');
 	}
-			
+
 		$mail = new PHPMailer();
 		$mail->ClearAllRecipients();
 		$mail->ClearAddresses();
 		$mail->ClearAttachments();
 		$mail->CharSet = 'utf-8';
-		
+
 		include_once ('phpmailer.lang-en.php');
         $mail->language = $PHPMAILER_LANG;
 
-		$mail->PluginDir = dirname(__FILE__).'/'; 
+		$mail->PluginDir = dirname(__FILE__).'/';
 
 		$mail->IsSMTP();                    // send via SMTP
-		
+
 		$mail->Host			= $smtpsettings[1]; // SMTP servers
 
 		//$mail->SMTPDebug = true;
 
 		if ( $smtpsettings[4]<>'' ){
 			$mail->SMTPSecure = $smtpsettings[4];   // sets the prefix to the servier
-			$mail->Port       = $smtpsettings[5];   // set the SMTP port 
+			$mail->Port       = $smtpsettings[5];   // set the SMTP port
 		}
-		
+
 		if ( $smtpsettings[2]<>'' ){
 			$mail->SMTPAuth = true;         	// turn on SMTP authentication
 			$mail->Username = $smtpsettings[2]; // SMTP username
@@ -40,10 +40,10 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 
 		$temp2=array();
 		//from
-		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$frommail,$temp) ) 
+		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$frommail,$temp) )
 			$mail->From     = $temp[0];
-		
-		if( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$frommail,$temp2) ) 
+
+		if( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$frommail,$temp2) )
 			$mail->FromName = str_replace('"','',$temp2[1]);
 		else
 			$mail->FromName = $temp[0];
@@ -53,17 +53,17 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 		//reply-to
 		if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$field_email,$temp) ) {
 			if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$field_email,$temp2) )
-				$mail->AddReplyTo($temp[0] ,str_replace('"','',$temp2[1]) );				
+				$mail->AddReplyTo($temp[0] ,str_replace('"','',$temp2[1]) );
 			else
-				$mail->AddReplyTo($temp[0]);		
+				$mail->AddReplyTo($temp[0]);
 		}
 		//TAF: add CC
-		if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' && $fileext=='ac') 
-			$mail->AddCC($temp[0],str_replace('"','',$temp2[1])); 
+		if ( substr($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'],0,1)=='1' && $fileext=='ac')
+			$mail->AddCC($temp[0],str_replace('"','',$temp2[1]));
 
 
 		//bcc
-		if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',stripslashes(get_option('cforms'.$no.'_bcc')),$temp) )
+		if( preg_match('/[\w-\.]+@([\w-]+\.)+[\w-]{2,4}/',stripslashes($cformsSettings['form'.$no]['cforms'.$no.'_bcc']),$temp) )
 			$mail->AddBCC($temp[0]);
 
 		//to
@@ -72,28 +72,30 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 
 		$addresses = explode(',',$to);
 		foreach( $addresses as $address ){
-		
+
 			if( preg_match('/([\w-\.]+@([\w-]+\.)+[\w-]{2,4})/',$address,$temp) ) {
 				if ( preg_match('/(.*)\s+(([\w-\.]+@|<)).*/',$address,$temp2) )
-					$mail->AddAddress($temp[0] ,str_replace('"','',$temp2[1]) );				
+					$mail->AddAddress($temp[0] ,str_replace('"','',$temp2[1]) );
 				else
-					$mail->AddAddress($temp[0]);		
+					$mail->AddAddress($temp[0]);
 			}
 
 		}
 
 		if ($htmlmessage<>'') {     // send as HTML
 			$htmlmessage = str_replace('=3D','=',$htmlmessage);  //remove 3D's
-			$htmlformdata = str_replace('=3D','=',$htmlformdata);  //remove 3D's, 
-			$mail->IsHTML(true);        
-			$mail->Body     =  "<HTML>\n".$styles."<BODY>".stripslashes($htmlmessage).((substr(get_option('cforms'.$no.'_formdata'),1,1)=='1'&&$htmlformdata<>'')?$eol.$htmlformdata:'')."\n</BODY></HTML>\n";
-			$mail->AltBody  =  stripslashes($message).((substr(get_option('cforms'.$no.'_formdata'),0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
+			$htmlformdata = str_replace('=3D','=',$htmlformdata);  //remove 3D's,
+			$mail->IsHTML(true);
+			$mail->Body     =  "<HTML>\n".$styles."<BODY>".stripslashes($htmlmessage).
+            					( (substr($cformsSettings['form'.$no]['cforms'.$no.'_formdata'],1,1)=='1' && $htmlformdata<>'') ? $eol.$htmlformdata : '' ).
+                                "\n</BODY></HTML>\n";
+			$mail->AltBody  =  stripslashes($message).((substr($cformsSettings['form'.$no]['cforms'.$no.'_formdata'],0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
 		}
 		else
-			$mail->Body     =  stripslashes($message).((substr(get_option('cforms'.$no.'_formdata'),0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
-		
+			$mail->Body     =  stripslashes($message).((substr($cformsSettings['form'.$no]['cforms'.$no.'_formdata'],0,1)=='1'&&$formdata<>'')?$eol.$formdata:'');
+
 		// possibly add attachment with indiv. mime types
-		if ( $fileext<>'ac' && $fileext<>'' && count($_FILES['cf_uploadfile'.$no]['tmp_name']) > 0 && isset($_FILES['cf_uploadfile'.$no]) && !get_option('cforms'.$no.'_noattachments') ) {
+		if ( $fileext<>'ac' && $fileext<>'' && count($_FILES['cf_uploadfile'.$no]['tmp_name']) > 0 && isset($_FILES['cf_uploadfile'.$no]) && !$cformsSettings['form'.$no]['cforms'.$no.'_noattachments'] ) {
 
 		 		$all_mime = array("txt"=>"text/plain", "htm"=>"text/html", "html"=>"text/html", "gif"=>"image/gif", "png"=>"image/x-png",
 		 						 "jpeg"=>"image/jpeg", "jpg"=>"image/jpeg", "tif"=>"image/tiff", "bmp"=>"image/x-ms-bmp", "wav"=>"audio/x-wav",
@@ -106,19 +108,19 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 				for ( $filefield=0; $filefield < count($_FILES['cf_uploadfile'.$no][name]); $filefield++) {
 					if ( $_FILES['cf_uploadfile'.$no]['size'][$filefield] > 0 ){
 						$mime = (!$all_mime[$fileext[$filefield]])?'application/octet-stream':$all_mime[$fileext[$filefield]];
-						$mail->AddAttachment($_FILES['cf_uploadfile'.$no]['tmp_name'][$filefield], $_FILES['cf_uploadfile'.$no]['name'][$filefield],'base64',$mime); // optional name 
-					}				
-					
+						$mail->AddAttachment($_FILES['cf_uploadfile'.$no]['tmp_name'][$filefield], $_FILES['cf_uploadfile'.$no]['name'][$filefield],'base64',$mime); // optional name
+					}
+
 				}
-			
+
  		}
-		
-		$mail->Subject  = $vsubject;		
+
+		$mail->Subject  = $vsubject;
 		$sentadmin      = $mail->Send();
-		
-		if ($sentadmin) 
+
+		if ($sentadmin)
 			return true;
-		else 
+		else
 			return $mail->ErrorInfo;
 }
 ?>

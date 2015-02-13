@@ -187,7 +187,7 @@ function TinyMCE_buttonsnap_cleanup(type, content) {
 	{
 		echo '<script type="text/javascript">
 		var buttonsnap_request_uri = "' . $this->plugin_uri() . '";
-		var buttonsnap_wproot = "' . get_settings('siteurl') . '";
+		var buttonsnap_wproot = "' . get_option('siteurl') . '";
 		</script>' . "\n";
 echo <<< ENDSCRIPT
 
@@ -400,7 +400,13 @@ MORESCRIPT;
 
 	function plugin_uri($src = '')
 	{
-		return get_settings('siteurl') . '/wp-content/plugins/' . $this->basename($src);
+    	//Oliver:
+		//return get_option('siteurl') . '/wp-c ontent/plugins/' . $this->basename($src);
+        $t = defined('WP_CONTENT_URL') ? WP_CONTENT_URL . '/plugins/' . $this->basename($src) : get_option('siteurl') . '/wp-content/plugins/' . $this->basename($src);
+        $t = defined('WP_PLUGIN_URL') ? WP_PLUGIN_URL .'/'. $this->basename($src) : $t;
+        $t = defined('PLUGINDIR') ? get_option('siteurl') .'/'. PLUGINDIR . '/' . $this->basename($src) : $t;
+		return $t;
+
 	}
 
 	function include_up($filename) {
@@ -446,7 +452,13 @@ function buttonsnap_dirname($src = '') {global $buttonsnap; return dirname($butt
 function buttonsnap_register_marker($marker, $cssclass) {global $buttonsnap; return $buttonsnap->register_marker($marker, $cssclass);}
 endif;
 if (!defined('ABSPATH')) {
-  require_once($buttonsnap->include_up('wp-config.php'));
+
+	### oliver: supporting WP2.6 wp-load
+	if ( file_exists( ABSPATH . 'wp-load.php') )
+		require_once( ABSPATH . 'wp-load.php' );
+	else
+		require_once( $buttonsnap->include_up('wp-config.php') );
+
   $buttonsnap->go_solo();
 }
 else {

@@ -4,19 +4,19 @@ function cforms_addbuttons() {
 		global $wp_db_version;
 		global $cforms_root;
 
-		// Check for WordPress 2.5+ and activated RTE
+		### Check for WordPress 2.5+ and activated RTE
 		if ( $wp_db_version >= 6846 && 'true' == get_user_option('rich_editing') ) {
 				add_filter( 'mce_external_plugins', 'cforms_plugin');
 				add_filter( 'mce_buttons', 'cforms_button');
 		}
-		// Check for WordPress 2.1+ and activated RTE
+		### Check for WordPress 2.1+ and activated RTE
 		elseif ( 3664 <= $wp_db_version && 'true' == get_user_option('rich_editing') ) {
 				add_filter("mce_plugins", "cforms_plugin");
 				add_filter('mce_buttons', 'cforms_button');
 				add_action('tinymce_before_init','cforms_button_script');
 		}
 
-		if ( class_exists('buttonsnap') ) {				
+		if ( class_exists('buttonsnap') ) {
 				add_action('marker_css','cforms_css');
 				buttonsnap_separator();
 				buttonsnap_register_marker('cforms','cformscss');
@@ -25,22 +25,22 @@ function cforms_addbuttons() {
 
 }
 
-// used to insert button in wordpress 2.1x editor
+### used to insert button in wordpress 2.1x editor
 function cforms_css() {
 	global $cforms_root;
 	echo ".cformscss{ background: #F0F0EE url(".$cforms_root."/images/cfii_code_ed.jpg) no-repeat top right; overflow:hidden; padding:0; width:400px; }";
 }
 
-// used to insert button in wordpress 2.1x & 2.5x editor
+### used to insert button in wordpress 2.1x & 2.5x editor
 function cforms_button($buttons) {
 		array_push($buttons, "separator", "cforms");
 		return $buttons;
 }
 
-// Tell TinyMCE that there is a plugin (wp2.1)
+### Tell TinyMCE that there is a plugin (wp2.1)
 function cforms_plugin($plugins) {
 	global $cforms_root,$wp_db_version;
-	
+
 	if ( $wp_db_version >= 6846 )
 		$plugins['cforms'] = $cforms_root.'/js/editor_plugin25.js';
 	else
@@ -49,13 +49,13 @@ function cforms_plugin($plugins) {
 	return $plugins;
 }
 
-// Load the TinyMCE plugin : editor_plugin.js (wp2.1)
+### Load the TinyMCE plugin : editor_plugin.js (wp2.1)
 function cforms_button_script() {
 
 		global $cforms_root,$wp_db_version;
 		$pluginURL = $cforms_root .'/js/';
 
-		$fns = getAllformNames();			
+		$fns = getAllformNames();
 
 		echo 'var placeholder="'.__('placeholder for:','cforms').'";';
 		echo 'var formnames=new Array('.$fns.');';
@@ -66,27 +66,28 @@ function cforms_button_script() {
 }
 
 function getAllformNames() {
+		global $cformsSettings;
 		$fns = '';
-		$forms = get_option('cforms_formcount');	
+		$forms = $cformsSettings['global']['cforms_formcount'];
 		for ($i=0;$i<$forms;$i++) {
 			$no = ($i==0)?'':($i+1);
-			$fns .= '"'.get_option('cforms'.$no.'_fname').'",';
+			$fns .= '"'.$cformsSettings['form'.$no]['cforms'.$no.'_fname'].'",';
 		}
 		return substr($fns,0,-1);
 }
 
-// Load the Script for the Button(wp2.1)
+### Load the Script for the Button(wp2.1)
 function insert_cforms_script() {
-		global $cforms_root, $wp_db_version;
-		
+		global $cforms_root, $wp_db_version, $cformsSettings;
+
 		$options = '';
-		$forms = get_option('cforms_formcount');	
+        $forms = $cformsSettings['global']['cforms_formcount'];
 		for ($i=0;$i<$forms;$i++) {
 			$no = ($i==0)?'':($i+1);
-			$options .= '<option value=\"'.$no.'\">'.get_option('cforms'.$no.'_fname').'</option>';
+			$options .= '<option value=\"'.sanitize_title_with_dashes($cformsSettings['form'.$no]['cforms'.$no.'_fname']).'\">'.$cformsSettings['form'.$no]['cforms'.$no.'_fname'].'</option>';
 		}
 
-		$fns = getAllformNames();			
+		$fns = getAllformNames();
 		?>
 <style>
 #cformsins{
@@ -112,7 +113,7 @@ function insert_cforms_script() {
 
 #cfselect {
 	font-size:12px;
-	width:210px;	
+	width:210px;
 }
 #cancel,
 #insert{
@@ -126,22 +127,21 @@ function insert_cforms_script() {
 
 	var placeholder = "<?php _e('placeholder for:','cforms') ?>";
 	var formnames = new Array(<?php echo $fns; ?>);
-	var purl = globalPURL+'/js/';		
+	var purl = globalPURL+'/js/';
 
 	function closeInsert(){
 		var el = document.getElementById("quicktags");
 		el.removeChild(document.getElementById("cformsins"));
-	}							
+	}
 	function insertSomething(){
-		buttonsnap_settext('<!--cforms'+document.getElementById("cfselect").value+'-->');
-		//edInsertContent(edCanvas, '<!--cforms'+document.getElementById("cfselect").value+'-->');
+		buttonsnap_settext('<!--cforms name="'+document.getElementById("cfselect").value+'"-->');
 		closeInsert();
-	}							
+	}
 	function cforms_buttonscript() {
 			if ( document.getElementById("cformsins") ) {
 				return closeInsert();
 			}
-			
+
 			function edInsertContent(myField, myValue) {
 				//IE support
 				if (document.selection) {
@@ -165,31 +165,39 @@ function insert_cforms_script() {
 					myField.focus();
 				}
 			}
-	
-		var rp = document.createElement("div"); 
+
+		var rp = document.createElement("div");
 		var el = document.getElementById("quicktags");
-	
-		rp.setAttribute("id","cformsins");	
-	
+
+		rp.setAttribute("id","cformsins");
+
 		rp.innerHTML =	"<form onSubmit=\"insertSomething();\" action=\"#\"><label for=\"nodename\"><?php _e('Your forms:','cforms')?></label>"+
 				"<select id=\"cfselect\" name=\"nodename\"/><?php echo $options ?></select>"+
 				"<input type=\"button\" id=\"insert\" name=\"insert\" value=\"<?php _e('Insert','cforms') ?>\" onclick=\"javascript:insertSomething()\" />"+
 				"<input type=\"button\" id=\"cancel\" name=\"cancel\" value=\"<?php _e('Cancel','cforms') ?>\" onclick=\"javascript:closeInsert()\" />"+
 				"</form>";
-	
+
 		el.appendChild(rp);
-		
+
 	}
 </script>
 <?php
 		return;
 }
-//
-// only insert buttons if enabled!
-//
-if(get_option('cforms_show_quicktag') == true) {
-		add_action('init', 'cforms_addbuttons');
+
+###
+### only insert buttons if enabled!
+###
+if($cformsSettings['global']['cforms_show_quicktag'] == true) {
+
+	add_action('init', 'cforms_addbuttons');
+
+	if( !$cformsSettings['global']['cforms_show_quicktag_js'] ) {
 		add_action('edit_page_form', 'insert_cforms_script');
 		add_action('edit_form_advanced', 'insert_cforms_script');
+	}else
+		add_action('admin_head', 'insert_cforms_script');
+
+
 }
 ?>

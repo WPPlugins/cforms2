@@ -6,30 +6,31 @@ please see cforms.php for more information
 
 load_plugin_textdomain('cforms');
 
-$plugindir   = dirname(plugin_basename(__FILE__));
-$cforms_root = get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
-
 ### db settings
+global $wpdb;
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
-		
+
 ### Check Whether User Can Manage Database
-if(!current_user_can('manage_cforms') && !current_user_can('track_cforms')) {
+if(!current_user_can('track_cforms'))
 	die(__('Access Denied','cforms'));
-}
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+$plugindir   = $cformsSettings['global']['plugindir'];
 
-// if all data has been erased quit
-if ( get_option('cforms_formcount') == '' ){
-	?>
-	<div class="wrap">
-	<h2><?php _e('All cforms data has been erased!', 'cforms') ?></h2>
-	<p><?php _e('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms') ?></p>
-	</div>
-	<?php
+$cforms_root = $cformsSettings['global']['cforms_root'];
+
+### check if pre-9.0 update needs to be made
+if( $cformsSettings['global']['update'] )
+	require_once (dirname(__FILE__) . '/update-pre-9.php');
+
+### if all data has been erased quit
+if ( check_erased() )
 	return;
-}
 
+### check for abspath.php
+abspath_check();
 
 ?>
 <div class="wrap"><a id="top"></a>
@@ -37,7 +38,7 @@ if ( get_option('cforms_formcount') == '' ){
 
 	<p><?php _e('All your recorded form submissions are listed below. View individual entries or a whole bunch and download as XML, TAB or CSV formatted file. Attachments can be accessed in the details section (<strong>View records</strong>). When deleting entries, associated attachments will be removed, too! ', 'cforms') ?></p>
 
-	<p class="ex" style="margin-bottom:30px;"><?php _e('Details section: Fields with a grey background can be clicked on and edited!', 'cforms') ?></p>
+	<p class="ex" style="margin-bottom:30px;"><?php _e('If you want to select <strong>ALL</strong> entries, e.g. for download, simply don\'t select any particular row. When <strong>viewing records</strong>: Fields with a <em>grey background</em> can be clicked on and edited!', 'cforms') ?></p>
 
 	<div id="ctrlmessage"></div>
 	<div class="bborderx"><table id="flex1" style="display:none"></table></div>
@@ -97,7 +98,7 @@ function insert_cfmodal_tracking(){
 	<div class="jqmWindow" id="cf_delete_dialog">
 		<div class="cf_ed_header jqDrag"><?php _e('Please Confirm','cforms'); ?></div>
 		<div class="cf_ed_main">
-			<form name="installpreset" method="POST">		
+			<form name="installpreset" method="POST">
 				<div id="cf_target" style="text-align:center;font-weight:bold;margin:10px 0 0 0;"><?php _e('Are you sure you want to delete the record(s)?','cforms'); ?></div>
 				<div class="controls"><a href="#" id="okDelete" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_ok.gif" alt="<?php _e('Install', 'cforms') ?>" title="<?php _e('OK', 'cforms') ?>"/></a><a href="#" class="jqmClose"><img src="<?php echo $cforms_root; ?>/images/dialog_cancel.gif" alt="<?php _e('Cancel', 'cforms') ?>" title="<?php _e('Cancel', 'cforms') ?>"/></a></div>
 			</form>
@@ -106,7 +107,7 @@ function insert_cfmodal_tracking(){
 	<div class="jqmWindow" id="cf_dl_dialog">
 		<div class="cf_ed_header jqDrag"><?php _e('Please Confirm','cforms'); ?></div>
 		<div class="cf_ed_main">
-			<form name="installpreset" method="POST">		
+			<form name="installpreset" method="POST">
 				<div id="cf_target" style="text-align:center;font-weight:bold;margin:10px 0 0 0;">
 					<select id="pickDLformat" name="format">
 					<option value="xml">&nbsp;&nbsp;&nbsp;XML&nbsp;&nbsp;&nbsp;</option>
@@ -123,4 +124,3 @@ function insert_cfmodal_tracking(){
 <?php
 }
 ?>
-

@@ -5,7 +5,7 @@
 .wrap li,
 .wrap td,
 .wrap p		{ font-family: sans-serif;  }
-.wrap h2	{ font: bold 34px monospace, serif!important; line-height:5px!important; }
+.wrap h2	{  }
 
 .backup		{ clear:right; background:#F7F8FD; border:1px solid #EEEEEE; padding:6px 0; margin:12px auto 20px; text-align:center; width:810px; }
 
@@ -21,11 +21,12 @@ h3			{ margin-top:10px; }
 h4			{ background: #bbb; color:#fff; padding:5px 0 5px 5px; font-size:18px; margin:20px 30px; }
 .h4ff		{ float:left; padding-right:20px; font-family:arial; font-size:9px; line-height:12px; font-weight:normal; }
 
-abbr, 
+abbr,
 span.abbr	{ border-bottom: 1px dashed #000080; cursor: help; }
 
 .tabletxt 	{ padding-top:5px; }
 .ex			{ background: url(images/attn.gif) no-repeat; padding: 2px 35px 10px 41px; }
+.exMsg		{ background: url(images/attn_config.gif) no-repeat; padding:2px 35px 10px 26px; display:block; }
 
 code		{ background:#D8FFCC; }
 .hidden 	{ display:none!important; }
@@ -48,7 +49,7 @@ table.dateinfo th { font-size:10px; font-weight:bold; background:white; }
 a.helptop 	{ font-size:8px; float:right; margin:3px 10px 0 0; color:#2583AD!important; text-decoration:none; border-bottom:1px solid #2583AD;}
 h4 a.helptop { color:#fff!important; border-bottom:1px solid #fff; }
 
-.cflegend a.helptop, 
+.cflegend a.helptop,
 h3 a.helptop { color:#2583AD!important; border-bottom:1px solid #2583AD; margin:10px 10px 0 0; }
 
 .helpimg 	{ float:right; border:1px solid #e0e0e0; margin-left:20px; margin-right:30px; }
@@ -65,7 +66,7 @@ h3 a.helptop { color:#2583AD!important; border-bottom:1px solid #2583AD; margin:
 .hf tr			{ vertical-align:middle; }
 .bleft			{ width:80px; background:#DFE8FF; padding-right:5px; font-size:10px; font-weight:bold; text-align:right; border-style:solid; border-color:white; }
 .bright			{ padding:3px 3px 3px 15px; background:#DFE8FF; padding-left:15px; border-style:solid; border-color:white;}
-.ball			{ padding:3px 10px; background:#F2DFFF; border-style:solid; border-color:white; } 
+.ball			{ padding:3px 10px; background:#F2DFFF; border-style:solid; border-color:white; }
 
 pre code,
 .hf code		{ font-size:11px; background:none!important; }
@@ -83,23 +84,26 @@ Options Page: Styling
 Options Page: Tracking
 *****************************************************************/
 /* show form entry */
-.editable			{ background:#f0f0f0; }
-.jQeditField textarea { padding:2px 2px; border:0; font-size:11px; font-family:tahoma,arial; display:block; float:left; margin:0; }
-.jQeditField .divimg { padding:2px 4px 2px 0px; float:left; background:white; height:60px; margin:0; }
+.editable			{ background:#BACFD9; cursor: text;}
+.jQeditField textarea { padding:1%; border:0; font-size:11px; font-family:tahoma,arial; display:block; float:left; margin:0; }
+.jQeditField .divimg { padding:1%; float:left; background:white; height:60px; margin:0; width:11%; text-align:right; }
 #ctrlmessage		{ background:#E4F2FD; color:#2583AD; margin:2px auto 15px; padding:10px 10px; text-align:center; width:660px; display:none; }
-.showform			{ width:680px; margin:30px auto 5px; padding:0; padding-bottom:5px; border-bottom:2px solid #999999; font-variant:small-caps; background:#F5FAFA; display:block; }
-.dataheader			{ width:660px; padding:3px 10px; background:#E4F2FD; margin-bottom:5px; }
+.showform			{ width:90%; margin:30px 5% 5px; padding:0; padding-bottom:10px; border-bottom:2px solid #4F4F4F; font-variant:small-caps; background:#FBFAF7; display:block; color:#4F4F4F;}
+.dataheader			{ width:auto; padding:3px 10px; background:#4F4F4F; margin-bottom:5px; color:#B0B0B0;}
 .dataheader a,
 .dataheader span	{ display:block; float:left; }
 .dataheader span.b	{ font-size:14px; font-weight:bold; margin-left:30px; }
-.dataheader span.e	{ font-style:normal; font-size:10px; color:#888888; margin-left:20px; padding-top:3px; }
-.showformfield		{ width:680px; margin:0; font-size:11px; }
-.showformfield .R	{ float:left; width:370px; margin:1px 0pt; padding:0 2px;}
-.showformfield .L	{ float:left; width:270px; margin:1px 0pt; padding:0 2px;}
+.dataheader span.e	{ font-style:normal; font-size:10px; margin-left:20px; padding-top:3px; }
+.showformfield		{ width:auto; margin:0; font-size:11px; }
+.showformfield .R	{ float:left; width:55%; margin:1px 0pt; padding:0 2px;}
+.showformfield .L	{ float:left; width:35%; margin:1px 0pt; padding:0 2px;}
 .showformfield .L	{ text-align:right; padding-right:20px; }
 
-a.xdatabutton 		{ background: url( images/x.gif ) no-repeat 0 0; font-size:1px; height:15px; width:15px; overflow:hidden; margin-top:1px; float:right;}
-a.xdatabutton:hover { background-position:0 -15px!important; }
+a.cdatabutton,
+a.xdatabutton 		{ background: url( images/trash.gif ) no-repeat 0 0; font-size:1px; height:19px; width:19px; overflow:hidden; margin-top:0px; float:right;}
+a.cdatabutton:hover,
+a.xdatabutton:hover { background-position:0 -19px!important; }
+a.cdatabutton 		{ background: url( images/close.gif ) no-repeat 0 0; margin-right:5px; }
 
 .tfieldset			{ font-size:16px; font-variant:small-caps; font-weight:bold; margin:5px 0 2px 0; }
 
@@ -118,6 +122,7 @@ info & infobuttons
 *****************************************************************/
 .infobutton			{ clear:both; display:none; border:0; }
 .infotxt			{ clear:both; width:50%; margin:22px auto; text-align:justify; font-size:0.9em; }
+.optionsboxR .infotxt { margin:22px 0; width:90%; }
 /****************************************************************
 FORM NAME etc
 *****************************************************************/
@@ -161,6 +166,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cformsdata 		{ }
 .areadesc			{ margin:5px 0 0 0; }
 
+.optionsboxSEP		{ height:2px; background:#f1f3f5; clear:both; margin:12px 5%; }
 .optionsbox 		{ clear:both; margin:1px auto; width:850px; font-size:11px; overflow:hidden; }
 .optionsboxL		{ float:left; text-align:right; width:166px; margin-right:10px; padding-top:3px; }
 .optionsboxR	 	{ float:left; width:550px; position:relative; }
@@ -170,6 +176,7 @@ input.formupd		{ margin:13px 0 0 4px; }
 .optionsbox textarea	{ font-size:11px; padding:2px 3px 3px 3px; border:1px solid #ececec; }
 .optionsbox input 		{ width:320px; }
 .optionsbox input.cap	{ width:6em; margin-right:10px; }
+.optionsbox input#cforms_rsskeysnew	{ width:auto; padding-left:1em; padding-right:1em; }
 
 .optionsboxRxl 		{ float:left; width:650px; position:relative; }
 .optionsboxRxl pre  { margin-top:0; width:440px; background:#F7F8FD; }
@@ -220,7 +227,14 @@ input.formupd		{ margin:13px 0 0 4px; }
 #cforms_errorLI,
 #cforms_errorINS,
 #cforms_jump,
-#cforms_smtp_onoff		{ width:16px; margin-top:4px; background:none; border:none; }
+#cforms_smtp_onoff,
+#cforms_cap_i,
+#cforms_cap_fo,
+#cforms_cap_foqa,
+#cforms_show_quicktag_js,
+#cforms_rss,
+#cforms_dontclear,
+#cforms_commentXnote		{ width:16px; margin-top:4px; background:none; border:none; }
 
 * html #cforms_popup1,
 * html #cforms_popup2,
@@ -253,7 +267,14 @@ input.formupd		{ margin:13px 0 0 4px; }
 * html #cforms_errorLI,
 * html #cforms_errorINS,
 * html #cforms_jump,
-* html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
+* html #cforms_smtp_onoff,
+* html #cforms_cap_i,
+* html #cforms_cap_fo,
+* html #cforms_cap_foqa,
+* html #cforms_show_quicktag_js,
+* html #cforms_rss,
+* html #cforms_dontclear,
+* html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 *+html #cforms_popup1,
 *+html #cforms_popup2,
@@ -286,7 +307,14 @@ input.formupd		{ margin:13px 0 0 4px; }
 *+html #cforms_errorLI,
 *+html #cforms_errorINS,
 *+html #cforms_jump,
-*+html #cforms_smtp_onoff 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
+*+html #cforms_smtp_onoff,
+*+html #cforms_cap_i,
+*+html #cforms_cap_fo,
+*+html #cforms_cap_foqa,
+*+html #cforms_show_quicktag_js,
+*+html #cforms_rss,
+*+html #cforms_dontclear,
+*+html #cforms_commentXnote 		{ margin-top:0; border:0; background:none; position:relative; top:2px; }
 
 #cforms_smtp_port	{ width:3em; }
 
@@ -331,7 +359,7 @@ resize
 #r4 div			{ width:428px; }
 
 div#rh15		{ width:730px; margin:0; }
-	
+
 .rbox div {
 	background:#E7423A url(images/handle.gif) no-repeat top center;
 	background-position:center;
@@ -358,7 +386,7 @@ BUTTONS
 	height:25px;
 	font-weight:bold;
 	font-size:9px;
-	padding-top:2px; 
+	padding-top:2px;
 	overflow:visible;
 }
 * html .allbuttons	{ padding:2px 5px 0; }
@@ -458,6 +486,8 @@ li.field8th 		{ padding-top:4px; line-height:18px; font-size:9px; margin-left:11
 input.altx:active,
 input.xbutton:active	{ background-position:0 -15px!important; }
 
+option.disabled 		{ color:#999; }
+
 .chkno,
 .fieldisreq,
 .fieldisemail,
@@ -469,14 +499,13 @@ input.xbutton:active	{ background-position:0 -15px!important; }
 
 .wrench 		{ margin:5px 4px 0 1px; }
 
-.showform,
 .alternate,
-.rowalt,	
+.rowalt,
 .rowalt .fieldisreq,
 .rowalt .fieldisemail,
 .rowalt .fielddisabled,
 .rowalt .fieldreadonly,
-.rowalt .fieldclear		{ background-color:#f5fafa; }
+.rowalt .fieldclear		{ background-color:#F5FAFA; }
 
 * html .fieldisreq,
 * html .fieldisemail,
@@ -492,9 +521,9 @@ input.xbutton:active	{ background-position:0 -15px!important; }
 *+html .fieldclear 	{ top:1px; }
 *+html .chkno		{ top:5px; margin:0 19px; }
 
-.itemContent input, 
+.itemContent input,
 .itemContent select { vertical-align:top; }
- 
+
 #dragHelper{
 	background:#fce0cf!important;
 }
@@ -525,7 +554,7 @@ input.xbutton:active	{ background-position:0 -15px!important; }
 	font-size: 10px;
 	background: url(images/move.gif) no-repeat top right;
 	vertical-align:top;
-	position:relative; top:2px; 
+	position:relative; top:2px;
 }
 .sortHelper{
 	border: 2px dashed #666;
@@ -544,17 +573,17 @@ input.xbutton:active	{ background-position:0 -15px!important; }
 
 .jqmWindow {
     display: none;
-    position: fixed; 
+    position: fixed;
 	top: 25%; left: 50%;
     margin-left: -300px; width: 600px;
-    
+
     background: #FFF url(images/cf_edit_bg.jpg) no-repeat right 20px; color: #333; border: 3px solid #E7423A;
 }
 
 .jqmOverlay { background-color: #000; }
 div.jqDrag {cursor: move;}
 
-* html iframe.jqm {position:absolute;top:0;left:0;z-index:-1; width: expression(this.parentNode.offsetWidth+'px'); height: expression(this.parentNode.offsetHeight+'px'); } 
+* html iframe.jqm {position:absolute;top:0;left:0;z-index:-1; width: expression(this.parentNode.offsetWidth+'px'); height: expression(this.parentNode.offsetHeight+'px'); }
 * html .jqmWindow { position: absolute; top: expression((document.documentElement.scrollTop || document.body.scrollTop) + Math.round(25 * (document.documentElement.offsetHeight || document.body.clientHeight) / 100) + 'px'); }
 
 .jqmWindow .cf_ed_header { margin:0; text-align:center; background:#E7423A url(images/handle_top.gif) no-repeat top right; color:white; font:bold 11px Verdana; letter-spacing:2px; padding:3px;}
@@ -568,6 +597,10 @@ div.jqDrag {cursor: move;}
 .jqmWindow input { background:#fde0ce; width:568px; border:1px solid #6a2300; font-size:11px; margin-left:0;}
 * html .jqmWindow input { width:565px; }
 *+html .jqmWindow input { width:565px; }
+
+.jqmWindow input.chkBox { width:16px; }
+
+
 .jqmWindow input:focus { background:#fff2ec; }
 .jqmWindow label { font-size:10px; margin-top:5px; display:block; }
 
@@ -575,12 +608,19 @@ div.jqDrag {cursor: move;}
 
 .jqmWindow .cf_edit_groups_header span,
 .jqmWindow #cf_edit_groups input { font-size:10px; display:block; width:222px; float:left; margin-right:5px; }
-.jqmWindow .cf_edit_groups_header span {width:231px;}
+.jqmWindow #cf_edit_groups input.inpOpt { width:198px; }
 
-.jqmWindow .cf_edit_groups_header span.cf_br { width: 60px; }
+.jqmWindow #cf_edit_groups input.cf_chked { width: 16px; margin-top:4px; margin-left:3px; }
+.jqmWindow #cf_edit_groups input.cf_br { width: 16px; margin-top:4px; margin-left:3px; }
 
-.jqmWindow #cf_edit_groups input.cf_br { width: 22px; margin-top:4px; }
+.jqmWindow .cf_edit_groups_header span.cf_option {width:231px;}
+.jqmWindow .cf_edit_groups_header span.cf_optVal {width:210px;}
+.jqmWindow .cf_edit_groups_header span.cf_chked {width:16px; height:16px; background:url(images/dlg_checked.gif) no-repeat; cursor: help; }
+.jqmWindow .cf_edit_groups_header span.cf_br {width:16px; height:16px; background:url(images/dlg_return.gif) no-repeat; cursor: help; }
+
+* html .jqmWindow .cf_edit_groups_header input.cf_chked,
 * html .jqmWindow #cf_edit_groups input.cf_br { margin:1px 0 0 2px; }
+*+html .jqmWindow .cf_edit_groups_header input.cf_chked,
 *+html .jqmWindow #cf_edit_groups input.cf_br { margin:1px 0 0 2px; }
 
 .jqmWindow #cf_edit_groups .cf_edit_group_new { clear:left; height:24px; }

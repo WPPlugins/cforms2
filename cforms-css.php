@@ -1,32 +1,37 @@
 <?php
 
-/*
-please see cforms.php for more information
-*/
+###
+### please see cforms.php for more information
+###
 
 load_plugin_textdomain('cforms');
-
-$plugindir		= dirname(plugin_basename(__FILE__));
-$fullplugindir	= ABSPATH . 'wp-content/plugins/' . $plugindir;
-$cforms_root	= get_settings('siteurl') . '/wp-content/plugins/'.$plugindir;
 
 ### db settings
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+
+$cformsSettings = get_option('cforms_settings');
+$plugindir   = $cformsSettings['global']['plugindir'];
+$s = $cformsSettings['global']['cforms_IIS'];
+
 ### CSS styles
-$style		= get_option('cforms_css');           
-$stylefile	= $fullplugindir.'/styling/'.$style;
+$style		= $cformsSettings['global']['cforms_css'];
+$stylefile	= $cformsSettings['global']['cforms_root_dir']."{$s}styling{$s}".$style;
+
+### check if pre-9.0 update needs to be made
+if( $cformsSettings['global']['update'] )
+	require_once (dirname(__FILE__) . '/update-pre-9.php');
 
 ### Check Whether User Can Manage Database
 if(!current_user_can('manage_cforms')) {
 	die(__('Access Denied','cforms'));
 }
 
-
-
-// if all data has been erased quit
-if ( get_option('cforms_formcount') == '' ){
+### if all data has been erased quit
+if ( $cformsSettings['global']['cforms_formcount'] == '' ){
 	?>
 	<div class="wrap">
 	<h2><?php _e('All cforms data has been erased!', 'cforms') ?></h2>
@@ -41,13 +46,16 @@ if ( get_option('cforms_formcount') == '' ){
 //
 
 if(isset($_POST['label-ids'])){
-	update_option( 'cforms_labelID', get_option('cforms_labelID')?'0':'1' );
+	$cformsSettings['global']['cforms_labelID'] = $cformsSettings['global']['cforms_labelID']?'0':'1';
+	update_option('cforms_settings',$cformsSettings);
 }
 else if(isset($_POST['li-ids'])){
-	update_option( 'cforms_liID', get_option('cforms_liID')?'0':'1' );
+	$cformsSettings['global']['cforms_liID'] = $cformsSettings['global']['cforms_liID']?'0':'1';
+	update_option('cforms_settings',$cformsSettings);
 }
 else if(isset($_POST['no-css'])){
-	update_option( 'cforms_no_css', get_option('cforms_no_css')?'0':'1' );
+	$cformsSettings['global']['cforms_no_css'] = $cformsSettings['global']['cforms_no_css']?'0':'1';
+	update_option('cforms_settings',$cformsSettings);
 }
 
 //
@@ -57,13 +65,13 @@ else if(isset($_POST['no-css'])){
 if(!empty($_POST['save_css'])){
 
 	    $newcss = stripslashes($_POST['csseditor']);
-		   	
+
 		if(is_writeable($stylefile)) {
 
 		    $f = fopen($stylefile, 'w+');
 		    fwrite($f, $newcss);
 			fclose($f);
-		
+
 		    echo ' <div id="message" class="updated fade"><p><strong>'. __('The stylesheet has been updated.', 'cforms') .'</strong></p></div>'."\n";
 
 		} else
@@ -72,17 +80,17 @@ if(!empty($_POST['save_css'])){
 
 } else if ( !empty($_POST['chg_css']) ){
 
-		    update_option('cforms_css', $_POST['style']);
-			$style = get_option('cforms_css');           
-			$stylefile	= $fullplugindir.'/styling/'.$style;
+			$cformsSettings['global']['cforms_css'] = $_POST['style'];
+            update_option('cforms_settings',$cformsSettings);
+
+			$style = $cformsSettings['global']['cforms_css'];
+			$stylefile	= $cformsSettings['global']['cforms_root_dir']."{$s}styling{$s}".$style;
 		    echo ' <div id="message" class="updated fade"><p><strong>'. __('New theme selected.', 'cforms') .'</strong></p></div>'."\n";
-} 
-		
+}
 
 
-//
-// Pick new CSS
-//
+### check for abspath.php
+abspath_check();
 
 ?>
 
@@ -99,45 +107,65 @@ if(!empty($_POST['save_css'])){
 
 				<table>
 				<tr valign="top">
-				
+
 					<td>
 						<table>
 							<tr valign="middle">
 								<td width="300" align="right" style="font-size:10px;"><?php _e('Please choose a theme file <br />to style your forms' , 'cforms') ?></td>
-								<td align="center">				
+								<td align="center">
 									<?php // include all css files
-										$d   = $fullplugindir.'/styling';
-						
+										$d   = $cformsSettings['global']['cforms_root_dir']."{$s}styling";
+										$dCustom = $cformsSettings['global']['cforms_root_dir']."{$s}..{$s}cforms-custom";
+
 										$exists = file_exists($d);
 										if ( $exists == false )
 											echo '<p><strong>' . __('Please make sure that the <code>/styling</code> folder exists in the cforms plugin directory!', 'cforms') . '</strong></p>';
-						
+
 										else {
 											?>
 											<select style="cursor:pointer;" name="style"><?php
-							
+
+
+												if (file_exists($dCustom)){
+													echo '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** '.__('custom css files','cforms').' ***&nbsp;&nbsp;</option>';
+
+													### customer CSS files
+													$allcustomCSS = array();
+													$dir = opendir($dCustom);
+													while ( $dir && ($f = readdir($dir)) ) {
+														if( eregi("\.css$",$f) ){
+															array_push($allcustomCSS, $f);
+														}
+													}
+													sort($allcustomCSS);
+													foreach ( $allcustomCSS as $f ) {
+														if( strpos($style,$f)!==false )
+														    	echo '<option style="background:#fbd0d3" selected="selected" value="../../cforms-custom/'.$f.'">'.$f.'</option>'."\n";
+														else
+																echo '<option value="../../cforms-custom/'.$f.'">'.$f.'</option>';
+													}
+
+													echo '<option disabled="disabled" style="background:#e4e4e4">&nbsp;&nbsp;*** '.__('cform css files','cforms').' ***&nbsp;&nbsp;</option>';
+												}
+
+												### core CSS files
 												$allCSS = array();
 												$dir = opendir($d);
 												while ( $dir && ($f = readdir($dir)) ) {
-												
 													if( eregi("\.css$",$f) && !eregi("calendar\.css$",$f) ){
 														array_push($allCSS, $f);
 													}
-
 												}
-
 												sort($allCSS);
 												foreach ( $allCSS as $f ) {
-												
 													if( $f==$style )
-													    	echo '<option selected="selected">'.$f.'</option>'."\n";
+													    	echo '<option style="background:#fbd0d3" selected="selected" value="'.$f.'">'.$f.'</option>'."\n";
 													else
-															echo '<option>'.$f.'</option>';																		
+															echo '<option value="'.$f.'">'.$f.'</option>';
 												}
-												
-												
+
 											?></select>
-									<?php } ?>																				
+									<?php } ?>
 								</td>
 								<td>
 									<input type="submit" name="chg_css" class="allbuttons stylebutton" value="<?php _e('Select Style &raquo;', 'cforms'); ?>"/>
@@ -147,40 +175,40 @@ if(!empty($_POST['save_css'])){
 								<td colspan="3">
 									<p class="ex"><?php _e('For comprehensive customization support you may choose to turn on <strong>label &amp; list element ID\'s</strong>. This way each input field &amp; label can be specifically addressed via CSS styles.', 'cforms') ?> </p>
 
-									<input type="submit" name="label-ids" id="label-ids" class="allbuttons" value="<?php if ( get_option('cforms_labelID')=='' || get_option('cforms_labelID')=='0' ) _e('Activate Label IDs', 'cforms'); else  _e('Deactivate Label IDs', 'cforms'); ?>" />
-									<?php if ( get_option('cforms_labelID')=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
+									<input type="submit" name="label-ids" id="label-ids" class="allbuttons" value="<?php if ( $cformsSettings['global']['cforms_labelID']=='' || $cformsSettings['global']['cforms_labelID']=='0' ) _e('Activate Label IDs', 'cforms'); else  _e('Deactivate Label IDs', 'cforms'); ?>" />
+									<?php if ( $cformsSettings['global']['cforms_labelID']=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
 									<br />
-									<input type="submit" name="li-ids" id="li-ids" class="allbuttons" value="<?php if ( get_option('cforms_liID')=='' || get_option('cforms_liID')=='0' ) _e('Activate List Element IDs', 'cforms'); else  _e('Deactivate List Element IDs', 'cforms'); ?>" />
-									<?php if ( get_option('cforms_liID')=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
+									<input type="submit" name="li-ids" id="li-ids" class="allbuttons" value="<?php if ( $cformsSettings['global']['cforms_liID']=='' || $cformsSettings['global']['cforms_liID']=='0' ) _e('Activate List Element IDs', 'cforms'); else  _e('Deactivate List Element IDs', 'cforms'); ?>" />
+									<?php if ( $cformsSettings['global']['cforms_liID']=='1' ) echo __('Currently turned on ', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
 									<br />
 									<br />
-									<input type="submit" name="no-css" id="no-css" class="allbuttons deleteall" style="height:30px" value="<?php if ( get_option('cforms_no_css')=='' || get_option('cforms_no_css')=='0' ) _e('Deactivate CSS styling altogether!', 'cforms'); else  _e('Reactivate CSS styling!', 'cforms'); ?>" />
-									<?php if ( get_option('cforms_no_css')=='1' ) echo __('Theme is disabled', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
+									<input type="submit" name="no-css" id="no-css" class="allbuttons deleteall" style="height:30px" value="<?php if ( $cformsSettings['global']['cforms_no_css']=='' || $cformsSettings['global']['cforms_no_css']=='0' ) _e('Deactivate CSS styling altogether!', 'cforms'); else  _e('Reactivate CSS styling!', 'cforms'); ?>" />
+									<?php if ( $cformsSettings['global']['cforms_no_css']=='1' ) echo __('Theme is disabled', 'cforms') . '<img class="turnedon" src="' . $cforms_root.'/images/ok.gif" alt=""/>'; ?>
 
 								</td>
 							</tr>
 							<tr>
-								<td colspan="3">							
+								<td colspan="3">
 										<p><?php echo sprintf(__('You might also want to study the <a href="%s">PDF guide on cforms CSS & a web screencast</a> I put together to give you a head start.', 'cforms'),'http://www.deliciousdays.com/cforms-forum?forum=1&amp;topic=428&amp;page=1'); ?></p>
 								</td>
 							</tr>
 
 						</table>
 					</td>
-					
-					<td>					
+
+					<td>
 						<?php if ( $exists ) {
 
 								$existsjpg = file_exists($d.'/'.$style.'.jpg');
 								if ( $existsjpg )
 									echo __('PREVIEW:', 'cforms').'<br /><img height="228px" width="300px" src="' . $cforms_root.'/styling/'.$style.'.jpg' . '" alt="' . __('Theme Preview', 'cforms') . '" title="' . __('Theme Preview', 'cforms').': ' . $style .'"/>';
-					
+
 						}?>
 					</td>
-					
+
 				</tr>
 				</table>
-				
+
 			</fieldset>
 
 	 </form>
@@ -190,14 +218,14 @@ if(!empty($_POST['save_css'])){
 //
 ?>
 	<form id="editcss" method="post" action="" name="editcss">
-	
+
 			 <fieldset class="cformsoptions">
 				<p class="cflegend" style="margin-top:10px;"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="save_css" class="allbuttons updbutton" value="<?php _e('Update Changes &raquo;', 'cforms'); ?>"/><?php _e('Basic CSS editor. Current style file: ', 'cforms'); echo '<span style="color:#D54E21;">'.$style.'</span>' ?></p>
 
 				<p><?php _e('Use this simple editor to further tailor your forms\' style to meet your requirements. Currently you\'re editing: ', 'cforms'); echo '<span style="color:#D54E21;">'.$style.'</span>' ?></p>
 
-			    <textarea rows="20" cols="118" id="stylebox" name="csseditor"><?php 
-					     
+			    <textarea rows="20" cols="118" id="stylebox" name="csseditor"><?php
+
 					if( is_file($stylefile) && filesize($stylefile) > 0) {
 
 						$f = "";
@@ -206,12 +234,12 @@ if(!empty($_POST['save_css'])){
 						echo $file;
 						fclose($f);
 
-					} else 
+					} else
 					    echo __('Sorry. The file you are looking for doesn\'t exist.', 'cforms');
 
 				?></textarea>
-								
+
 		  </fieldset>
 	</form>
 
-</div> 
+</div>

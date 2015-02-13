@@ -1,8 +1,16 @@
 <?php
+### supporting WP2.6 wp-load & custom wp-content / plugin dir
+if ( file_exists('../../abspath.php') )
+	include_once('../../abspath.php');
+else
+	$abspath='../../../../../';
 
-require_once('../../../../../wp-config.php');
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
 
-if ( !current_user_can('edit_users') )
+if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
 
 global $wpdb;
@@ -10,14 +18,40 @@ global $wpdb;
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+
 $sub_ids = $_POST['ids'];
 $qtype = $_POST['qtype'];
 $query = $_POST['query'];
 
-if ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
-	$doquery = "AND $qtype LIKE '%$query%'";
+### get form id from name
+$query = str_replace('*','',$query);
+$form_ids = false;
+if ( $qtype == 'form_id' && $query <> '' ){
+
+	$forms = $cformsSettings['global']['cforms_formcount'];
+
+	for ($i=0;$i<$forms;$i++) {
+		$no = ($i==0)?'':($i+1);
+
+		if ( preg_match( '/'.$query.'/i', $cformsSettings['form'.$no]['cforms'.$no.'_fname'] ) ){
+        	$form_ids = $form_ids . "'$no',";
+		}
+	}
+	$querystr = ( !$form_ids )?'$%&/':' form_id IN ('.substr($form_ids,0,-1).')';
+}else{
+	$querystr = '%'.$query.'%';
+}
+
+
+if ( $form_ids )
+	$doquery = "AND $querystr";
+elseif ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
+	$doquery = "AND $qtype LIKE '$querystr'";
 else
 	$doquery = '';
+
 
 if ( $sub_ids<>'' ){
 
@@ -39,12 +73,12 @@ if ( $sub_ids<>'' ){
 
 		$del='';
 		$found = 0;
-	
+
 		foreach( $filevalues as $fileval ) {
-	
-			$temp = explode( '$#$',stripslashes(htmlspecialchars(get_option('cforms'.$fileval->form_id.'_upload_dir'))) );
+
+			$temp = explode( '$#$',stripslashes(htmlspecialchars($cformsSettings['form'.$fileval->form_id]['cforms'.$fileval->form_id.'_upload_dir'])) );
 			$fileuploaddir = $temp[0];
-		
+
 			$file = $fileuploaddir.'/'.$fileval->sub_id.'-'.$fileval->field_val;
 
 			if ( $fileval->field_val <> '' ){
@@ -56,7 +90,7 @@ if ( $sub_ids<>'' ){
 					$found = $found | 2;
 				}
 			}
-			
+
 		}
 
 		if ($entry<>'all'){
@@ -67,7 +101,7 @@ if ( $sub_ids<>'' ){
 			$whereD = '1';
 			$whereS = '1';
 		}
-		
+
 		if ( $query<>'' && $query<>'undefined' && $sub_ids=='all' )
 			$dospecialquery = "AND sub_id IN ( SELECT id FROM {$wpdb->cformssubmissions} WHERE $qtype LIKE '%$query%') ";
 		else
@@ -76,7 +110,7 @@ if ( $sub_ids<>'' ){
 		$nuked = $wpdb->query("DELETE FROM {$wpdb->cformsdata} WHERE $whereD $dospecialquery");
 		$nuked = $wpdb->query("DELETE FROM {$wpdb->cformssubmissions} WHERE $whereS $doquery");
 	endforeach;
-	
+
 	 _e('Entries successfully removed from the tracking tables!', 'cforms');
 }
 ?>

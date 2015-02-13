@@ -1,7 +1,14 @@
 <?php
+### supporting WP2.6 wp-load & custom wp-content / plugin dir
+if ( file_exists('../../abspath.php') )
+	include_once('../../abspath.php');
+else
+	$abspath='../../../../../';
 
-require_once('../../../../../wp-config.php');
-
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
 ?>
 	<p>
 		<label for="cf_edit_label_select"><?php _e('Please select a predefined form:', 'cforms'); ?></label>
@@ -19,7 +26,7 @@ function get_form_presets(){
 	$alldesc 		= '';
 	$alldesc_i		= 0;
 	$allfiles		= array();
-	
+
 	if ($handle = opendir($presetsdir)) {
 	    while (false !== ($file = readdir($handle))) {
 	        if ($file != "." && $file != ".." && filesize($presetsdir.$file) > 0)
@@ -41,9 +48,9 @@ function get_form_presets(){
 		    }
 		    fclose($fhandle);
 		}
-		
+
 		$newprefix = substr( __($title[1],'cforms'), 0, strpos(__($title[1],'cforms'),':') );
-		
+
 		if ( $newprefix <> $prefix ){
 			switch( $prefix_i++ ){
 				case '1': $optstyle = ' style="color:#b84141"'; break;
@@ -53,7 +60,7 @@ function get_form_presets(){
 			}
 			$prefix = $newprefix;
 		}
-		
+
 		$list .= '<option value="'.$file.'" '.$optstyle.'>' .__($title[1],'cforms'). '</option>';
 	}
 	$fullstring = '<select name="formpresets" id="formpresets">'.$list.'</select></p><p class="descPreset">'.$alldesc;

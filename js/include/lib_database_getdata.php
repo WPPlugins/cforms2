@@ -1,8 +1,17 @@
 <?php
 
-require_once('../../../../../wp-config.php');
+### supporting WP2.6 wp-load & custom wp-content / plugin dir
+if ( file_exists('../../abspath.php') )
+	include_once('../../abspath.php');
+else
+	$abspath='../../../../../';
 
-if ( !current_user_can('edit_users') )
+if ( file_exists( $abspath . 'wp-load.php') )
+	require_once( $abspath . 'wp-load.php' );
+else
+	require_once( $abspath . 'wp-config.php' );
+
+if( !current_user_can('track_cforms') )
 	wp_die("access restricted.");
 
 global $wpdb;
@@ -10,9 +19,12 @@ global $wpdb;
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+
 function countRec() {
-	global $wpdb;
-	$sql = "SELECT count(id) FROM {$wpdb->cformssubmissions}";
+	global $wpdb, $where, $sort, $limit;
+	$sql = "SELECT count(id) FROM {$wpdb->cformssubmissions} $where $sort $limit";
 	return $wpdb->get_var($sql);
 }
 
@@ -24,8 +36,30 @@ $sortorder = $_POST['sortorder'];
 $qtype = $_POST['qtype'];
 $query = $_POST['query'];
 
-if ( $query<>'' )
-	$where = "WHERE $qtype LIKE '%$query%'";
+### get form id from name
+$query = str_replace('*','',$query);
+$form_ids = false;
+if ( $qtype == 'form_id' && $query <> '' ){
+
+	$forms = $cformsSettings['global']['cforms_formcount'];
+
+	for ($i=0;$i<$forms;$i++) {
+		$no = ($i==0)?'':($i+1);
+
+		if ( preg_match( '/'.$query.'/i', $cformsSettings['form'.$no]['cforms'.$no.'_fname'] ) ){
+        	$form_ids = $form_ids . "'$no',";
+		}
+	}
+	$querystr = ( !$form_ids )?'$%&/':' form_id IN ('.substr($form_ids,0,-1).')';
+}else{
+	$querystr = '%'.$query.'%';
+}
+
+
+if ( $form_ids )
+	$where = "WHERE $querystr";
+elseif ( $query<>'' )
+	$where = "WHERE $qtype LIKE '$querystr'";
 else
 	$where = '';
 
@@ -41,12 +75,14 @@ if (!$rp)
 $start = (($page-1) * $rp);
 $limit = "LIMIT $start, $rp";
 
+for ($i=1; $i <= $cformsSettings['global']['cforms_formcount']; $i++){
+	$n = ( $i==1 )?'':$i;
+	$fnames[$i]=stripslashes($cformsSettings['form'.$n]['cforms'.$n.'_fname']);
+}
+
+
 $total = countRec();
 
-for ($i=1; $i <= get_option('cforms_formcount'); $i++){
-	$n = ( $i==1 )?'':$i; 
-	$fnames[$i]=stripslashes(get_option('cforms'.$n.'_fname'));
-}
 
 $sql="SELECT * FROM {$wpdb->cformssubmissions} $where $sort $limit";
 $result = $wpdb->get_results($sql);
@@ -58,19 +94,19 @@ header("Cache-Control: no-cache, must-revalidate" );
 header("Pragma: no-cache" );
 header("Content-type: text/xml");
 
-$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+$xml = "<?xml version=\"1.0\"?>\n";
 $xml .= "<rows>";
 $xml .= "<page>$page</page>";
 $xml .= "<total>$total</total>";
 
 foreach ($result as $entry) {
-	$n = ( $entry->form_id=='' )?'1':$entry->form_id;	
+	$n = ( $entry->form_id=='' )?'1':$entry->form_id;
 	$xml .= "<row id='".$entry->id."'>";
 	$xml .= "<cell><![CDATA[".$entry->id."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $fnames[$n] )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->email )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->sub_date )."]]></cell>";
-	$xml .= "<cell><![CDATA[".utf8_encode( $entry->ip )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $fnames[$n] )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->email )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->sub_date )."]]></cell>";
+	$xml .= "<cell><![CDATA[".( $entry->ip )."]]></cell>";
 	$xml .= "</row>";
 }
 

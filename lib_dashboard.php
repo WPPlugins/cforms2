@@ -2,24 +2,24 @@
 ### Show entries on dashboard
 function cforms_dashboard() {
 	// Daten lesen von Funktion fs_getfeeds()
-	global $wpdb, $plugindir, $wp_db_version;
+	global $wpdb, $plugindir, $wp_db_version, $cformsSettings;
 
 	if(!current_user_can('track_cforms'))
 		return;
 
 	$WHERE='';
-	for($i=0; $i<get_option('cforms_formcount'); $i++){
+	for($i=0; $i<$cformsSettings['global']['cforms_formcount']; $i++){
 		$no = ($i==0)?'':($i+1);
-		if ( get_option('cforms'.$no.'_dashboard') == '1' )
+		if ( $cformsSettings['form'.$no]['cforms'.$no.'_dashboard'] == '1' )
 			$WHERE .= "'$no',";
-	}	
-	
+	}
+
 	if ( $WHERE <> '')
 		$WHERE = "WHERE form_id in (".substr($WHERE,0,-1).")";
 	else
-		return;	
+		return;
 
-	$entries = $wpdb->get_results("SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY sub_date DESC LIMIT 0,5");	
+	$entries = $wpdb->get_results("SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY sub_date DESC LIMIT 0,5");
 
 	if ( $wp_db_version < 6846 ){
 		$content = "<h3>" . __('Recent cforms entries','cforms') . " <a href='admin.php?page=".$plugindir."/cforms-database.php'>&raquo;</a> </h3>";
@@ -29,16 +29,16 @@ function cforms_dashboard() {
 		$content = "<p class=\"youhave\">" . __('Recent cforms entries','cforms') . " <a href='admin.php?page=".$plugindir."/cforms-database.php'>&raquo;</a> </p>";
 		$content.= "<ul>";
 	}
-		
+
 	if( count($entries)>0 ){
 		foreach($entries as $entry)
-				$content.= "<li>".get_option('cforms'.$entry->form_id.'_fname')." [<a href='admin.php?page=".$plugindir."/cforms-database.php#e$entry->id'>$entry->email</a>] @ $entry->sub_date</li>";
+				$content.= "<li>".$cformsSettings['form'.$no]['cforms'.$entry->form_id.'_fname']." [<a href='admin.php?page=".$plugindir."/cforms-database.php#e$entry->id'>$entry->email</a>] @ $entry->sub_date</li>";
 	}
 	else
-		$content.= "<li>".__('No entries so far','cforms')."</li>";
-		
+		$content.= "<li>".__('No entries yet','cforms')."</li>";
+
 	$content.= "</ul>";
-	
-	echo $content;	
+
+	echo $content;
 }
 ?>
