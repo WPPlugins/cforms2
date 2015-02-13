@@ -82,6 +82,13 @@
 				
 		}
 	}
+	
+	
+	### update new settings container
+	$cformsSettings['cforms'.$no.'_rss'] = $_REQUEST['cforms_rss']?true:false;
+	$cformsSettings['cforms'.$no.'_rss_count'] = $_REQUEST['cforms_rsscount'];
+	update_option('cforms_settings',$cformsSettings);
+	
 
 	update_option('cforms'.$no.'_upload_dir',  $_REQUEST['cforms_upload_dir'].'$#$'.$_REQUEST['cforms_upload_dir_url']);
 	update_option('cforms'.$no.'_upload_ext',  $_REQUEST['cforms_upload_ext']);

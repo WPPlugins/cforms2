@@ -1,29 +1,33 @@
 <?php
+$min = prep( $_REQUEST['c1'],4 );
+$max = prep( $_REQUEST['c2'],5 );
+$src = prep( $_REQUEST['ac'], 'abcdefghijkmnpqrstuvwxyz23456789');
+
 $img_sz_type	= 0;
-$img_sz_width	= ($_REQUEST['w']<>'')?$_REQUEST['w']:115;
-$img_sz_height	= ($_REQUEST['h']<>'')?$_REQUEST['h']:25;
+$img_sz_width	= prep($_REQUEST['w'],115);
+$img_sz_height	= prep($_REQUEST['h'],25);
 
 $im_bg			= 0;
 $im_bg_type		= 1;
-$im_bg_url		= 'captchabg/' . ( ($_REQUEST['b']<>'')?$_REQUEST['b']:'1.gif' );
+$im_bg_url		= 'captchabg/' . ( prep($_REQUEST['b'],'1.gif') );
 
 $fontUsed		= 0; 
-$font_url		= 'captchafonts/' . ( ($_REQUEST['f']<>'')?$_REQUEST['f']:'font4.ttf' );
+$font_url		= 'captchafonts/' . ( prep($_REQUEST['f'],'font4.ttf') );
 $fonts_dir		= 'captchafonts';
 
-$min_font_size	= ($_REQUEST['f1']<>'')?$_REQUEST['f1']:17;
-$max_font_size	= ($_REQUEST['f2']<>'')?$_REQUEST['f2']:19;
+$min_font_size	= prep($_REQUEST['f1'],17);
+$max_font_size	= prep($_REQUEST['f2'],19);
 
-$min_angle		= ($_REQUEST['a1']<>'')?$_REQUEST['a1']:-12;
-$max_angle		= ($_REQUEST['a2']<>'')?$_REQUEST['a2']:12;
+$min_angle		= prep($_REQUEST['a1'],-12);
+$max_angle		= prep($_REQUEST['a2'],12);
 
 $col_txt_type	= 4;
-$col			= ($_REQUEST['c']<>'')?$_REQUEST['c']:'000066';
+$col			= prep($_REQUEST['c'],'000066');
 $col_txt_r		= hexdec(substr($col,0,2));
 $col_txt_g		= hexdec(substr($col,2,2));
 $col_txt_b		= hexdec(substr($col,4,2)); 
 
-$border			= ($_REQUEST['l']<>'')?$_REQUEST['l']:'000066';
+$border			= prep($_REQUEST['l'],'000066');
 $border_r		= hexdec(substr($border,0,2));
 $border_g		= hexdec(substr($border,2,2));
 $border_b		= hexdec(substr($border,4,2));
@@ -37,9 +41,18 @@ $output_type='png';
 // dont't change anything below this comment
 //
 @session_start();
+$no     = prep($_REQUEST['ts'],'');
 
-$no     = ($_REQUEST['ts']<>'')?$_REQUEST['ts']:'';
-$turing = $_SESSION['turing_string_'.$no];
+### captcha random code
+$srclen = strlen($src)-1;	
+$length = mt_rand($min,$max);
+$turing = '';
+for($i=0; $i<$length; $i++) 
+	$turing .= substr($src, mt_rand(0, $srclen), 1);
+
+$tu 	= ($_REQUEST['i']=='i')?strtolower($turing):$turing;
+
+setcookie('turing_string_'.$no, $_REQUEST['i'].'+'.md5($tu),(time()+60*60*5),"/");
 
 if ($fontUsed == 1 ) {
 	$fontno = mt_rand(1,34);
@@ -216,6 +229,11 @@ ImageRectangle($im, 0, 0, $image_width-1, $image_height-1, $color_border);
 	 }
 
 ImageDestroy($im);
+
+### strip stuff
+function prep($v,$d) {
+	return ($v<>'') ? stripslashes(htmlspecialchars($v)) : $d;
+}
 
 session_write_close();
 ?>

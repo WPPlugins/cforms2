@@ -736,7 +736,7 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br />
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
-					<strong><?php _e('Tutorial:', 'cforms'); ?></strong> <?php echo sprintf(__('<a href="%s">Here you\'ll find</a> a comprehensive write up by Erum Munir on how to use cforms in combination with the Subscribe-To plugin.', 'cforms'), 'http://www.erummunir.com/76/cforms-ii-the-all-in-one-contact-form-solution'); ?>
+					<strong><?php _e('Tutorial:', 'cforms'); ?></strong> <?php echo sprintf(__('<a href="%s">Here you\'ll find</a> a comprehensive write up by Erum Munir on how to use cforms in combination with the Subscribe-To plugin, and a more <a href="%s">general one</a> for using cforms as a stand in replacement for the default WP comment functionality.', 'cforms'), 'http://www.erummunir.com/76/cforms-ii-the-all-in-one-contact-form-solution','http://www.erummunir.com/154/cforms-ii-more-on-using-as-a-comment-form'); ?>
 				</td>
 			</tr>
 		</table>

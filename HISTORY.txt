@@ -2,6 +2,23 @@
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cformsII - v8.7
+
+*) feature: added support for other plugins using TinyMCE (causing the 'purl' err currently).
+	See buttons support, global settings. 
+*) feature: RSS feeds (security key enabled) for form submissions, global feed and for single forms
+	See global settings and main form admin page.
+*) feature: option to force CAPTCHA & Q&A even for logged in users
+	See global settings.
+*) feature: CAPTCHA now compatible with WP Super Cache plugin working with super cached pages!
+*) feature:	cforms "comment feature" now considers comment COOKIES (user preferences)
+
+*) bugfix: fixed email (data) issue when CAPTCHA or Visitor Verification (Q&A) field was not 
+	at then end of the form
+*) bugifx: non-(at all)-selected radio buttons would cause issues 
+
+*) other: rearrangement of options on the main config page & admin UI clean up
+
 WHAT's NEW in cformsII - v8.6.2
 
 *) feature: Q&A now also not displayed for logged in users

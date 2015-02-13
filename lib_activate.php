@@ -1,4 +1,13 @@
 <?php
+		### new global settings container, will eventually be the only one!
+		$cformsSettings['cforms_rsskey'] = md5(rand());
+		$cformsSettings['cforms_rss'] = false;
+		$cformsSettings['cforms_rsskeyall'] = md5(rand());
+		$cformsSettings['cforms_rssall'] = false;
+		$cformsSettings['cforms_rss_count'] = 5;
+		$cformsSettings['cforms_rssall_count'] = 5;
+		add_option('cforms_settings',$cformsSettings);
+
 		/*file upload*/
 		add_option('cforms_upload_dir', ABSPATH . 'wp-content/plugins/' . basename(dirname(__FILE__)) . '/attachments');
 		add_option('cforms_upload_ext', 'txt,zip,doc,rtf,xls');

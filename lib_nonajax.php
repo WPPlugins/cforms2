@@ -45,18 +45,23 @@ if( isset($_POST['sendbutton'.$no]) && $all_valid ) {
 		
 		$customspace = (int)(get_option('cforms'.$no.'_space')>0)?get_option('cforms'.$no.'_space'):30;
 
+		$captchaopt = get_option('cforms_captcha_def');
+
 		for($i = 1; $i <= $field_count; $i++) {
 
 			if ( !$custom ) 
 				$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . $i ));
 			else
 				$field_stat = explode('$#$', $customfields[$i-1]);
-
-			$jump = in_array($field_stat[1],array('captcha','verification')) && is_user_logged_in();
-			
+		
 			// filter non input fields
-			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) || ($jump) ) {
+			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly','captcha','verification')) ) {
 
+				if ( $field_stat[1] == 'captcha' && !(is_user_logged_in() || $captchaopt['fo']<>'1') )
+					break;
+				if ( $field_stat[1] == 'verification' && !(is_user_logged_in() && $captchaopt['foqa']<>'1') )
+					break;
+								
 					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
 
 						//just for email looks

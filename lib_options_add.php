@@ -11,6 +11,12 @@
 
 	update_option('cforms_formcount', (string)($FORMCOUNT));
 
+	### new settings container
+	$cformsSettings['cforms'.$no.'_rsskey'] = md5(rand());
+	$cformsSettings['cforms'.$no.'_rss'] = false;
+	$cformsSettings['cforms'.$no.'_rss_count'] = 5;
+	update_option('cforms_settings',$cformsSettings);
+
 	add_option('cforms'.$no.'_count_fields', '5');
 	add_option('cforms'.$no.'_count_field_1', __('My Fieldset', 'cforms').'$#$fieldsetstart$#$0$#$0$#$0$#$0$#$0');
 	add_option('cforms'.$no.'_count_field_2', __('Your Name|Your Name', 'cforms').'$#$textfield$#$1$#$0$#$1$#$0$#$0');

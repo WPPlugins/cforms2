@@ -17,6 +17,9 @@ if(!current_user_can('manage_cforms'))
 ### default to 1 & get real #
 $FORMCOUNT=get_option('cforms_formcount');
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+
 ### if all data has been erased quit
 if ($FORMCOUNT == ''){
 	?>
@@ -93,8 +96,7 @@ if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
 
 
 ### new field added (will actually be added below!)
-if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
-{
+if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) ){
 		$field_count = $_POST['field_count_submit'] + $_POST['AddFieldNo'];
 		update_option('cforms'.$no.'_count_fields', $field_count);
 }
@@ -103,9 +105,16 @@ if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
 ### Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || isset($_REQUEST['Submit4']) || 
     isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) || isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) || 
-	isset($_REQUEST['Submit9']) || isset($_REQUEST['AddField']) || array_search("X", $_REQUEST) ) {
+	isset($_REQUEST['Submit9']) || isset($_REQUEST['AddField']) || array_search("X", $_REQUEST) ){
 
 	require_once(dirname(__FILE__) . '/lib_options_sub.php');
+}
+
+
+### new RSS key computed
+if( isset($_REQUEST['cforms_rsskeysnew']) ) {
+	$cformsSettings['cforms'.$no.'_rsskey'] = md5(rand());
+	update_option('cforms_settings',$cformsSettings);
 }
 
 
@@ -453,7 +462,7 @@ if( strlen($fd)<=2 ) {
 			
 
 		<fieldset class="cformsoptions" id="anchormessage">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit3" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#anchormessage';" /><a id="b1" class="blindminus" onfocus="this.blur()" onclick="toggleui(1);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Redirection, Messages, Text and Button Label', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit3" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#anchormessage';" /><a id="b1" class="blindminus" onfocus="this.blur()" onclick="toggleui(1);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('Messages, Text and Button Label', 'cforms') ?></p>
 
 			<div id="o1">
 				<p><?php echo sprintf(__('These are the messages displayed to the user on successful (or failed) form submission. These messages are form specific, a general message for entering a wrong <strong>visitor verification code</strong> can be found <a href="%s" %s>here</a>.', 'cforms'),'?page='.$plugindir.'/cforms-global-settings.php#visitorv','onclick="setshow(13)"'); ?></p>
@@ -500,7 +509,9 @@ if( strlen($fd)<=2 ) {
 					</div>
 				</div>
 
-				<div class="optionsbox" style="margin-top:10px;">
+				<div class="optionsboxSEP"></div>
+
+				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_jump"><strong><?php _e('Jump to Error', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR">
 						<input type="checkbox" id="cforms_jump" name="cforms_jump" <?php if(substr(get_option('cforms'.$no.'_showpos'),4,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_jump"><?php _e('(Only Javascript)', 'cforms'); ?></label>
@@ -518,40 +529,6 @@ if( strlen($fd)<=2 ) {
 						<input type="checkbox" id="cforms_errorINS" name="cforms_errorINS" <?php if(substr(get_option('cforms'.$no.'_showpos'),3,1)=="y") echo "checked=\"checked\""; ?>/><label for="cforms_errorINS"><?php _e('Field specific error messages will be shown above input field', 'cforms'); ?></label>
 					</div>
 				</div>
-
-				<div class="optionsbox" style="margin-top:15px;">
-					<div class="optionsboxL"><strong><?php _e('Limit', 'cforms'); ?></strong></div>
-					<div class="optionsboxR"><input type="text" id="cforms_maxentries" name="cforms_maxentries" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_maxentries'))); ?>"/><label for="cforms_maxentries"><?php _e('<u>total</u> # of form submissions accepted [<strong>empty = no limit</strong>] (tracking must be enabled!)', 'cforms') ?></label></div>
-				</div>
-
-				<?php if( get_option('cforms'.$no.'_maxentries') <> '' ) : ?>		
-					<div class="optionsbox">
-						<div class="optionsboxL"><label for="cforms_limittxt"><strong><?php _e('Limit text', 'cforms'); ?></strong></label></div>
-						<div class="optionsboxR">
-							<div id="r3" class="rbox"><textarea rows="80px" cols="200px" name="cforms_limittxt" id="cforms_limittxt" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_limittxt'))); ?></textarea><div id="rh3"></div></div>
-						</div>
-					</div>
-				<?php endif; ?>
-				
-				<div class="optionsbox" style="margin-top:10px;">
-					<div class="optionsboxL"><label for="cforms_redirect"><?php _e('<strong>Redirect</strong><br />options:', 'cforms'); ?></label></div>
-					<div class="optionsboxR">
-						<input type="radio" id="cforms_redirect"  name="cforms_redirect" value="0" <?php if(get_option('cforms'.$no.'_redirect')==0) echo "checked=\"checked\""; ?>/><label for="cforms_redirect"><?php _e('Disabled (default setting)', 'cforms'); ?></label><br />
-						<input type="radio" id="cforms_redirect2" name="cforms_redirect" value="2" <?php if(get_option('cforms'.$no.'_redirect')==2) echo "checked=\"checked\""; ?>/><label for="cforms_redirect2"><?php _e('Hide form after successful submission', 'cforms'); ?></label><br />
-						<input type="radio" id="cforms_redirect1" name="cforms_redirect" value="1" <?php if(get_option('cforms'.$no.'_redirect')==1) echo "checked=\"checked\""; ?>/><label for="cforms_redirect1"><?php _e('Enable alternative success page (redirect)', 'cforms'); ?></label><br />
-						<input name="cforms_redirect_page" id="cforms_redirect_page" value="<?php echo (get_option('cforms'.$no.'_redirect_page'));  ?>" />
-					</div>
-				</div>
-		
-				<div class="optionsbox" style="margin-top:10px;">
-					<div class="optionsboxL"><label for="cforms_action"><?php _e('<strong>Send form data</strong><br /> to an alternative page:', 'cforms'); ?></label></div>
-					<div class="optionsboxR">
-						<input type="checkbox" id="cforms_action" name="cforms_action" <?php if(get_option('cforms'.$no.'_action')) echo "checked=\"checked\""; ?>/><label for="cforms_action"><?php _e('Enable alternative form action!', 'cforms'); ?></label><br />
-						<input name="cforms_action_page" id="cforms_action_page" value="<?php echo (get_option('cforms'.$no.'_action_page'));  ?>" /> <a class="infobutton" href="#" name="it2"><?php _e('Please read note &raquo;', 'cforms'); ?></a>
-					</div>
-				</div>
-
-				<p class="infotxt ex" id="it2"><?php _e('If you enable an alternative <strong>form action</strong> you <u>will loose any cforms application logic</u> (spam security, field validation, DB tracking etc.) in non-ajax mode! This setting is really only for developers that require additional capabilities around forwarding of form data and will turn cforms into a front-end only, a "form builder" so to speak.', 'cforms') ?></p>
 
 			</div>
 		</fieldset>
@@ -590,7 +567,9 @@ if( strlen($fd)<=2 ) {
 					</div>
 				<?php endif; ?>
 
-				<div class="optionsbox" style="margin-top:20px;">
+				<div class="optionsboxSEP"></div>
+
+				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_customnames"><strong><?php _e('Use custom input<br />field NAMES &amp; ID\'s', 'cforms') ?></strong></label></div>
 					<div class="optionsboxR"><input type="checkbox" id="cforms_customnames" name="cforms_customnames" <?php if(get_option('cforms'.$no.'_customnames')=='1') echo "checked=\"checked\""; ?>/> <a class="infobutton" href="#" name="it4"><?php _e('Please read note &raquo;', 'cforms'); ?></a></div>
 				</div>
@@ -606,6 +585,69 @@ if( strlen($fd)<=2 ) {
 					<?php echo sprintf(__('There a <a href="%s" %s>three additional</a>, <em>predefined variables</em> that belong to the Tell-A-Friend feature but can be enabled here without actually turning on T-A-F.', 'cforms'),'?page='. $plugindir.'/cforms-help.php#tafvariables','onclick="setshow(23)"'); ?>
 					<strong><u><?php _e('Note:','cforms')?></u></strong> <?php _e('This will add two more hidden fields to your form to ensure that all data is available also in AJAX mode.','cforms')?>
 				</p>
+
+				<div class="optionsboxSEP"></div>
+
+				<div class="optionsbox">
+					<div class="optionsboxL"><strong><?php _e('Limit', 'cforms'); ?></strong></div>
+					<div class="optionsboxR"><input type="text" id="cforms_maxentries" name="cforms_maxentries" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_maxentries'))); ?>"/><label for="cforms_maxentries"><?php _e('<u>total</u> # of form submissions accepted [<strong>empty = no limit</strong>] (tracking must be enabled!)', 'cforms') ?></label></div>
+				</div>
+
+
+				<?php if( get_option('cforms'.$no.'_maxentries') <> '' ) : ?>		
+					<div class="optionsbox">
+						<div class="optionsboxL"><label for="cforms_limittxt"><strong><?php _e('Limit text', 'cforms'); ?></strong></label></div>
+						<div class="optionsboxR">
+							<div id="r3" class="rbox"><textarea rows="80px" cols="200px" name="cforms_limittxt" id="cforms_limittxt" ><?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_limittxt'))); ?></textarea><div id="rh3"></div></div>
+						</div>
+					</div>
+				<?php endif; ?>
+
+				<div class="optionsboxSEP"></div>
+				
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_redirect"><?php _e('<strong>Redirect</strong><br />options:', 'cforms'); ?></label></div>
+					<div class="optionsboxR">
+						<input type="radio" id="cforms_redirect"  name="cforms_redirect" value="0" <?php if(get_option('cforms'.$no.'_redirect')==0) echo "checked=\"checked\""; ?>/><label for="cforms_redirect"><?php _e('Disabled (default setting)', 'cforms'); ?></label><br />
+						<input type="radio" id="cforms_redirect2" name="cforms_redirect" value="2" <?php if(get_option('cforms'.$no.'_redirect')==2) echo "checked=\"checked\""; ?>/><label for="cforms_redirect2"><?php _e('Hide form after successful submission', 'cforms'); ?></label><br />
+						<input type="radio" id="cforms_redirect1" name="cforms_redirect" value="1" <?php if(get_option('cforms'.$no.'_redirect')==1) echo "checked=\"checked\""; ?>/><label for="cforms_redirect1"><?php _e('Enable alternative success page (redirect)', 'cforms'); ?></label><br />
+						<input name="cforms_redirect_page" id="cforms_redirect_page" value="<?php echo (get_option('cforms'.$no.'_redirect_page'));  ?>" />
+					</div>
+				</div>
+
+				<div class="optionsboxSEP"></div>
+		
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_action"><?php _e('<strong>Send form data</strong><br /> to an alternative page:', 'cforms'); ?></label></div>
+					<div class="optionsboxR">
+						<input type="checkbox" id="cforms_action" name="cforms_action" <?php if(get_option('cforms'.$no.'_action')) echo "checked=\"checked\""; ?>/><label for="cforms_action"><?php _e('Enable alternative form action!', 'cforms'); ?></label><br />
+						<input name="cforms_action_page" id="cforms_action_page" value="<?php echo (get_option('cforms'.$no.'_action_page'));  ?>" /> <a class="infobutton" href="#" name="it2"><?php _e('Please read note &raquo;', 'cforms'); ?></a>
+					</div>
+				</div>
+
+				<p class="infotxt ex" id="it2"><?php _e('If you enable an alternative <strong>form action</strong> you <u>will loose any cforms application logic</u> (spam security, field validation, DB tracking etc.) in non-ajax mode! This setting is really only for developers that require additional capabilities around forwarding of form data and will turn cforms into a front-end only, a "form builder" so to speak.', 'cforms') ?></p>
+
+				<div class="optionsboxSEP"></div>
+
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_rss"><strong><?php _e('Enable RSS', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_rss" name="cforms_rss" <?php if( $cformsSettings['cforms'.$no.'_rss'] ) echo "checked=\"checked\""; ?>/> <?php _e('Enables an RSS feed to track new submissions.', 'cforms'); ?></div>
+				</div>
+
+				<?php if( current_user_can('track_cforms') && $cformsSettings['cforms'.$no.'_rss'] ) : ?>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_rsscount"><strong><?php _e('RSS entries', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input name="cforms_rsscount" id="cforms_rsscount" value="<?php echo $cformsSettings['cforms'.$no.'_rss_count'];  ?>" /></div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_rsskey"><strong><?php _e('RSS Feed Security Key', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR">
+						<input name="cforms_rsskey" id="cforms_rsskey" value="<?php echo $cformsSettings['cforms'.$no.'_rsskey'];  ?>" />
+						<input type="submit" name="cforms_rsskeysnew" id="cforms_rsskeysnew" value="<?php _e('Reset RSS Key', 'cforms');  ?>" class="allbuttons"  onclick="javascript:document.mainform.action='#anchoremail';"/>
+						<br /><?php _e('The complete RSS URL &raquo;', 'cforms'); echo '<br />'.get_option('siteurl').'?cformsRSS='.$no.urlencode('$#$').$cformsSettings['cforms'.$no.'_rsskey']; ?> 
+					</div>
+				</div>
+				<?php endif; ?>
 
 			</div>											
 		</fieldset>
@@ -768,12 +810,12 @@ if( strlen($fd)<=2 ) {
 				<p><?php echo sprintf(__('There will be additional, comment specific <em>input field types</em> available with this feature turned on. For an easy start, use the <em>WP comment form preset</em>. <a href="%s" %s>Configuration details.</a>', 'cforms'),'?page='. $plugindir.'/cforms-help.php#commentrep','onclick="setshow(19)"'); ?></p>
 	
 				<div class="optionsbox">
-					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_commentrep" name="cforms_commentrep" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentrep"><strong><?php _e('Enable this form to optionally (user determined) act as a WP comment form', 'cforms') ?></strong></label></div>
+					<div class="optionsboxL"><label for="cforms_commentrep"><strong><?php _e('WP comment form', 'cforms') ?></strong></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_commentrep" name="cforms_commentrep" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) echo "checked=\"checked\""; ?>/><?php _e('Enable this form to optionally (user determined) act as a WP comment form', 'cforms') ?></div>
 				</div>
 				<div class="optionsbox">
-					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_commentXnote" name="cforms_commentXnote" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),1,1)=='1' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentXnote"><strong><?php _e('Extra comment notification (check your autoresponder setting, too!)', 'cforms') ?></strong></label>
+					<div class="optionsboxL"><label for="cforms_commentXnote"><strong><?php _e('Comment notification', 'cforms') ?></strong></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_commentXnote" name="cforms_commentXnote" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),1,1)=='1' ) echo "checked=\"checked\""; ?>/><?php _e('Extra comment notification (check your autoresponder setting, too!)', 'cforms') ?>
 						<?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='2' ) : ?>
 							<br />
 							<p><a class="infobutton" href="#" name="it6"><?php _e('<em>Tell a friend</em> or <em>WP comment</em>? &raquo;', 'cforms'); ?></a></p>

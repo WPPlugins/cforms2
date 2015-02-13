@@ -23,9 +23,16 @@ $track = array();
 $Ajaxpid = '';
 $AjaxURL = '';
 
+### new global settings container, will eventually be the only one!
+$cformsSettings = get_option('cforms_settings');
+
 ### prep captcha get call
 function get_captcha_uri() {
 	$captcha = get_option('cforms_captcha_def'); 
+	$c1 = prep( $captcha['c1'],'3' );
+	$c2 = prep( $captcha['c2'],'5' );
+	$ac = prep( $captcha['ac'],'abcdefghijkmnpqrstuvwxyz23456789' );
+	$i = prep( $captcha['i'],'' );
 	$h = prep( $captcha['h'],25 );
 	$w = prep( $captcha['w'],115 );
 	$c = prep( $captcha['c'],'000066' );
@@ -36,7 +43,7 @@ function get_captcha_uri() {
 	$f1 = prep( $captcha['f1'],17 );
 	$f2 = prep( $captcha['f2'],19 );
 	$bg = prep( $captcha['bg'],'1.gif');
-	return "&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
+	return "&amp;c1={$c1}&amp;c2={$c2}&amp;ac={$ac}&amp;i={$i}&amp;w={$w}&amp;h={$h}&amp;c={$c}&amp;l={$l}&amp;f={$f}&amp;a1={$a1}&amp;a2={$a2}&amp;f1={$f1}&amp;f2={$f2}&amp;b={$bg}";
 }
 
 ### captcha random code
@@ -241,4 +248,70 @@ function cf_getip() {
 	return $ip_addr;
 }
 endif;
+
+class cformsRSS {
+	function vars($public_query_vars) {
+        $public_query_vars[] = 'cformsRSS';
+        return $public_query_vars;
+    }
+
+	function outputRSS() {
+		global $wpdb, $cformsSettings, $plugindir;
+		$temp=get_query_var('cformsRSS');
+		if( $temp <> '' ) {
+			$cformsRSS = explode('$#$', $temp);
+			$all = $cformsRSS[0]=='-1' && $cformsSettings['cforms_rssall'] && $cformsSettings['cforms_rsskeyall'] == $cformsRSS[1];
+			$single = $cformsSettings['cforms'.$cformsRSS[0].'_rss'] && $cformsRSS[1]<>'' && $cformsSettings['cforms'.$cformsRSS[0].'_rsskey'] == $cformsRSS[1];
+			if( $all || $single ){
+
+				### add opt. form content 
+
+				$WHERE='';
+				if( $all )
+					$rsscount = $cformsSettings['cforms_rssall_count'];
+				else if( $single ){
+					$WHERE = "WHERE form_id = '".$cformsRSS[0]."'";
+					$rsscount = $cformsSettings['cforms'.$cformsRSS[0].'_rss_count'];
+				}
+				$entries = $wpdb->get_results("SELECT * FROM {$wpdb->cformssubmissions} $WHERE ORDER BY sub_date DESC LIMIT 0,".$rsscount);	
+								
+				$content = '';
+				if( count($entries)>0 ){
+					foreach($entries as $entry){
+							$content.= "\t".'<item>'."\n".
+										"\t\t".'<title>'.$entry->email.'</title>'."\n".
+										"\t\t".'<description>'.__('Form submitted on','cforms').' '.$entry->sub_date.($single?'':' via "'.get_option('cforms'.$entry->form_id.'_fname').'"').'.</description>'."\n".
+										"\t\t".'<link>'.get_option('siteurl').'wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</link>'."\n".							
+										"\t\t".'<guid isPermaLink="false">'.get_option('siteurl').'/wp-admin/admin.php?page='.$plugindir.'/cforms-database.php#e'.$entry->id.'</guid>'."\n".
+										"\t\t".'<pubDate>'.mysql2date('D, d M Y H:i:s +0000', $entry->sub_date, false).'</pubDate>'."\n".
+										//'<pubDate><content:encoded><![CDATA['.'XXX'.']]></content:encoded></pubDate>'.
+										"\t".'</item>'."\n";
+					}
+				}
+				else
+					$content = '<item><title>'.__('No entries yet','cforms').'</title><description>'.__('You might want to check back in a little while...','cforms').'</description>'.
+								'<link></link><guid isPermaLink="false"></guid><pubDate>'.gmdate('D, d M Y H:i:s +0000', current_time('timestamp')).'</pubDate></item>';
+?>
+<?php echo '<?xml version="1.0" encoding="'.get_option('blog_charset').'"?'.'>'; ?>
+
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+	<title><?php if ($single) echo __('New submissions for &raquo;', 'cforms').' '.get_option('cforms'.$no.'_fname'); else _e('All new form submissions', 'cforms'); ?></title>
+	<atom:link href="<?php echo get_option('siteurl').'?cformsRSS='.$no.urlencode('$#$').$cformsSettings['cforms'.$no.'_rsskey']; ?>" rel="self" type="application/rss+xml" />
+	<link><?php echo get_option('siteurl'); ?></link>
+	<description><?php _e('This RSS feed provides you with the most recent form submissions.', 'cforms') ?></description>
+	<pubDate><?php echo mysql2date('D, d M Y H:i:s +0000', get_lastpostmodified('GMT'), false); ?></pubDate>
+	<language><?php echo get_option('rss_language'); ?></language>
+<?php echo $content; ?>
+</channel>
+</rss>
+<?php
+				exit;
+			}
+		}
+	}
+}
+add_filter('query_vars', array('cformsRSS', 'vars'));
+add_action('template_redirect', array('cformsRSS', 'outputRSS'));
+
 ?>

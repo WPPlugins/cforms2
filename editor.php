@@ -4,12 +4,12 @@ function cforms_addbuttons() {
 		global $wp_db_version;
 		global $cforms_root;
 
-		// Check for WordPress 2.5+ and activated RTE
+		### Check for WordPress 2.5+ and activated RTE
 		if ( $wp_db_version >= 6846 && 'true' == get_user_option('rich_editing') ) {
 				add_filter( 'mce_external_plugins', 'cforms_plugin');
 				add_filter( 'mce_buttons', 'cforms_button');
 		}
-		// Check for WordPress 2.1+ and activated RTE
+		### Check for WordPress 2.1+ and activated RTE
 		elseif ( 3664 <= $wp_db_version && 'true' == get_user_option('rich_editing') ) {
 				add_filter("mce_plugins", "cforms_plugin");
 				add_filter('mce_buttons', 'cforms_button');
@@ -25,19 +25,19 @@ function cforms_addbuttons() {
 
 }
 
-// used to insert button in wordpress 2.1x editor
+### used to insert button in wordpress 2.1x editor
 function cforms_css() {
 	global $cforms_root;
 	echo ".cformscss{ background: #F0F0EE url(".$cforms_root."/images/cfii_code_ed.jpg) no-repeat top right; overflow:hidden; padding:0; width:400px; }";
 }
 
-// used to insert button in wordpress 2.1x & 2.5x editor
+### used to insert button in wordpress 2.1x & 2.5x editor
 function cforms_button($buttons) {
 		array_push($buttons, "separator", "cforms");
 		return $buttons;
 }
 
-// Tell TinyMCE that there is a plugin (wp2.1)
+### Tell TinyMCE that there is a plugin (wp2.1)
 function cforms_plugin($plugins) {
 	global $cforms_root,$wp_db_version;
 	
@@ -49,7 +49,7 @@ function cforms_plugin($plugins) {
 	return $plugins;
 }
 
-// Load the TinyMCE plugin : editor_plugin.js (wp2.1)
+### Load the TinyMCE plugin : editor_plugin.js (wp2.1)
 function cforms_button_script() {
 
 		global $cforms_root,$wp_db_version;
@@ -75,7 +75,7 @@ function getAllformNames() {
 		return substr($fns,0,-1);
 }
 
-// Load the Script for the Button(wp2.1)
+### Load the Script for the Button(wp2.1)
 function insert_cforms_script() {
 		global $cforms_root, $wp_db_version;
 		
@@ -134,7 +134,6 @@ function insert_cforms_script() {
 	}							
 	function insertSomething(){
 		buttonsnap_settext('<!--cforms name="'+document.getElementById("cfselect").value+'"-->');
-		//edInsertContent(edCanvas, '<!--cforms'+document.getElementById("cfselect").value+'-->');
 		closeInsert();
 	}							
 	function cforms_buttonscript() {
@@ -184,12 +183,20 @@ function insert_cforms_script() {
 <?php
 		return;
 }
-//
-// only insert buttons if enabled!
-//
+
+###
+### only insert buttons if enabled!
+###
 if(get_option('cforms_show_quicktag') == true) {
-		add_action('init', 'cforms_addbuttons');
+
+	add_action('init', 'cforms_addbuttons');
+
+	if( !$cformsSettings['cforms_show_quicktag_js'] ) {
 		add_action('edit_page_form', 'insert_cforms_script');
 		add_action('edit_form_advanced', 'insert_cforms_script');
+	}else
+		add_action('admin_head', 'insert_cforms_script');
+	
+	
 }
 ?>

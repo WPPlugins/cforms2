@@ -6,7 +6,7 @@
 
 $cflimit = '';
 
-//echo "***<br><pre>";print_r($_POST);echo "</pre>";  //debug
+$captchaopt = get_option('cforms_captcha_def');
 
 for($i = 1; $i <= $field_count; $i++) {
 
@@ -47,8 +47,9 @@ for($i = 1; $i <= $field_count; $i++) {
 		}
 		
 		### captcha not for logged in users
-		if( in_array($field_type,array('captcha','verification')) && is_user_logged_in() )
-			continue;
+		$jump = ($field_stat[1] == 'captcha') && is_user_logged_in() && $captchaopt['fo']<>'1';
+		$jump = $jump || ( ($field_stat[1] == 'verification') && is_user_logged_in() && $captchaopt['foqa']<>'1' );
+		if( $jump )	continue;
 
 		### if subscribe not shown, skip
 		$isSubscribed=='';
@@ -165,14 +166,10 @@ for($i = 1; $i <= $field_count; $i++) {
 				$captcha = get_option('cforms_captcha_def'); 
         		$validations[$i+$off] = 1;
 
-				$a = $_SESSION['turing_string_'.$no];
-				$b = $_REQUEST['cforms_captcha'.$no];
-				
-				if ($captcha['i'] == 'i' ){
-					$a = strtolower($a);
-					$b = strtolower($b);
-				}
-				
+				$a = explode('+',$_COOKIE['turing_string_'.$no]);
+				$a = $a[1];
+				$b = md5( ($captcha['i'] == 'i')?strtolower($_REQUEST['cforms_captcha'.$no]):$_REQUEST['cforms_captcha'.$no]);
+								
 				if ( $a <> $b ) {
 						$validations[$i+$off] = 0;
 						$err = !($err)?2:$err;

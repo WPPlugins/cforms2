@@ -4,7 +4,7 @@ Plugin Name: cforms
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cformsII offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 8.6.2
+Version: 8.7
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,16 +12,25 @@ Author URI: http://www.deliciousdays.com
 
 Copyright 2006-2008  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 
-WHAT's NEW in cformsII - v8.6.2
+WHAT's NEW in cformsII - v8.7
 
-*) feature: Q&A now also not displayed for logged in users
-*) bugfix: email bug: broken HTML message when user was logged in while submitting a form
-*) bugfix: comment feature, ajax submission: 'wait a moment...' wasn't replaced by success message
+*) feature: added support for other plugins using TinyMCE (causing the 'purl' err currently).
+	See buttons support, global settings. 
+*) feature: RSS feeds (security key enabled) for form submissions, global feed and for single forms
+	See global settings and main form admin page.
+*) feature: option to force CAPTCHA & Q&A even for logged in users
+	See global settings.
+*) feature: CAPTCHA now compatible with WP Super Cache plugin working with super cached pages!
+*) feature:	cforms "comment feature" now considers comment COOKIES (user preferences)
 
-*)
+*) bugfix: fixed email (data) issue when CAPTCHA or Visitor Verification (Q&A) field was not 
+	at then end of the form
+*) bugifx: non-(at all)-selected radio buttons would cause issues 
+
+*) other: rearrangement of options on the main config page & admin UI clean up
 
 */
-$localversion = '8.6.2';
+$localversion = '8.7';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -34,11 +43,12 @@ global $wpdb;
 $wpdb->cformssubmissions	= $wpdb->prefix . 'cformssubmissions';
 $wpdb->cformsdata       	= $wpdb->prefix . 'cformsdata';
 
+### button stuff
 if( !class_exists('buttonsnap') )
 	require_once (dirname(__FILE__) . '/buttonsnap.php');
 	
-require_once (dirname(__FILE__) . '/editor.php');
 require_once (dirname(__FILE__) . '/lib_aux.php');
+require_once (dirname(__FILE__) . '/editor.php');
 
 
 ### need this for captchas
@@ -327,12 +337,14 @@ function cforms($args = '',$no = '') {
 				$input_id = $input_name = 'subscribe';
 				break;
 			case 'verification':
-				if( is_user_logged_in() )
+				$captchaopt = get_option('cforms_captcha_def');
+				if( is_user_logged_in() && $captchaopt['foqa']<>'1' )
 					continue(2);
 				$input_id = $input_name = 'cforms_q'.$no;
 				break;
 			case 'captcha':
-				if( is_user_logged_in() )
+				$captchaopt = get_option('cforms_captcha_def');
+				if( is_user_logged_in() && $captchaopt['fo']<>'1' )
 					continue(2);
 				$input_id = $input_name = 'cforms_captcha'.$no;
 				break;
@@ -424,6 +436,7 @@ function cforms($args = '',$no = '') {
 		$field  = '';
 		$val = '';
 		$force_checked = false;
+		$cookieset = '';
 		
 		switch($field_type) {
 
@@ -470,7 +483,7 @@ function cforms($args = '',$no = '') {
 				break;
 
 			case "captcha":
-				$_SESSION['turing_string_'.$no] = rc();
+				//$_SESSION['turing_string_'.$no] = rc(); // done now in captcha.php
 				
 				$field = '<input type="text" name="'.$input_name.'" id="cforms_captcha'.$no.'" class="secinput' . $field_class . '" value=""'.$fieldTitle.'/>'.
 						 '<img id="cf_captcha_img'.$no.'" class="captcha" src="'.$cforms_root.'/cforms-captcha.php?ts='.$no.get_captcha_uri().'" alt=""/>'.
@@ -479,8 +492,12 @@ function cforms($args = '',$no = '') {
 				break;
 			
 			case "cauthor":
+				$cookieset = 'comment_author_'.COOKIEHASH;
 			case "url":
+				$cookieset = ($cookieset=='')?'comment_author_url_'.COOKIEHASH:$cookieset;
 			case "email":			
+				$cookieset = ($cookieset=='')?'comment_author_email_'.COOKIEHASH:$cookieset;
+				$field_value = ( $_COOKIE[$cookieset]<>'' ) ? $_COOKIE[$cookieset] : $field_value; 
 			case "datepicker":
 			case "yourname":
 			case "youremail":
@@ -763,15 +780,14 @@ function cforms($args = '',$no = '') {
 	if ( $verification )
 		$content .= $nttt .'<input type="hidden" name="cforms_a'.$no.'" id="cforms_a'.$no.'" value="' . md5(rawurlencode(strtolower($q[1]))) . '"/>';
 
-	if ( $captcha ){
-		$captcha = get_option('cforms_captcha_def');
-		if ( $captcha['i']=='i' )
+	/*if ( $captcha ){
+		if ( $captchaopt['i']=='i' )
 			$tu = strtolower($_SESSION['turing_string_'.$no]);
 		else
 			$tu = $_SESSION['turing_string_'.$no];
-		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5($tu) . '" alt="'.$captcha['i'].'"/>';
+		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5($tu) . '" alt="'.$captchaopt['i'].'"/>';
 	}
-
+*/
 	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).substr(get_option('cforms'.$no.'_showpos'),4,1).$custom_error;
 
 	if ( get_option('cforms'.$no.'_tellafriend')>0 ){
@@ -1120,6 +1136,18 @@ function get_cforms_submission_left($no='') {
 		return 0;
 }
 
+### get current page
+function get_request_uri() {
+	$request_uri = $_SERVER['REQUEST_URI'];	
+	if ( !isset($_SERVER['REQUEST_URI']) || (strpos($_SERVER['SERVER_SOFTWARE'],'IIS')!==false && strpos($_SERVER['REQUEST_URI'],'wp-admin')===false) ){
+	    if(isset($_SERVER['SCRIPT_NAME']))
+	        $request_uri = $_SERVER['SCRIPT_NAME'];
+	    else
+	        $request_uri = $_SERVER['PHP_SELF'];
+	}
+	return $request_uri;
+}
+
 ### PLUGIN VERSION CHECK ON PLUGINS PAGE
 add_action( 'after_plugin_row', 'cf_check_plugin_version' );
 function cf_check_plugin_version($plugin)
@@ -1159,13 +1187,7 @@ if (function_exists('add_action')){
 	add_action('plugins_loaded', 'widget_cforms_init');
 
 	### get location?
-	$request_uri = $_SERVER['REQUEST_URI'];	
-	if ( !isset($_SERVER['REQUEST_URI']) || (strpos($_SERVER['SERVER_SOFTWARE'],'IIS')!==false && strpos($_SERVER['REQUEST_URI'],'wp-admin')===false) ){
-	    if(isset($_SERVER['SCRIPT_NAME']))
-	        $request_uri = $_SERVER['SCRIPT_NAME'];
-	    else
-	        $request_uri = $_SERVER['PHP_SELF'];
-	}
+	$request_uri = get_request_uri();
 
 	$admin   = ( strpos($request_uri,'wp-admin')!==false )?true:false;
 	$cfadmin = ( strpos($_SERVER['QUERY_STRING'],$plugindir.'/cforms')!==false )?true:false;

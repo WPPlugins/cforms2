@@ -121,14 +121,18 @@ function cforms_submitcomment($content) {
 		$isSubscribed = $sg_subscribe->current_viewer_subscription_status();
 	}
 
+	$captchaopt = get_option('cforms_captcha_def');
+
 	for($i = 1; $i <= sizeof($params)-2; $i++) {
 
 			$field_stat = explode('$#$', get_option('cforms'.$no.'_count_field_' . ((int)$i+(int)$off) ));
 
-			$jump = in_array($field_stat[1],array('captcha','verification')) && is_user_logged_in();
+			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly','captcha','verification')) ) {
 
-			// filter non input fields
-			while ( in_array($field_stat[1],array('fieldsetstart','fieldsetend','textonly')) || ($jump) ) {
+				if ( $field_stat[1] == 'captcha' && !(is_user_logged_in() || $captchaopt['fo']<>'1') )
+					break;
+				if ( $field_stat[1] == 'verification' && !(is_user_logged_in() && $captchaopt['foqa']<>'1') )
+					break;
 																				
 					if ( in_array($field_stat[1],array('fieldsetstart','fieldsetend')) ){ // include and make only fieldsets pretty!
 
