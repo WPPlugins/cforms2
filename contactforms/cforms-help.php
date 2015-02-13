@@ -79,22 +79,24 @@ if(!current_user_can('manage_cforms')) {
 		</div>
 	
 	
-	    <h3 id="fields"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b19" class="blindminus" onfocus="this.blur()" onclick="toggleui(19);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">3.</span><?php _e('Supported form input fields', 'cforms'); ?></h3>
+	    <h3 id="fields"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><a id="b19" class="blindminus" onfocus="this.blur()" onclick="toggleui(19);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><span class="h3title-no">3.</span><?php _e('Configuring form input fields', 'cforms'); ?></h3>
 
 		<div id="o19">
-			<p><?php _e('All supported input fields are listed below, highlighting the expected <em>formats</em> for their associated <em>Field Names</em>. Form labels (<em>Field Names</em>) permit the use of <strong>HTML</strong>, see examples below.', 'cforms'); ?></p>
-			<p class="ex"><strong><?php _e('Note:', 'cforms'); ?></strong><?php _e('While the <em>Field Names</em> are usually just the label of a field (e.g. "Your Name"), they can contain additional information to support special functionality (e.g. default values, regular expressions for extended field validation etc.):', 'cforms'); ?></p>
+			<p><?php _e('All supported input fields are listed below, highlighting the expected <em><u>formats</u></em> for their associated <em>Field Names</em>. Form labels (<em>Field Names</em>) permit the use of <strong>HTML</strong>, see examples below.', 'cforms'); ?></p>
+			<p class="ex"><strong><?php _e('Note:', 'cforms'); ?></strong><?php _e('While the <em>Field Names</em> are usually just the label of a field (e.g. "Your Name"), they can contain additional information to support special functionality (e.g. default values, regular expressions for extended field validation etc.)', 'cforms'); ?></p>
 			
+			<p align="center" style="float:right; margin:20px 50px; width:400px; "><img src="<?php echo $cforms_root; ?>/images/example-wizard.png"  alt=""/><br /><?php _e('A new <em>wizard like</em> mode allows you to configure more complex settings in case all the pipes "|" and pounds "#" are overwhelming.', 'cforms'); ?></p>
 			<ul style="margin:10px 0 0 100px; list-style:square;">
 				<li><a href="#textonly" onclick="setshow(19)"><?php 	_e('Text only elements', 'cforms'); ?></a></li>
 				<li><a href="#datepicker" onclick="setshow(19)"><?php _e('Javascript Date Picker input field', 'cforms'); ?></a></li>
-				<li><a href="#single" onclick="setshow(19)"><?php 	_e('Single-, Multi-line fields', 'cforms'); ?></a></li>
+				<li><a href="#single" onclick="setshow(19)"><?php 	_e('Single-, Password & Multi-line fields', 'cforms'); ?></a></li>
 				<li><a href="#select" onclick="setshow(19)"><?php 	_e('Select / drop down box &amp; radio buttons', 'cforms'); ?></a></li>
 				<li><a href="#multiselect" onclick="setshow(19)"><?php _e('Multi-select box', 'cforms'); ?></a></li>
 				<li><a href="#check" onclick="setshow(19)"><?php 		_e('Check boxes', 'cforms'); ?></a></li>
 				<li><a href="#checkboxgroup" onclick="setshow(19)"><?php _e('Check box groups', 'cforms'); ?></a></li>
 				<li><a href="#ccme" onclick="setshow(19)"><?php 		_e('CC:me check box', 'cforms'); ?></a></li>
 				<li><a href="#multirecipients" onclick="setshow(19)"><?php _e('Multiple recipients drop down box', 'cforms'); ?></a></li>
+				<li><a href="#hidden" onclick="setshow(19)"><?php 	_e('Hidden fields', 'cforms'); ?></a></li>
 				<li><a href="#qa" onclick="setshow(19)"><?php 		_e('SPAM protection: Q&amp;A input field', 'cforms'); ?></a></li>
 				<li><a href="#captcha" onclick="setshow(19)"><?php 	_e('SPAM protection: Captcha input field', 'cforms'); ?></a></li>
 				<li><a href="#upload" onclick="setshow(19)"><?php 	_e('File attachments / upload', 'cforms'); ?></a></li>
@@ -175,7 +177,7 @@ if(!current_user_can('manage_cforms')) {
 		<h4 id="single">
 			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
 			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
-			<?php _e('Single/Multi line input fields', 'cforms'); ?>
+			<?php _e('Single, Password & Multi line input fields', 'cforms'); ?>
 		</h4>
 		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-single.png"  alt=""/>
 		<table class="hf" cellspacing="2" border="4">
@@ -422,6 +424,34 @@ if(!current_user_can('manage_cforms')) {
 
 		<br style="clear:both;"/>
 
+		<h4 id="hidden">
+			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
+			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
+			<?php _e('Hidden input fields', 'cforms'); ?>
+		</h4>
+		<table class="hf" cellspacing="2" border="4">
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Entry format for Field Name', 'cforms'); ?>"><?php _e('Format:', 'cforms'); ?></span></td>
+				<td class="bright"><?php echo sprintf(__('field name %1$s default value', 'cforms'),'<span style="color:red; font-weight:bold;">|</span>'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code><?php _e('extra-data', 'cforms'); ?>|fixed,hidden text</code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code><?php _e('post-data-meta', 'cforms'); ?>|{custom_field_1}</code></td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('Hidden fields can contain fixed/preset values or <strong>{variables}</strong> which reference custom fields of posts or pages.', 'cforms'); ?>
+				</td>
+			</tr>
+		</table>
+
+
+		<br style="clear:both;"/>
+
 
 		<h4 id="qa">
 			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
@@ -535,7 +565,7 @@ if(!current_user_can('manage_cforms')) {
 					<ol>
 						<li><?php echo sprintf(__('The <a href="%s" %s>Tell A Friend feature</a> needs to be <strong>enabled for the respective form</strong> (<em>check if it\'s the right one!</em>), otherwise you won\'t see the above input fields in the [<em>Field Type</em>] select box.', 'cforms'),'?page='.$plugindir.'/cforms-options.php#tellafriend','onclick="setshow(6)"'); ?></li>
 						<li><?php echo sprintf(__('The <a href="%s" %s>auto confirmation</a> message will be used as a <strong>message template</strong> and needs to be defined. See example below.', 'cforms'),'?page='.$plugindir.'/cforms-options.php#cforms_cmsg','onclick="setshow(5)"'); ?></li>
-						<li><?php echo sprintf(__('There a <a href="%s" %s>three additional</a>, <em>predefined variables</em> that can be used in the <a href="%s" %s>message template</a>.', 'cforms'),'#tafvariables','onclick="setshow(19)"','?page='.$plugindir.'/cforms-options.php#cforms_cmsg','onclick="setshow(5)"'); ?></li>
+						<li><?php echo sprintf(__('There a <a href="%s" %s>three additional</a>, <em>predefined variables</em> that can be used in the <a href="%s" %s>message template</a>.', 'cforms'),'#tafvariables','onclick="setshow(23)"','?page='.$plugindir.'/cforms-options.php#cforms_cmsg','onclick="setshow(5)"'); ?></li>
 						<li><?php echo _e('<strong>Add the form</strong> to your post/page php templates (see deployment options further below).', 'cforms'); ?></li>
 						<li><img style="float:right;" src="<?php echo $cforms_root; ?>/images/example-t-a-f2.png"  alt=""/><?php echo _e('Tell-A-Friend <strong>enable your posts/pages</strong> by checking the T-A-F field in the WP post (page) editor.', 'cforms'); ?></li>
 					</ol>
@@ -929,6 +959,7 @@ add_action('cforms_data','process_data');</code></pre>
 	            $fields['isemail'][n]    = true|false;             default: false;
 	            $fields['isclear'][n]    = true|false;             default: false;
 	            $fields['isdisabled'][n] = true|false;             default: false;
+	            $fields['isreadonly'][n] = true|false;             default: false;
 	
 	            n = 0,1,2...</code></pre></li>
 	    	</ol>
@@ -937,21 +968,25 @@ add_action('cforms_data','process_data');</code></pre>
 	        <strong><?php _e('Form input field types (\'type\'):', 'cforms'); ?></strong>
 	        <ul style="list-style:none;">
 	        <li>
-	            <table>
-	                <tr><td><?php _e('Text paragraph', 'cforms'); ?>:</td><td> <code>textonly</code>:</td></tr>
-	                <tr><td><?php _e('Single input field', 'cforms'); ?>:</td><td> <code>textfield</code>:</td></tr>
-	                <tr><td><?php _e('Multi line field', 'cforms'); ?>:</td><td> <code>textarea</code>:</td></tr>
-	                <tr><td><?php _e('Check boxes', 'cforms'); ?>:</td><td> <code>checkbox</code>:</td></tr>
-	                <tr><td><?php _e('Check boxes groups', 'cforms'); ?>:</td><td> <code>checkboxgroup</code>:</td></tr>
-	                <tr><td><?php _e('Drop down fields', 'cforms'); ?>:</td><td> <code>selectbox</code>:</td></tr>
-	                <tr><td><?php _e('Multi select boxes', 'cforms'); ?>:</td><td> <code>multiselectbox</code>:</td></tr>
-	                <tr><td><?php _e('Radio buttons', 'cforms'); ?>:</td><td> <code>radiobuttons</code>:</td></tr>
-	                <tr><td><?php _e('\'CC\' check box', 'cforms'); ?> <sup>*)</sup>::</td><td> <code>ccbox</code>:</td></tr>
-	                <tr><td><?php _e('Multi-recipients field', 'cforms'); ?> <sup>*)</sup>::</td><td> <code>emailtobox</code>:</td></tr>
-	                <tr><td><?php _e('Spam/Q&amp;A verification', 'cforms'); ?> <sup>*)</sup>::</td><td> <code>verification</code>:</td></tr>
-	                <tr><td><?php _e('Spam/captcha verification', 'cforms'); ?> <sup>*)</sup>::</td><td> <code>captcha</code>:</td></tr>
-	                <tr><td><?php _e('File upload fields', 'cforms'); ?> <sup>*)</sup>::</td><td> <code>upload</code>:</td></tr>
-	                <tr><td><?php _e('Begin of a fieldset', 'cforms'); ?>:</td><td> <code>fieldsetstart</code>:</td></tr>
+	            <table class="cf_dyn_fields">
+	                <tr><td><strong><?php _e('Basic fields', 'cforms'); ?></strong></td><td></td><td class="cf-wh">&nbsp;</td><td><strong><?php _e('Special T-A-F fields', 'cforms'); ?></strong></td><td></td></tr>
+	                <tr><td><?php _e('Text paragraph', 'cforms'); ?>:</td><td> <code>textonly</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('T-A-F * Your Name', 'cforms'); ?>:</td><td> <code>yourname</code></td></tr>
+	                <tr><td><?php _e('Single input field', 'cforms'); ?>:</td><td> <code>textfield</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('T-A-F * Your Email', 'cforms'); ?>:</td><td> <code>youremail</code></td></tr>
+	                <tr><td><?php _e('Multi line field', 'cforms'); ?>:</td><td> <code>textarea</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?>:</td><td> <code>friendsname</code></td></tr>
+	                <tr><td><?php _e('Hidden field', 'cforms'); ?>:</td><td> <code>hidden</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?>:</td><td> <code>friendsemail</code></td></tr>
+	                <tr><td><?php _e('Password field', 'cforms'); ?>:</td><td> <code>pwfield</code></td></tr>
+	                <tr><td><?php _e('Date picker field', 'cforms'); ?>:</td><td> <code>datepicker</code></td><td class="cf-wh">&nbsp;</td><td><strong><?php _e('WP Comment Feature', 'cforms'); ?></strong></td><td></td></tr>
+	                <tr><td><?php _e('Check boxes', 'cforms'); ?>:</td><td> <code>checkbox</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('Comment Author', 'cforms'); ?>:</td><td> <code>author</code></td></tr>
+	                <tr><td><?php _e('Check boxes groups', 'cforms'); ?>:</td><td> <code>checkboxgroup</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('Author\'s Email', 'cforms'); ?>:</td><td> <code>email</code></td></tr>
+	                <tr><td><?php _e('Drop down fields', 'cforms'); ?>:</td><td> <code>selectbox</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('Author\'s URL', 'cforms'); ?>:</td><td> <code>url</code></td></tr>
+	                <tr><td><?php _e('Multi select boxes', 'cforms'); ?>:</td><td> <code>multiselectbox</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('Author\'s Comment', 'cforms'); ?>:</td><td> <code>comment</code></td></tr>
+	                <tr><td><?php _e('Radio buttons', 'cforms'); ?>:</td><td> <code>radiobuttons</code></td><td class="cf-wh">&nbsp;</td><td><?php _e('Select: Email/Comment', 'cforms'); ?>:</td><td> <code>send2author</code></td></tr>
+	                <tr><td><?php _e('\'CC\' check box', 'cforms'); ?> <sup>*)</sup>:</td><td> <code>ccbox</code></td></tr>
+	                <tr><td><?php _e('Multi-recipients field', 'cforms'); ?> <sup>*)</sup>:</td><td> <code>emailtobox</code></td></tr>
+	                <tr><td><?php _e('Spam/Q&amp;A verification', 'cforms'); ?> <sup>*)</sup>:</td><td> <code>verification</code></td></tr>
+	                <tr><td><?php _e('Spam/captcha verification', 'cforms'); ?> <sup>*)</sup>:</td><td> <code>captcha</code></td></tr>
+	                <tr><td><?php _e('File upload fields', 'cforms'); ?> <sup>*)</sup>:</td><td> <code>upload</code></td></tr>
+	                <tr><td><?php _e('Begin of a fieldset', 'cforms'); ?>:</td><td> <code>fieldsetstart</code></td></tr>
 	                <tr><td><?php _e('End of a fieldset', 'cforms'); ?>:</td><td> <code>fieldsetend</code></td></tr>
 	            </table>
 	        </li>
@@ -968,18 +1003,20 @@ add_action('cforms_data','process_data');</code></pre>
 $fields = array();
 
 $formdata = array(	
-		array('<?php _e('Your Name|Your Name', 'cforms'); ?>','textfield','0','1','0','1'),
-		array('<?php _e('Your Email', 'cforms'); ?>','textfield','0','0','1','0'),
+		array('<?php _e('Your Name|Your Name', 'cforms'); ?>','textfield',0,1,0,1,0),
+		array('<?php _e('Your Email', 'cforms'); ?>','textfield',0,0,1,0,0),
+		array('<?php _e('Your Message', 'cforms'); ?>','textarea',0,0,0,0,0)
 		);
 				
 $i=0;
 foreach ( $formdata as $field ) {
-	$fields['label'][$i] = $field[0];
-	$fields['type'][$i] = $field[1];
-	$fields['isdisabled'][$i] = $field[2];
-	$fields['isreq'][$i] = $field[3];
-	$fields['isemail'][$i] = $field[4];						
-	$fields['isclear'][$i++] = $field[5];						
+	$fields['label'][$i]        = $field[0];
+	$fields['type'][$i]         = $field[1];
+	$fields['isdisabled'][$i]   = $field[2];
+	$fields['isreq'][$i]        = $field[3];
+	$fields['isemail'][$i]      = $field[4];						
+	$fields['isclear'][$i]      = $field[5];						
+	$fields['isreadonly'][$i++] = $field[6];		
 }
 
 insert_custom_cform($fields,'');    //<?php _e('Call default form with two defined fields', 'cforms'); ?></code></pre>
@@ -1106,6 +1143,21 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 			<br />
 			<table class="hf" cellspacing="2" border="4" width="75%"> 
 				<tr>
+					<td class="bright" style="padding:10px; background:#fdcbaa;" colspan="2"><?php _e('<strong>IMPORTANT:</strong> If you are using multiple input fields with <strong>the same</strong> recorded field label (you can always check the "Tracking" menu tab for how the fields are stored), e.g:', 'cforms'); ?><br />
+<pre style="font-size:11px"><code>
+<strong>Size</strong>#250gr.#500gr#1kg circa
+<strong>Size</strong>#450gr.#700gr#1.2kg circa
+<strong>Size</strong>#650gr.#800gr#1.5kg circa
+</code></pre>
+					<br />
+
+					<?php echo sprintf(__('Results in the first field labeled %1$s to be addressed with %2$s. The second instance of %1$s can be addressed by %3$s, and so on...', 'cforms'),'\'<strong>Size</strong>\'','<code class="codehighlight">{Size}</code>','<code class="codehighlight">{Size__2}</code>'); ?>
+					</td>
+				</tr>	
+			</table>
+			<br />
+			<table class="hf" cellspacing="2" border="4" width="75%"> 
+				<tr>
 					<td class="bright" colspan="2"><?php echo sprintf(__('Here is an example for a simple <a href="%s" %s>Admin HTML message</a> <em>(you can copy and paste the below code or change to your liking)</em>:', 'cforms'),'?page=' . $plugindir . '/cforms-options.php#cforms_header_html','onclick="setshow(3)"'); ?></td>
 				</tr>
 	
@@ -1188,9 +1240,6 @@ insert_custom_cform($fields,5);    //<?php _e('Call form #5 with new fields', 'c
 			<p><?php _e('cforms comes with a few theme examples (some of the may require adjustments to work with <strong>your</strong> forms!) but you can of course create your own theme file -based on the default <strong>cforms.css</strong> file- and put it in the <code>/styling</code> directory.', 'cforms'); ?></p>
 			<p><?php echo sprintf(__('You might also want to study the <a href="%s">PDF guide on cforms CSS & a web screencast</a> I put together to give you a head start.', 'cforms'),'http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1'); ?></p>
 			<p class="ex"><?php _e('Your form <strong>doesn\'t</strong> look like the preview image, or your individual changes don\'t take effect, check your global WP theme CSS! It may overwrite some or many cforms CSS declarations. If you don\'t know how to trouble shoot, take a look at the Firefox extension "Firebug" - an excellent CSS troubleshooting tool!', 'cforms'); ?></p>
-
-http://www.deliciousdays.com/cforms-forum?forum=2&topic=78&page=1
-
 		</div>
 
 

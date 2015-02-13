@@ -1,34 +1,43 @@
 === cforms II - contact form ===
 Contributors: olivers
 Donate link: http://www.deliciousdays.com/cforms-forum?forum=2&topic=368&page=1
-Tags: ajax, email, secure, visitor, input, order, form, contact
-Requires at least: 1.6+
+Tags: ajax, email, secure, visitor, input, order, form, contact, sidebar, order
+Requires at least: 2.0.2
 Tested up to: 2.3.1
-Stable tag: 6.1
+Stable tag: 7.0
 
-cforms II is an extremely customizable, flexible & powerful contact form plugin.
+cforms II is an extremely customizable, flexible & powerful contact form plugin!
 
 == Description ==
 
-For **WHAT'S NEW** and a complete version history (new features, bug fixes etc.), see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
+For **WHAT'S NEW** and a complete version history (new features, bug fixes etc.), see [here.](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)!
 
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
 
+= NOTE: PHPMAILER 2.0 is out =
+**Why bother?** Going forward I will include it in the cforms release (until WP catches up) which finally will allow you to make fully use of the **SMTP feature** + **TLS / SSL authentication/encryption**!
+
 = Upgrading Notes: =
 For all the new features, see the Help documentation. 
 
-= New 6.0 Plugin Features =
-* **NEW:** TinyMCE: enhanced visual appearance of form placeholder &amp; form insertion dialog
-* **NEW:** completely revamped admin UI JS core for drag&amp;drop (fixing some IE issues)
-* **NEW:** preset forms for &ldquo;quick starts&rdquo; (basic, T-A-F, WP Comment and custom err)
-* **NEW:** if no &lsquo;required&rsquo; text is given (empty), then HTML will be entirely omitted
+= New Features =
+* **NEW:** added optional support for T-A-F specific {VARIABLES} in non-TAF forms/contexts
+* **NEW:** alternative NAMES and ID's for all INPUT FIELDS derived from their field label (default is e.g.: cf_field_12)
+* **NEW:** much enhanced error display (optional)
+with direct links to erroneous entries,
+updated theme CSS (new styles), 
+& embedded custom error messages!
+* **NEW:** major CSS enhancements across all themes
 
 [Check out the cforms CSS Guide and webcast on layout customization](http://www.deliciousdays.com/cforms-forum?forum=1&topic=428&page=1)
 
 [Please visit the cforms plugin page for a detailed features list](http://www.deliciousdays.com/cforms-plugin)
 
 * **General Features**
+	* "Wizard Mode" to aid form creation process
+	* Preset forms to "jump start" your own
+	* Registration (submission) limits
 	* Ajax supported form submission (incl. graceful fall-back)
 	* Multiple forms on one or many pages / posts
 	* WP Dashboard Support (showing last 5 entries)
@@ -38,13 +47,13 @@ For all the new features, see the Help documentation.
 	* [...]
 * **Supported Form Fields**
 	* Fancy Javascript date picker
-	* Configurable text elements (non input fields)
+	* Configurable text elements (non-input fields)
 	* Various standard input fields:
 		* fieldsets
 		* single and multi-line input fields
 		* select boxes (drop down)
 	* [...]
-* **Styling*+
+* **Styling**
 	* Fully customizable Look &amp; Feel (optional label ID&rsquo;s and list item ID&rsquo;s!)
 	* Built in CSS theme selector and CSS editor
 	* Set of predefined themes
@@ -61,7 +70,7 @@ For all the new features, see the Help documentation.
 	* SPAM protection Q &amp;A
 	* SPAM protection using CAPTCHA NEW: + Ajax CAPTCHA reset
 * **Extensibility**
-	* Support for alternative SMTP server (in case you can&rsquo;t use PHP mail()
+	* Support for alternative SMTP server, PHPmailer 2.0 included (SSL/TLS support)
 	* Generate dynamic forms in real-time
 	* Filtering &amp; Download of recorded data
 	* [...]
@@ -70,9 +79,13 @@ For all the new features, see the Help documentation.
 cforms has been revised to fully support WP localization. If you'd like to contribute a language translation, please get in touch. If you have suggestions or would like to point out typos etc, please contact the actual author (see list below) of the respective localization.
 
 * Currently, these language packs are available:
+	* **Chinese, Simplified** \* Author: [Winnie Law (Liu Dongyan)](http://www.translateforyou.cn/cforms-translation/)
+	* **Danish** \* Author: [Mads Christian Jensen](http://mads.eu/wp-plugins#cforms)
 	* **French** \* Author: [La maison de l&rsquo;informatiqu](http://serge-rauber.fr/27-traduction-de-cforms-v55)
 	* **German** \* Author: [Sven Wappler](http://www.wappler.eu/cforms/)
-	* **Hungarian** \* Original Author: [Ungv&aacute;ri B&eacute;la](http://www.deliciousdays.com/download/cformsII-hu_hu.zip) (discontinued as of v6.0, volunteers?)
+	* **Hungarian** \* Author: [Ungv&aacute;ri B&eacute;la](http://www.deliciousdays.com/download/cformsII-hu_hu.zip)
+	* **Japanese** \* Author: [Hiroaki Miyashita](http://wordpressgogo.com/development/translation_cforms_ja.html)
+	* **Russian** \* Author: [Sofia Panchenko](http://www.sonika.ru/blog/wordpress/cforms-rus.htm)
 	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
 
 == Installation ==

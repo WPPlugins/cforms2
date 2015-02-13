@@ -62,13 +62,11 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 	?>
 	<div id="message" class="updated fade">
 		<p>
-		<strong>
-			<?php echo sprintf (__('cforms tracking tables %s have been deleted.', 'cforms'),'(<code>cformssubmissions</code> &amp; <code>cformsdata</code>)') ?>
-			<br />
+		<strong><?php echo sprintf (__('cforms tracking tables %s have been deleted.', 'cforms'),'(<code>cformssubmissions</code> &amp; <code>cformsdata</code>)') ?></strong>
+			<br />		
 			<?php _e('Please backup/clean-up your upload directory, chances are that when you turn tracking back on, existing (older) attachments may be <u>overwritten</u>!') ?>
 			<br />
 			<?php _e('<small>(only of course, if your form includes a file upload field)</small>') ?>
-		</strong>
 		</p>
 	</div>
 	<?php
@@ -90,6 +88,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms_datepicker', $_REQUEST['cforms_datepicker']?'1':'0');
 	update_option('cforms_dp_date', $_REQUEST['cforms_dp_date']);
 	update_option('cforms_dp_days', $_REQUEST['cforms_dp_days']);
+	update_option('cforms_dp_start', $_REQUEST['cforms_dp_start']);
 	update_option('cforms_dp_months', $_REQUEST['cforms_dp_months']);
 	update_option('cforms_dp_today', $_REQUEST['cforms_dp_today']);
 
@@ -99,6 +98,9 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	if ( !preg_match('/^\*+$/',$_REQUEST['cforms_smtp_pass']) ) {
 		$smtpsettings[3]=$_REQUEST['cforms_smtp_pass'];
 		}
+	$smtpsettings[4]=$_REQUEST['cforms_smtp_ssltls'];
+	$smtpsettings[5]=$_REQUEST['cforms_smtp_port'];
+
 	update_option('cforms_smtp', implode('$#$',$smtpsettings) );
 
 	update_option('cforms_upload_err1', $_REQUEST['cforms_upload_err1']);
@@ -194,29 +196,36 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					<div class="optionsboxL"><label for="cforms_dp_today"><strong><?php _e('Today', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_dp_today" name="cforms_dp_today" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_today') )); ?>"/></div>
 				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_dp_start"><strong><?php _e('Week start day', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_dp_start" name="cforms_dp_start" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_start') )); ?>"/> <?php _e('0=Sunday, 1=Monday, etc.', 'cforms'); ?></div>
+				</div>
 			
 			</div>
 		</fieldset>
 		
 		
 		<fieldset id="smtp" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#smtp';"/><a id="b10" class="blindminus" onfocus="this.blur()" onclick="toggleui(10);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('SMTP Server Settings', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#smtp';"/><a id="b10" class="blindminus" onfocus="this.blur()" onclick="toggleui(10);return false;" href="#" title="<?php _e('Expand/Collapse', 'cforms') ?>"></a><?php _e('SMTP Server Settings', 'cforms') ?><span style="font-size:10px; margin-left:10px;"><?php _e('In a normal WP environment you do not need to configure these settings!', 'cforms') ?></span></p>
 
 			<div id="o10">
-				<p><?php _e('In case your web hosting provider doesn\'t support the <strong>native PHP mail()</strong> command feel free to configure cforms to utilize an SMTP mail server to deliver the emails.', 'cforms') ?></p>
-	
-				<p class="ex"><?php echo sprintf(__('This requires either the latest WP code (coming with the <strong>phpmailer class</strong>) or the <a href="%s">respective files</a> to be copied to your wp-include/ directory. Further, due to the <u>limitations</u> of <em>phpmailer</em> neither <strong>SSL</strong> nor <strong>TLS</strong> are supported for authentication, simply spoken this option may or may not work for your specific SMTP server.', 'cforms'),'http://phpmailer.sourceforge.net/') ?></p>
-	
+				<p><img style="vertical-align:middle;margin-right:10px;" src="<?php echo $cforms_root; ?>/images/phpmailer.png"/><?php _e('In case your web hosting provider doesn\'t support the <strong>native PHP mail()</strong> command feel free to configure <strong>cforms</strong> to utilize an external <strong>SMTP mail server</strong> to deliver the emails.', 'cforms') ?></p>
 				<?php
-					if ( $smtpsettings[0]=='1' ) {
-						if ( !file_exists(ABSPATH . WPINC . '/class-phpmailer.php') )
-							echo '<div id="message" class="updated fade"><p>'.__('<strong>ERROR</strong>: Can\'t find "<strong>class-phpmailer.php</strong>" in your WP include directory!<br/>If you intend to use an specific STMP server, please make sure that your WP installation is up-to-date and supports the <em>phpmailer</em> class.', 'cforms').'</p></div>';
+				$userconfirm = get_option('cforms_confirmerr');
+				if ( $smtpsettings[0]=='1' && $smtpsettings[4]<>'' && ($userconfirm&32)==0 ){
+					if ( isset($_POST['confirm32']) )
+						update_option('cforms_confirmerr',($userconfirm|32));
+					else {
+						$text = __('<strong>Important</strong>: If you require SSL / TLS make sure your webserver/PHP environment permits it! If in doubt, check with your web hosting company regarding <strong>openssl</strong> support.', 'cforms');
+						echo '<div id="message32" class="updated fade"><p>'.$text.'</p><p><input class="rm_button" type="submit" name="confirm32" value="'.__('Remove Message','cforms').'"></p></div>';
 					}
+				}
 				?>
-				
+				<p class="ex"><?php echo sprintf(__('To avoid additional sources of error, cformsII v6.4 and beyond includes the PHPmailer 2.0 scripts, now <strong>supporting</strong> both <strong>SSL</strong> and <strong>TLS</strong> for authentication.','cforms')); ?></p>
+					
 				<div class="optionsbox">
 					<div class="optionsboxL"></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><strong><?php _e('Enable a SMTP server for relaying emails.', 'cforms') ?></strong></label></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><strong><?php _e('Enable an external SMTP server', 'cforms') ?></strong></label></div>
 				</div>
 	
 				<div class="optionsbox" style="margin-top:15px;">
@@ -224,12 +233,24 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					<div class="optionsboxR"><input type="text" id="cforms_smtp_host" name="cforms_smtp_host" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[1])); ?>"/></div>
 				</div>
 				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_smtp_ssl"><strong><?php _e('Secure Connection', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR">						
+						<input type="radio" id="cforms_smtp_none" value="" name="cforms_smtp_ssltls" <?php echo ($smtpsettings[4]=='')?'checked="checked"':''; ?>/><label for="cforms_smtp_none"><strong><?php _e('No', 'cforms'); ?></strong><br />
+						<input type="radio" id="cforms_smtp_ssl" value="ssl" name="cforms_smtp_ssltls" <?php echo ($smtpsettings[4]=='ssl')?'checked="checked"':''; ?>/><label for="cforms_smtp_ssl"><strong><?php _e('SSL (e.g. gmail)', 'cforms'); ?></strong><br />
+						<input type="radio" id="cforms_smtp_tls" value="tls" name="cforms_smtp_ssltls" <?php echo ($smtpsettings[4]=='tls')?'checked="checked"':''; ?>/><label for="cforms_smtp_tls"><strong><?php _e('TLS', 'cforms'); ?></strong>
+					</div>
+				</div>
+				<div class="optionsbox">
+					<div class="optionsboxL"><label for="cforms_smtp_port"><strong><?php _e('Port', 'cforms'); ?></strong></label></div>
+					<div class="optionsboxR"><input type="text" id="cforms_smtp_port" name="cforms_smtp_port" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[5])); ?>"/> <?php _e('Usually 465 (e.g. gmail) or 587', 'cforms'); ?></div>
+				</div>
+				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_smtp_user"><strong><?php _e('Username', 'cforms'); ?></strong></label></div>
 					<div class="optionsboxR"><input type="text" id="cforms_smtp_user" name="cforms_smtp_user" value="<?php echo stripslashes(htmlspecialchars($smtpsettings[2])); ?>"/></div>
 				</div>
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_smtp_pass"><strong><?php _e('Password', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><input type="text" id="cforms_smtp_pass" name="cforms_smtp_pass" value="<?php echo str_repeat('*',strlen($smtpsettings[3])); ?>"/><p style="width:280px"><?php _e('Please note, that in a normal WP environment you do not need to configure these settings!', 'cforms') ?></p></div>
+					<div class="optionsboxR"><input type="text" id="cforms_smtp_pass" name="cforms_smtp_pass" value="<?php echo str_repeat('*',strlen($smtpsettings[3])); ?>"/></div>
 				</div>
 			
 			</div>
@@ -252,27 +273,37 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	
 				<div class="optionsbox" style="margin-top:15px;">
 					<div class="optionsboxL"><label for="cforms_upload_err5"><strong><?php _e('File type not allowed', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err5" id="cforms_upload_err5" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err5'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r8" class="rbox"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err5" id="cforms_upload_err5" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err5'))); ?></textarea><div id="rh8"></div></div>
+					</div>
 				</div>
 	
 				<div class="optionsbox" style="margin-top:3px;">
 					<div class="optionsboxL"><label for="cforms_upload_err1"><strong><?php _e('Generic (unknown) error', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err1" id="cforms_upload_err1" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err1'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r9" class="rbox"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err1" id="cforms_upload_err1" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err1'))); ?></textarea><div id="rh9"></div></div>
+					</div>
 				</div>
 				
 				<div class="optionsbox" style="margin-top:3px;">
 					<div class="optionsboxL"><label for="cforms_upload_err2"><strong><?php _e('File is empty', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err2" id="cforms_upload_err2" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err2'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r10" class="rbox"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err2" id="cforms_upload_err2" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err2'))); ?></textarea><div id="rh10"></div></div>
+					</div>
 				</div>
 	
 				<div class="optionsbox" style="margin-top:3px;">
 					<div class="optionsboxL"><label for="cforms_upload_err3"><strong><?php _e('File size too big', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err3" id="cforms_upload_err3" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err3'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r11" class="rbox"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err3" id="cforms_upload_err3" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err3'))); ?></textarea><div id="rh11"></div></div>
+					</div>
 				</div>
 	
 				<div class="optionsbox" style="margin-top:3px;">
 					<div class="optionsboxL"><label for="cforms_upload_err4"><strong><?php _e('Error during upload', 'cforms'); ?></strong></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err4" id="cforms_upload_err4" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err4'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r12" class="rbox"><textarea rows="80px" cols="280px" class="errmsgbox" name="cforms_upload_err4" id="cforms_upload_err4" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_upload_err4'))); ?></textarea><div id="rh12"></div></div>
+					</div>
 				</div>
 
 			</div>
@@ -302,14 +333,18 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	
 				<div class="optionsbox" style="margin-top:25px;">
 					<div class="optionsboxL"><label for="cforms_codeerr"><?php _e('<strong>Failure message</strong><br />(for a wrong answer)', 'cforms'); ?></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" name="cforms_codeerr" id="cforms_codeerr" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_codeerr'))); ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r13" class="rbox"><textarea rows="80px" cols="280px" name="cforms_codeerr" id="cforms_codeerr" ><?php echo stripslashes(htmlspecialchars(get_option('cforms_codeerr'))); ?></textarea><div id="rh13"></div></div>
+					</div>
 				</div>
 	
 				<?php $qa = stripslashes(htmlspecialchars(get_option('cforms_sec_qa'))); ?>
 		
 				<div class="optionsbox">
 					<div class="optionsboxL"><label for="cforms_sec_qa"><?php _e('<strong>Questions &amp; Answers</strong><br />format: Q=A', 'cforms') ?></label></div>
-					<div class="optionsboxR"><textarea rows="80px" cols="280px" name="cforms_sec_qa" id="cforms_sec_qa" ><?php echo $qa; ?></textarea></div>
+					<div class="optionsboxR">
+						<div id="r14" class="rbox"><textarea rows="80px" cols="280px" name="cforms_sec_qa" id="cforms_sec_qa" ><?php echo $qa; ?></textarea><div id="rh14"></div></div>
+					</div>
 				</div>
 	
 				<p><?php echo sprintf(__('Depending on your personal preferences and level of SPAM security you intend to put in place, you can also use <a href="%s" %s>cforms\' CAPTCHA feature</a>!', 'cforms'),'?page='.$plugindir.'/cforms-help.php#captcha','onclick="setshow(19)"'); ?></p>
@@ -339,7 +374,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 				<?php if ( $wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions ) :?>
 				<div class="optionsbox" style="margin-top:25px;">
 					<div class="optionsboxL"><label for="deletetables"><?php _e('<strong>Wipe out</strong> all collected cforms submission data and drop tables.', 'cforms') ?></label></div>
-					<div class="optionsboxR"><input type="submit" title="<?php _e('Be careful with this one!', 'cforms') ?>" name="deletetables" class="allbuttons delbutton" value="<?php _e('Delete cforms Tracking Tables', 'cforms') ?>" onclick="return confirm('<?php _e('Do you really want to erase all collected data?', 'cforms') ?>');"/></div>
+					<div class="optionsboxR"><input type="submit" title="<?php _e('Be careful with this one!', 'cforms') ?>" name="deletetables" class="allbuttons deleteall" value="<?php _e('Delete cforms Tracking Tables', 'cforms') ?>" onclick="return confirm('<?php _e('Do you really want to erase all collected data?', 'cforms') ?>');"/></div>
 				</div>
 				<?php endif; ?>
 

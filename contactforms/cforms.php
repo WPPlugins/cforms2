@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 6.1
+Version: 7.0
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,18 +12,26 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cforms II - v6.1
-*) other: more forgiving to IIS servers with 'a very special set of ENV variables'
-	fixing a potential menu 'display bug'
-*) other: combined WPMU and normal WP admin JS / to also cater to 'normal' WP installs 
-	specific prototype/jQuery usage
-*) other: made cforms.js editbale to cater to specific IIS reqs (URI=...)
-*) bugfix: form name would escape single quotes
-*) bugfix: proper support for blogs with a URI prefix, e.g. /blog/wp-content/...
-*) bugfix: added user rights check for dashboard display
+WHAT's NEW in cforms II - v7.0
+*) feature: much enhanced error display (optional)
+			with direct links to erroneous entries,
+			updated theme CSS (new styles), 
+            & embedded custom error messages!
+*) feature: "hidden fields" now supported, optionally referencing custom field data via variables (e.g. {meta_data} )!
+*) feature: added alternative NAMES and ID's for all INPUT FIELDS derived from their field label (default is e.g.: cf_field_12)
+*) feature: added optional support for T-A-F specific {VARIABLES} in non-TAF forms/contexts
+*) bugfix: fixed an old non-AJAX post-id bug (caused issues with variables {Title} )
+*) bugfix: table start and textarea data had extra <br/> in the form email
+*) bugfix: form backup/restore routine would miss a field
+*) bugfix: fixed a multi-select-box resizing bug after form submission (Opera)
+*) critical bugfix: fixes checkbox group / next item issue (would prevent the next item to be included in the email)
+*) other: major CSS theme revamping (checked for IE,FF & Opera compat.)
+*) other: quite a bit of cleaning up
+*) other: adjusted CSS for radio buttons to meet checkbox groups'
+*) other: changed default FROM: address to what has been configured in WP's settings
 */
 
-$localversion = '6.1';
+$localversion = '7.0';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -50,8 +58,9 @@ if ( ABSPATH=='' || WPINC=='' ) {
 } 
 
 if ( $smtpsettings[0]=='1' ) {
-	if ( file_exists(ABSPATH . WPINC . '/class-phpmailer.php') ) {
-		require_once ABSPATH . WPINC . '/class-phpmailer.php';
+	if ( file_exists(dirname(__FILE__) . '/phpmailer/class.phpmailer.php') ) {
+		require_once(dirname(__FILE__) . '/phpmailer/class.phpmailer.php');
+		require_once(dirname(__FILE__) . '/phpmailer/class.smtp.php');
 		require_once(dirname(__FILE__) . '/phpmailer/cforms_phpmailer.php');
 	}
 	else
@@ -223,7 +232,8 @@ function check_cust_vars($m,$t) {
 	
 	if ( count($findall[1]) > 0 ) {
 		foreach ( $findall[1] as $fvar ) {
-			$m = str_replace('{'.$fvar.'}', $t[$fvar], $m);
+			if( $t[$fvar] <> '')
+				$m = str_replace('{'.$fvar.'}', $t[$fvar], $m);
 		}
 	}
 	return $m;
@@ -231,12 +241,13 @@ function check_cust_vars($m,$t) {
 }
 
 
-// Common HTML message information 
-$styles  = "<HEAD><style><!--\n";
-$styles .= ".fs-td { font-weight:bold; font-size:1.2em; border-bottom:1px solid #888; padding-top:15px; }\n";
-$styles .= ".data-td { font-weight:bold; padding-right:20px; }\n";
-$styles .= "--></style></HEAD>\n";	
-
+// Common HTML message information
+$styles="<HEAD>\n<style><!--\n".
+		".fs-td { font:bold 1.2em Arial; letter-spacing:2px; border-bottom:2px solid #7babfb; padding:10px 0 5px; text-align:center; background:#ddecff;}\n".
+		".data-td { font-weight:bold; padding-right:20px; vertical-align:top; }\n".
+		".datablock { background:#c1ddff; width:90%; padding:2px;}\n".
+		".cforms { font:normal 10px Arial; color:#777;}\n".
+		"--></style>\n</HEAD>";
 
 //
 // ajax submission of form
@@ -261,12 +272,16 @@ function cforms_submitcomment($content) {
 
 	// init variables
 	$formdata = '';
-	$htmlformdata = '<br />';
+	$htmlformdata = '';
 
+	$track = array();
+	$trackinstance = array();
+	
  	$to_one = "-1";
   	$ccme = false;
 	$field_email = '';
 	$off = 0;
+	$fieldsetnr=1;
 
 	$taf_youremail = false;
 	$taf_friendsemail = false;
@@ -292,7 +307,10 @@ function cforms_submitcomment($content) {
 								$space = str_repeat("-", $n );
 								
 							$formdata .= substr("\n$space$field_stat[0]$space",0,($customspace*2)) . "\n\n";
-							$htmlformdata .= '<tr bgcolor=3Dwhite><td align=3Dcenter colspan=3D2 class=fs-td>' . $field_stat[0] . '</td></tr>';
+							$htmlformdata .= '<tr><td class=3D"fs-td" colspan=3D"2">' . $field_stat[0] . '</td></tr>';
+							
+							if ( $field_stat[1] == 'fieldsetstart' )
+								$track['Fieldset'.$fieldsetnr++] = $field_stat[0];
 
 					}
 					
@@ -363,13 +381,25 @@ function cforms_submitcomment($content) {
                     $value = $params ['field_' . $i];
             }
 
+			//only if hidden!
+			if( $field_type == 'hidden' )
+				$value = rawurldecode($value);
+
+
 			// Q&A verification
 			if ( $field_type == "verification" ) 
 					$field_name = __('Q&A','cforms');
 
 			
 			//for db tracking
-			$track[trim($field_name)] = $value;
+			$inc='';
+			$trackname=trim($field_name);
+			if ( array_key_exists($trackname, $track) ){
+				if ( $trackinstance[$trackname]=='' )
+					$trackinstance[$trackname]=2;
+				$inc = '___'.($trackinstance[$trackname]++);
+			}
+			$track[$trackname.$inc] = $value;
 
 			//for all equal except textareas!
 			$htmlvalue = str_replace("=","=3D",$value);
@@ -378,8 +408,8 @@ function cforms_submitcomment($content) {
 			// just for looks: break for textarea
  			if ( $field_type == "textarea" ) {
 					$field_name = "\n" . $field_name;
-					$value = "\n" . $value . "\n";
 					$htmlvalue = str_replace(array("=","\n"),array("=3D","<br />\n"),$value);
+					$value = "\n" . $value . "\n";
 			}
 
 			// just for looks:rest
@@ -390,13 +420,13 @@ function cforms_submitcomment($content) {
 			// create formdata block for email
 			if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ) {
 				$formdata .= stripslashes( $field_name ). ': '. $space . $value . "\n";
-				$htmlformdata .= '<tr><td valign=3Dtop class=3Ddata-td>' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
+				$htmlformdata .= '<tr><td class=3D"data-td">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
 			}
 					
 	} // for
 
 	// assemble html formdata
-	$htmlformdata = '<table width=3D"100%" cellpadding=3D2 bgcolor=3D#fafafa>' . stripslashes( $htmlformdata ) . '</table>';
+	$htmlformdata = '<div class=3D"datablock"><table width=3D"100%" cellpadding=3D"2">' . stripslashes( $htmlformdata ) . '</table></div><span class=3D"cforms">powered by <a href=3D"http://www.deliciousdays.com/cforms-plugin">cformsII</a></span>';
 
 
 	
@@ -479,7 +509,7 @@ function cforms_submitcomment($content) {
 	
 		// actual user message
 		$htmlmessage = get_option('cforms'.$no.'_header_html');					
-		$htmlmessage = preg_replace('/=([^3D])/','=3D${1}', check_default_vars($htmlmessage,$no));
+		$htmlmessage = str_replace('=','=3D', check_default_vars($htmlmessage,$no));
 		$htmlmessage = stripslashes( check_cust_vars($htmlmessage,$track) );
 
 		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -559,7 +589,7 @@ function cforms_submitcomment($content) {
 					
 						// actual user message
 						$cmsghtml = get_option('cforms'.$no.'_cmsg_html');					
-						$cmsghtml = preg_replace('/=([^3D])/','=3D${1}', check_default_vars($cmsghtml,$no));
+						$cmsghtml = str_replace('=','=3D', check_default_vars($cmsghtml,$no));
 						$cmsghtml = check_cust_vars($cmsghtml,$track);
 
 						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
@@ -611,14 +641,17 @@ function cforms_submitcomment($content) {
 		  		}
 	    } // cc
 
+		$hide='';
 		// redirect to a different page on suceess?
-		if ( get_option('cforms'.$no.'_redirect') ) {
+		if ( get_option('cforms'.$no.'_redirect')==1 ) {
 			return get_option('cforms'.$no.'_redirect_page');
 		}
+		else if ( get_option('cforms'.$no.'_redirect')==2 || get_cforms_submission_left($no)==0 )
+			$hide = '|~~~';
 
 		// return success msg
 	    $pre = $segments[0].'*$#'.substr(get_option('cforms'.$no.'_popup'),0,1);
-	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success')));
+	    return $pre . preg_replace ( '|\r\n|', '<br />', stripslashes(get_option('cforms'.$no.'_success'))) . $hide;
 
 	} // no admin mail sent!
 
@@ -823,7 +856,7 @@ function reset_captcha( $no = '' ){
 
 function cforms($args = '',$no = '') {
 
-	global $smtpsettings, $styles, $subID, $cforms_root, $wpdb, $track;
+	global $smtpsettings, $styles, $subID, $cforms_root, $wpdb, $track, $wp_db_version;
 
 	//Safety, in case someone uses '1' for the default form
 	$no = ($no=='1')?'':$no;
@@ -842,8 +875,6 @@ function cforms($args = '',$no = '') {
 	}
 	
 	$content = '';
-	$indent .= "\t";
-
 
 	$err=0;
 	$filefield=0;   // for multiple file upload fields
@@ -851,20 +882,20 @@ function cforms($args = '',$no = '') {
 	$validations = array();
 	$all_valid = 1;
 	$off=0;
+	$fieldsetnr=1;
 
 	$c_errflag=false;
 	$custom_error='';
-
-	$user = wp_get_current_user();
+	$usermessage_class='';
 	
 	if( isset($_POST['sendbutton'.$no]) ) {  /* alternative sending: both events r ok!  */
 
 		require_once (dirname(__FILE__) . '/lib_nonajax.php');
-	
+
+		$usermessage_class = $all_valid?'success':'failure';
+			
 	}
-	
-	$usermessage_class = $all_valid?'success':'failure';
-	
+
 
 	if ( get_option('cforms'.$no.'_tellafriend')=='2' && $send2author )
 		return;
@@ -880,14 +911,24 @@ function cforms($args = '',$no = '') {
 	$break='<br />';
 	$nl="\n";
 	$tab="\t";
+	$tt="\t\t";
+	$ntt="\n\t\t";
+	$nttt="\n\t\t\t";
 
 	//either show message above or below
 	if( substr(get_option('cforms'.$no.'_showpos'),0,1)=='y' ) {
-		$content .= $nl . $indent . $tab . '<p id="usermessage'.$no.'a" class="info ' . $usermessage_class . '" >' . $usermessage_text . '</p>' . $nl;
+		$content .= $ntt . '<div id="usermessage'.$no.'a" class="cf_info ' . $usermessage_class . '" >' . $usermessage_text . '</div>';
 		$actiontarget = 'a';
  	} else if ( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' )
 		$actiontarget = 'b';
- 	
+
+
+	// redirect == 2 : hide form?    || or if max entries reached!
+	if ( (get_option('cforms'.$no.'_redirect')==2 && isset($_POST['sendbutton'.$no]) && $all_valid) )
+		return $content;
+	else if ( get_option('cforms'.$no.'_maxentries')<>'' && get_cforms_submission_left($no)==0 )
+		return $content.stripslashes(get_option('cforms'.$no.'_limittxt'));
+	
  	
  	//alternative form action
 	$alt_action=false;
@@ -901,21 +942,22 @@ function cforms($args = '',$no = '') {
 		$action = $_SERVER['REQUEST_URI'] . '#usermessage'. $no . $actiontarget;
 
  	
-	$content .= $indent . $tab . '<form enctype="multipart/form-data" action="' . $action . '" method="post" class="cform" id="cforms'.$no.'form">' . $nl;
+	$content .= $ntt . '<form enctype="multipart/form-data" action="' . $action . '" method="post" class="cform" id="cforms'.$no.'form">' . $nl;
 
 
 	// start with no fieldset
-	$custom_error = '';
 	$fieldsetopen = false;
 	$verification = false;
+	
 	$captcha = false;
 	$upload = false;
 	$fscount = 1;
 	$ol = false;
 	global $dpflag;
 
-	$user = wp_get_current_user();
-
+	//??? check for WP2.0.2
+	if ( $wp_db_version >= 3440 )
+		$user = wp_get_current_user();
 
 	for($i = 1; $i <= $field_count; $i++) {
 
@@ -930,6 +972,7 @@ function cforms($args = '',$no = '') {
 		$field_emailcheck = $field_stat[3];
 		$field_clear      = $field_stat[4];
 		$field_disabled   = $field_stat[5];
+		$field_readonly   = $field_stat[6];
 
 
 		// ommit certain fields
@@ -941,35 +984,39 @@ function cforms($args = '',$no = '') {
 
 		// check for custom err message and split field_name
 	    $obj = explode('|err:', $field_name,2);
-		if ( $obj[1] <> '')	{
+	    $fielderr = $obj[1];
+	    
+		if ( $fielderr <> '')	{
 
 			    switch ( $field_type ) {
 			    
 			    case 'upload':	
-							$custom_error .= 'cf_uploadfile' . $no . '$#$' . ($obj[1]).'|';
+							$custom_error .= 'cf_uploadfile' . $no . '-'. $i . '$#$'.$fielderr.'|';
 			    			break;
 
 			    case 'captcha':	
-							$custom_error .= 'cforms_captcha' . $no . '$#$' . ($obj[1]).'|';
+							$custom_error .= 'cforms_captcha' . $no . '$#$'.$fielderr.'|';
 			    			break;
 
 			    case 'verification':	
-							$custom_error .= 'cforms_q'. $no . '$#$' . ($obj[1]).'|';
+							$custom_error .= 'cforms_q'. $no . '$#$'.$fielderr.'|';
 			    			break;
 
 				case "author":
 				case "url":
 				case "email":
 				case "comment":
-							$custom_error .= $field_type . '$#$' . ($obj[1]).'|';
+							$custom_error .= $field_type . '$#$'.$fielderr.'|';
 			    			break;
 
-			    default:	$custom_error .= 'cf'.$no.'_field_' . $i . '$#$' . ($obj[1]).'|';
+			    default:				    
+		    				preg_match('/^([^#\|]*).*/',$field_name,$input_name);
+							$custom_error .= (get_option('cforms'.$no.'_customnames')=='1')?str_replace(' ','_',$input_name[1]):'cf'.$no.'_field_'.$i;
+							$custom_error .= '$#$'.$fielderr.'|';
 			    			break;
 			    }
 		
-		}
-		
+		}		
 
 		//special treatment for selectboxes  
 		if (  in_array($field_type,array('multiselectbox','selectbox','radiobuttons','send2author','checkbox','checkboxgroup','ccbox','emailtobox'))  ){
@@ -982,7 +1029,7 @@ function cforms($args = '',$no = '') {
 
 		//check if fieldset is open
 		if ( !$fieldsetopen && !$ol && $field_type<>'fieldsetstart') {
-			$content .= $indent . $tab . '<ol class="cf-ol">' . $nl;
+			$content .= $tt . '<ol class="cf-ol">';
 			$ol = true;
 		}
 		
@@ -1002,80 +1049,118 @@ function cforms($args = '',$no = '') {
 			$labelclass = ' class="seccap"';
 
 
+		$defaultvalue = '';
+		// setting the default val & regexp if it exists
+		if ( ! in_array($field_type,array('fieldsetstart','fieldsetend','radiobuttons','send2author','checkbox','checkboxgroup','ccbox','emailtobox','multiselectbox','selectbox','verification')) ) {
+
+		    // check if default val & regexp are set
+		    $obj = explode('|', $obj[0],3);
+
+			if ( $obj[2] <> '')	$reg_exp = str_replace('"','&quot;',stripslashes($obj[2])); else $reg_exp='';
+		    if ( $obj[1] <> '')	$defaultvalue = stripslashes(($obj[1]));
+
+			$field_name = $obj[0];
+		}
+
 		//Label ID's
 		$labelIDx = '';
 		$labelID  = (get_option('cforms_labelID')=='1')?' id="label-'.$no.'-'.$i.'"':'';
 		
 		//<li> ID's
-		$liID = '';
-		$liID = (get_option('cforms_liID')=='1')?' id="li-'.$no.'-'.$i.'"':'';
+		$liID = ( get_option('cforms_liID')=='1' || 
+				  substr(get_option('cforms'.$no.'_showpos'),2,1)=="y" || 
+				  substr(get_option('cforms'.$no.'_showpos'),3,1)=="y" )?' id="li-'.$no.'-'.$i.'"':'';
 		
-
-		$defaultvalue = '';
-		// no labels and other goodies for fieldsets, radio- & checkboxes !
-		if ( ! in_array($field_type,array('fieldsetstart','fieldsetend','radiobuttons','send2author','checkbox','checkboxgroup','ccbox')) ) {
-
-		    // check if default val & regexp are set
-		    $obj = explode('|', $obj[0],3);
-
-			if ( $obj[2] <> '')	$reg_exp = stripslashes($obj[2]); else $reg_exp='';
-		    if ( $obj[1] <> '')	$defaultvalue = stripslashes(($obj[1]));
-
-			if ( ! in_array($field_type,array('emailtobox','multiselectbox','selectbox','verification')) )  //it's already set above, the others (cc, radio..) are treated diff anyways
-				$field_name = $obj[0];
-
-			//set label for
-			switch ($field_type){
-			  case 'verification':
-				  $label = 'cforms_q'.$no;
-			  break;
-			  case 'captcha':
-				  $label = 'cforms_captcha'.$no;
-			  break;
-			  case 'upload':
-				  $label = 'cf_uploadfile'.$no;
-			  break;
-			  default:
-				  $label = 'cf'.$no.'_field_' . $i;
-			  break;
-			}
-
-
-			//print label only for non "textonly" fields! Skip some others too, and handle them below indiv.
-			if( $field_type <> 'textonly' )
-				$content .= $nl . $indent . $tab . $tab . '<li'.$liID.'><label ' . $labelID . ' for="'.$label.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
-
+		//input field names & label
+		$input_id = $input_name = (get_option('cforms'.$no.'_customnames')=='1')?str_replace(' ','_',$field_name):'cf'.$no.'_field_'.$i;
+						
+		$field_class = '';
+		
+		switch ($field_type){
+			case 'verification':
+				$input_id = $input_name = 'cforms_q'.$no;
+				break;
+			case 'captcha':
+				$input_id = $input_name = 'cforms_captcha'.$no;
+				break;
+			case 'upload':
+				$input_id = $input_name = 'cf_uploadfile'.$no.'-'.$i;
+				$field_class = 'upload';
+				break;
+			case "send2author":
+			case "email":
+				$input_id = $input_name = $field_type;
+			case "author":
+			case "url":
+			case "datepicker":
+			case "yourname":
+			case "youremail":
+			case "friendsname":
+			case "friendsemail":
+			case "textfield":
+			case "pwfield":
+				$field_class = 'single';
+				break;
+			case "hidden":
+				$field_class = 'hidden';
+				break;
+			case 'comment':
+			case 'textarea':
+				$field_class = 'area';
+				break;
 		}
 
-		
-		// field classes
-		$field_class = 'default';
-		
-		if      ( $field_disabled )		$field_class .= ' disabled';
-		else if ( $field_emailcheck )	$field_class .= ' fldemail';
-		else if ( $field_required ) 	$field_class .= ' fldrequired';
+
+		// additional field classes		
+		if ( $field_disabled )		$field_class .= ' disabled';
+		if ( $field_readonly )		$field_class .= ' readonly';
+		if ( $field_emailcheck )	$field_class .= ' fldemail';
+		if ( $field_required ) 		$field_class .= ' fldrequired';
 
 		
 		$field_value = ''; 
-		if( !isset($_POST['sendbutton'.$no]) && isset($_GET['cf'.$no.'_field_'.$i]) )
-			$field_value = $_GET['cf'.$no.'_field_'.$i];
+		
+		//pre-populating fields...
+		if( !isset($_POST['sendbutton'.$no]) && isset($_GET[$input_name]) )
+			$field_value = $_GET[$input_name];
 
 		// an error ocurred:
+		$liERR = $insertErr = '';
 		if(! $all_valid){
-			$field_class .= ($validations[$i]==1)?'':' error';  //error ?
+		
+			if ( $validations[$i]==1 )
+				$field_class .= '';
+			else{
+				$field_class .= ' cf_error';
+				
+				//enhanced error display
+				if(substr(get_option('cforms'.$no.'_showpos'),2,1)=="y")
+					$liERR = ' class="cf_li_err"';
+				if(substr(get_option('cforms'.$no.'_showpos'),3,1)=="y")
+					$insertErr = ($fielderr<>'')?'<ul class="cf_li_text_err"><li>'.stripslashes($fielderr).'</li></ul>':'';
+			}
+			
 			
 			if ( $field_type == 'multiselectbox' || $field_type == 'checkboxgroup' ){
-				$field_value = $_POST['cf'.$no.'_field_' . $i];  // in this case it's an array! will do the stripping later
+				$field_value = $_POST[$input_name];  // in this case it's an array! will do the stripping later
 			}
 			else
-				$field_value = stripslashes(($_POST['cf'.$no.'_field_' . $i]));
+				$field_value = str_replace('"','&quot;',stripslashes($_POST[$input_name]));
+
 		}
+
+
+		//print label only for non "textonly" fields! Skip some others too, and handle them below indiv.
+		if( ! in_array($field_type,array('hidden','textonly','fieldsetstart','fieldsetend','ccbox','checkbox','checkboxgroup','send2author','radiobuttons')) )
+			$content .= $nttt . '<li'.$liID.$liERR.'>'.$insertErr.'<label' . $labelID . ' for="'.$input_id.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
+
 		
 		if ( $field_value=='' && $defaultvalue<>'' ) // if not reloaded (due to err) then use default values
 			$field_value=$defaultvalue;    
 
-		// field disabled, greyed out?
-		$disabled = $field_disabled?'disabled="disabled"':'';
+		// field disabled or readonly, greyed out?
+		$disabled = $field_disabled?' disabled="disabled"':'';
+		$readonly = $field_readonly?' readonly="readonly"':'';
 
 		$dp = '';
 		$naming = false;
@@ -1084,27 +1169,27 @@ function cforms($args = '',$no = '') {
 
 			case "upload":
 	  			$upload=true;  // set upload flag for ajax suppression!
-				$field = '<input ' . $disabled . ' type="file" name="cf_uploadfile'.$no.'[]" id="cf_uploadfile'.$no.'" class="cf_upload ' . $field_class . '"/>';
+				$field = '<input' . $readonly.$disabled . ' type="file" name="cf_uploadfile'.$no.'[]" id="cf_uploadfile'.$no.'-'.$i.'" class="cf_upload ' . $field_class . '"/>';
 				break;
 
 			case "textonly":
-				$field .= $indent . $tab . $tab . '<li'.$liID.' class="textonly' . (($defaultvalue<>'')?' '.$defaultvalue:'') . '" ' . (($reg_exp<>'')?' style="'.$reg_exp.'" ':'') . '>' . stripslashes(($field_name)) . '</li>';	 
+				$field .= $nttt . '<li'.$liID.' class="textonly' . (($defaultvalue<>'')?' '.$defaultvalue:'') . '"' . (($reg_exp<>'')?' style="'.$reg_exp.'" ':'') . '>' . stripslashes(($field_name)) . '</li>';	 
 				break;
 
 			case "fieldsetstart":
 				if ($fieldsetopen) {
-						$field = $nl . $indent . $tab . '</ol>' . $nl .
-								 $indent . $tab . '</fieldset>' . $nl;
+						$field = $ntt . '</ol>' . $nl .
+								 $tt . '</fieldset>' . $nl;
 						$fieldsetopen = false;
 						$ol = false;
 				}
 				if (!$fieldsetopen) {
 						if ($ol)
-							$field = $nl . $indent . $tab . '</ol>' . $nl;
+							$field = $ntt . '</ol>' . $nl;
 
-						$field .= $indent . $tab .'<fieldset class="cf-fs'.$fscount++.'">' . $nl .
-								  $indent . $tab . '<legend>' . stripslashes($field_name) . '</legend>' . $nl .
-								  $indent . $tab . '<ol class="cf-ol">';
+						$field .= $tt .'<fieldset class="cf-fs'.$fscount++.'">' . $nl .
+								  $tt . '<legend>' . stripslashes($field_name) . '</legend>' . $nl .
+								  $tt . '<ol class="cf-ol">';
 						$fieldsetopen = true;
 						$ol = true;
 		 		}
@@ -1112,58 +1197,73 @@ function cforms($args = '',$no = '') {
 
 			case "fieldsetend":
 				if ($fieldsetopen) {
-						$field = $nl . $indent . $tab . '</ol>' . $nl .
-								 $indent . $tab . '</fieldset>' . $nl;
+						$field = $ntt . '</ol>' . $nl .
+								 $tt . '</fieldset>' . $nl;
 						$fieldsetopen = false;
 						$ol = false;
 				} else $field='';
 				break;
 
 			case "verification":
-				$field = '<input type="text" name="cforms_q'.$no.'" id="cforms_q'.$no.'" class="secinput ' . $field_class . '" value="" />';
+				$field = '<input type="text" name="'.$input_name.'" id="cforms_q'.$no.'" class="secinput ' . $field_class . '" value=""/>';
 		    	$verification=true;
 				break;
 
 			case "captcha":
 				$_SESSION['turing_string_'.$no] = rc(4,5);
 				
-				$field = '<input type="text" name="cforms_captcha'.$no.'" id="cforms_captcha'.$no.'" class="secinput ' . $field_class . '" value="" />'.
+				$field = '<input type="text" name="'.$input_name.'" id="cforms_captcha'.$no.'" class="secinput' . $field_class . '" value=""/>'.
 						 '<img id="cf_captcha_img'.$no.'" class="captcha" src="'.$cforms_root.'/cforms-captcha.php?ts='.$no.'" alt=""/>'.
-						 '<a title="'.__('reset captcha image', 'cforms').'" href="javascript:reset_captcha(\''.$no.'\')"><img class="captcha-reset" src="'.$cforms_root.'/images/spacer.gif" alt=""/></a>';
+						 '<a title="'.__('reset captcha image', 'cforms').'" href="javascript:reset_captcha(\''.$no.'\')"><img class="captcha-reset" src="'.$cforms_root.'/images/spacer.gif" alt="Captcha"/></a>';
 		    	$captcha=true;
 				break;
 			
 			case "author":
 			case "url":
-			case "email":
-				$naming = $field_type;
-			
+			case "email":			
 			case "datepicker":
 			case "yourname":
 			case "youremail":
 			case "friendsname":
 			case "friendsemail":
 			case "textfield":
-				$naming = (!$naming)?'cf'.$no.'_field_'.$i:$naming;  		// if set by previous fieldtype
-
+			case "pwfield":
+				$type = ($field_type=='pwfield')?'password':'text';
+				$field_class = ($field_type=='datepicker')?$field_class.' cf_date':$field_class;
+				
 				if ($field_type=='datepicker') 
 					$dp = '<a href="javascript: void(0);" onmouseover="window.status=\'Show Calendar\';" onmouseout="window.status=\'\';"  '.
-					'onclick="dp.select(document.forms[\'cforms'.$no.'form\'].'.$naming.',\'anchor'.$i.'\',\''.get_option('cforms_dp_date').'\'); return false;" id="anchor'.$i.'" name="anchor'.$i.'">'.
-					'<img class="imgcalendar" src="'.$cforms_root.'/js/calendar.gif" alt=""></a>';
+					'onclick="dp.select(document.forms[\'cforms'.$no.'form\'].'.$input_id.',\'anchor'.$i.'\',\''.get_option('cforms_dp_date').'\'); return false;" id="anchor'.$i.'" name="anchor'.$i.'">'.
+					'<img class="imgcalendar" src="'.$cforms_root.'/js/calendar.gif" alt=""/></a>';
 
 			    $onfocus = $field_clear?' onfocus="clearField(this)" onblur="setField(this)"' : '';
 					
-				$field = '<input ' . $disabled . ' type="text" name="'. $naming . '" id="'. $naming . '" class="' . $field_class . '" value="' . $field_value  . '"'.$onfocus.'/>';
+				$field = '<input' . $readonly.$disabled . ' type="'.$type.'" name="'.$input_name.'" id="'.$input_id.'" class="' . $field_class . '" value="' . $field_value  . '"'.$onfocus.'/>';
 				  if ( $reg_exp<>'' )
-	           		 $field .= '<input type="hidden" name="'. $naming . '_regexp" id="cf'.$no.'_field_' . $i . '_regexp" value="'.$reg_exp.'"/>';
+	           		 $field .= '<input type="hidden" name="'.$input_name.'_regexp" id="'.$input_id.'_regexp" value="'.$reg_exp.'"/>';
 
 				$field .= $dp;
+				break;
+
+			case "hidden":
+
+				preg_match_all('/\\{([^\\{]+)\\}/',$field_value,$findall);
+				if ( count($findall[1]) > 0 ) {
+				$allfields = get_post_custom( get_the_ID() );
+
+					foreach ( $findall[1] as $fvar ) {
+						if( $allfields[$fvar][0] <> '')
+							$field_value = str_replace('{'.$fvar.'}', $allfields[$fvar][0], $field_value);
+					}
+				}
+				
+				$field .= $nttt . '<li class="cf_hidden"><input type="hidden" name="'.$input_name.'" id="'.$input_id.'" value="' . rawurlencode($field_value)  . '"/></li>';
 				break;
 
 			case "comment":
 			    $onfocus = $field_clear?' onfocus="clearField(this)" onblur="setField(this)"' : '';
 
-				$field = '<textarea ' . $disabled . ' cols="30" rows="8" name="comment" id="comment" class="' . $field_class . '"'. $onfocus.'>' . $field_value  . '</textarea>';
+				$field = '<textarea' . $readonly.$disabled . ' cols="30" rows="8" name="comment" id="comment" class="' . $field_class . '"'. $onfocus.'>' . $field_value  . '</textarea>';
 				  if ( $reg_exp<>'' )
 	           		 $field .= '<input type="hidden" name="comment" id="comment_regexp" value="'.$reg_exp.'"/>';
 				break;
@@ -1172,28 +1272,28 @@ function cforms($args = '',$no = '') {
 
 			    $onfocus = $field_clear?' onfocus="clearField(this)" onblur="setField(this)"' : '';
 
-				$field = '<textarea ' . $disabled . ' cols="30" rows="8" name="cf'.$no.'_field_' . $i . '" id="cf'.$no.'_field_' . $i . '" class="' . $field_class . '"'. $onfocus.'>' . $field_value  . '</textarea>';
+				$field = '<textarea' . $readonly.$disabled . ' cols="30" rows="8" name="'.$input_name.'" id="'.$input_id.'" class="' . $field_class . '"'. $onfocus.'>' . $field_value  . '</textarea>';
 				  if ( $reg_exp<>'' )
-	           		 $field .= '<input type="hidden" name="cf'.$no.'_field_' . $i . '_regexp" id="cf'.$no.'_field_' . $i . '_regexp" value="'.$reg_exp.'"/>';
+	           		 $field .= '<input type="hidden" name="'.$input_name.'_regexp" id="'.$input_id.'_regexp" value="'.$reg_exp.'"/>';
 				break;
 
 	   		case "ccbox":
 			case "checkbox":
 				$err='';
-				if(! $all_valid)
-						$err = ($validations[$i]==1)?'':' errortxt';  //error ?
+				if( !$all_valid && $validations[$i]<>1 )
+					$err = ' cf_errortxt';
 
-			  if ( $options[1]<>'' ) {
-				 		$before = $nl . $indent . $tab . $tab . '<li'.$liID.'>';
-						$after  = '<label ' . $disabled . $labelID . ' for="cf'.$no.'_field_' . $i . '" class="cf-after'.$err.'"><span>' . ($options[1]) . '</span></label></li>';
-				 		$ba = 'a ';
+				if ( $options[1]<>'' ) {
+				 		$before = '<li'.$liID.$liERR.'>'.$insertErr;
+						$after  = '<label'. $labelID . ' for="'.$input_id.'" class="cf-after'.$err.'"><span>' . ($options[1]) . '</span></label></li>';
+				 		$ba = 'a';
 				}
-				else {
-						$before = $nl . $indent . $tab . $tab . '<li'.$liID.'><label ' . $disabled . $labelID . ' for="cf'.$no.'_field_' . $i . '" class="cf-before'. $err .'"><span>' . ($field_name) . '</span></label>';
+				else {					
+						$before = '<li'.$liID.$liERR.'>'.$insertErr.'<label' . $labelID . ' for="'.$input_name.'" class="cf-before'. $err .'"><span>' . ($field_name) . '</span></label>';
 				 		$after  = '</li>';
-				 		$ba = 'b ';
+				 		$ba = 'b';
 				}
-				$field = $before . '<input ' . $disabled . ' type="checkbox" name="cf'.$no.'_field_' . $i . '" id="cf'.$no.'_field_' . $i . '" class="cf-box-' . $ba . $field_class . '" '.($field_value?'checked="checked"':'').' />' . $after;
+				$field = $nttt . $before . '<input' . $readonly.$disabled . ' type="checkbox" name="'.$input_name.'" id="'.$input_id.'" class="cf-box-' . $ba . $field_class . '"'.($field_value?' checked="checked"':'').'/>' . $after;
 
 				break;
 
@@ -1201,9 +1301,8 @@ function cforms($args = '',$no = '') {
 			case "checkboxgroup":
 				$liID_b = ($liID <>'')?substr($liID,0,-1) . 'items"':'';
 				array_shift($options);
-				$field .= $nl . $indent . $tab . $tab . '<li'.$liID.' class="cf-box-title">' . (($field_name)) . '</li>' . 
-						  $nl . $indent . $tab . $tab . '<li'.$liIDb.' class="cf-box-group">' . $nl .
-						  $indent . $tab . $tab . $tab;
+				$field .= $nttt . '<li'.$liID.' class="cf-box-title">' . (($field_name)) . '</li>' . 
+						  $nttt . '<li'.$liIDb.' class="cf-box-group">';
 				$id=1; $j=0;
 				foreach( $options as $option  ) {
 
@@ -1221,19 +1320,19 @@ function cforms($args = '',$no = '') {
 						if ( $labelID<>'' ) $labelIDx = substr($labelID,0,-1) . $id . '"';
 
 						if ( $opt[0]=='' )
-							$field .= '<br />';
+							$field .= $nttt . $tab . '<br />';
 						else
-							$field .= '<input ' . $disabled . ' type="checkbox" id="cf'.$no.'_field_'.$i. $id . '" name="cf'.$no.'_field_' . $i . '[]" value="'.$opt[1].'" '.$checked.' class="cf-box-b"/>'.
-											'<label ' . $disabled . $labelIDx . ' for="cf'.$no.'_field_'. $i . ($id++) . '" class="cf-group-after"><span>'.$opt[0] . "</span></label>";
+							$field .= $nttt . $tab . '<input' . $readonly.$disabled . ' type="checkbox" id="'. $input_id . $id . '" name="'. $input_name . '[]" value="'.$opt[1].'" '.$checked.' class="cf-box-b"/>'.
+									  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-group-after"><span>'.$opt[0] . "</span></label>";
 											
 					}
-				$field .= $nl . $indent . $tab . $tab . '</li>';
+				$field .= $nttt . '</li>';
 				break;
 				
 				
 			case "multiselectbox":
-				//$field .= $nl . $indent . $tab . $tab . '<li><label ' . $labelID . ' for="'.$label.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
-				$field .= '<select ' . $disabled . ' multiple="multiple" name="cf'.$no.'_field_' . $i . '[]" id="cf'.$no.'_field_' . $i . '" class="cfselectmulti ' . $field_class . '">';
+				//$field .= $nttt . '<li><label ' . $labelID . ' for="'.$input_name.'"'. $labelclass . '><span>' . stripslashes(($field_name)) . '</span></label>';
+				$field .= '<select' . $readonly.$disabled . ' multiple="multiple" name="'.$input_name.'[]" id="'.$input_id.'" class="cfselectmulti ' . $field_class . '">';
 				array_shift($options);
 				$second = false;
 				$j=0;
@@ -1244,55 +1343,54 @@ function cforms($args = '',$no = '') {
                     
                     $checked = '';
                     if ( $opt[1]==stripslashes(htmlspecialchars($field_value[$j])) )  {
-                        $checked = 'selected="selected"';
+                        $checked = ' selected="selected"';
                         $j++;
                     }
                         
-                    $field.= '<option value="'. $opt[1] .'" '.$checked.'>'.$opt[0].'</option>';
+                    $field.= $nttt . $tab . '<option value="'. $opt[1] .'"'.$checked.'>'.$opt[0].'</option>';
                     $second = true;
                     
 				}
-				$field.= '</select>';
+				$field.= $nttt . '</select>';
 				break;
 
 			case "emailtobox":
 			case "selectbox":
-				$field = '<select ' . $disabled . ' name="cf'.$no.'_field_' . $i . '" id="cf'.$no.'_field_' . $i . '" class="cformselect ' . $field_class . '">';
+				$field = '<select' . $readonly.$disabled . ' name="'.$input_name.'" id="'.$input_id.'" class="cformselect' . $field_class . '">';
 				array_shift($options); $jj=$j=0;
 				$second = false;
 				foreach( $options as $option  ) {
 
-						//supporting names & values
-				    $opt = explode('|', $option,2);
-						if ( $opt[1]=='' ) $opt[1] = $opt[0];
+					//supporting names & values
+				    $opt = explode('|', $option,2);		if ( $opt[1]=='' ) $opt[1] = $opt[0];
 
 						//email-to-box valid entry?
 				    if ( $field_type == 'emailtobox' && $opt[1]<>'-' )
 								$jj = $j++; else $jj = '-';
 
 				    $checked = '';
-						if( $field_value == '' || $field_value == '-') {
-								if ( !$second )
-								    $checked = 'selected="selected"';
-						}	else
-								if ( $opt[1]==$field_value || $jj==$field_value ) $checked = 'selected="selected"';
-						    
-						$field.= '<option value="'.(($field_type=='emailtobox')?$jj:$opt[1]).'" '.$checked.'>'.$opt[0].'</option>';
-						$second = true;
+
+					if( $field_value == '' || $field_value == '-') {
+							if ( !$second )
+							    $checked = ' selected="selected"';
+					}	else
+							if ( $opt[1]==$field_value || $jj==$field_value ) 
+								$checked = ' selected="selected"';
+					    
+					$field.= $nttt . $tab . '<option value="'.(($field_type=='emailtobox')?$jj:$opt[1]).'"'.$checked.'>'.$opt[0].'</option>';
+					$second = true;
+					
 				}
-				$field.= '</select>';
+				$field.= $nttt . '</select>';
 				break;
 
-			case "send2author":
-				$naming = $field_type;
-				
+			case "send2author":				
 			case "radiobuttons":
-				$naming = (!$naming)?'cf'.$no.'_field_'.$i:$naming;  		// if set by previous fieldtype
 				$liID_b = ($liID <>'')?substr($liID,0,-1) . 'items"':'';	//only if label ID's active
 
 				array_shift($options);
-				$field .= $nl . $indent . $tab . $tab . '<li'.$liID.' class="cf-box-title">' . (($field_name)) . '</li>' . 
-						  $nl . $indent . $tab . $tab . '<li'.$liID_b.'>';
+				$field .= $nttt . '<li'.$liID.' class="cf-box-title">' . (($field_name)) . '</li>' . 
+						  $nttt . '<li'.$liID_b.' class="cf-box-group">';
 				$second = false; $id=1;
 				foreach( $options as $option  ) {
 				    $checked = '';
@@ -1303,18 +1401,19 @@ function cforms($args = '',$no = '') {
 
 						if( $field_value == '' ) {
 								if ( !$second )
-								    $checked = 'checked="checked"';
+								    $checked = ' checked="checked"';
 						}	else
-								if ( $opt[1]==$field_value ) $checked = 'checked="checked"';
+								if ( $opt[1]==$field_value ) $checked = ' checked="checked"';
 						
 						if ( $labelID<>'' ) $labelIDx = substr($labelID,0,-1) . $id . '"';
 						
-						$field .= '<input ' . $disabled . ' type="radio" id="'. $naming . $id . '" name="'. $naming . '" value="'.$opt[1].'" '.$checked.' class="cf-box-a'.(($second)?' cformradioplus':'').'"/>'.
-											'<label ' . $disabled . $labelIDx . ' for="'. $naming . ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>$break";
+						$field .= $nttt . $tab .
+								  '<input' . $readonly.$disabled . ' type="radio" id="'. $input_id . $id . '" name="'.$input_name.'" value="'.$opt[1].'"'.$checked.' class="cf-box-b'.(($second)?' cformradioplus':'').'"/>'.
+								  '<label' . $labelIDx . ' for="'. $input_id . ($id++) . '" class="cf-after"><span>'.$opt[0] . "</span></label>$break";
 											
 						$second = true;
 					}
-				$field .= '</li>';
+				$field .= $nttt  . '</li>';
 				break;
 				
 		}
@@ -1323,22 +1422,22 @@ function cforms($args = '',$no = '') {
 		$content .= $field;
 
 		// adding "required" text if needed
-		if($field_emailcheck == 1 && get_option('cforms'.$no.'_emailrequired')<>'' )
-			$content .= '<span class="emailreqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_emailrequired')).'</span>';
-		else if($field_required == 1 && $field_type <> 'checkbox' && get_option('cforms'.$no.'_required')<>'' )
-			$content .= '<span class="reqtxt">&nbsp;'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
+		if($field_emailcheck == 1)
+			$content .= '<span class="emailreqtxt">'.stripslashes(get_option('cforms'.$no.'_emailrequired')).'</span>';
+		else if($field_required == 1 && $field_type <> 'checkbox')
+			$content .= '<span class="reqtxt">'.stripslashes(get_option('cforms'.$no.'_required')).'</span>';
 
 		//close out li item
-		if ( ! in_array($field_type,array('fieldsetstart','fieldsetend','radiobuttons','checkbox','checkboxgroup','ccbox','textonly')) )
+		if ( ! in_array($field_type,array('hidden','fieldsetstart','fieldsetend','radiobuttons','checkbox','checkboxgroup','ccbox','textonly')) )
 			$content .= '</li>';
 		
 	} //all fields
 
 
 	if ( $ol )
-		$content .= $nl . $indent . $tab . '</ol>' . $nl;
+		$content .= $ntt . '</ol>';
 	if ( $fieldsetopen )
-		$content .= $nl . $indent . $tab . '</fieldset>' . $nl;
+		$content .= $ntt . '</fieldset>';
 
 
 	// rest of the form
@@ -1349,46 +1448,53 @@ function cforms($args = '',$no = '') {
 	else
 		$ajaxenabled = '';
 
+
 	// just to appease "strict"
-	$content .= $indent . $tab . '<fieldset class="cf_hidden">' . $nl;
+	$content .= $ntt . '<fieldset class="cf_hidden">';
 
 	// if visitor verification turned on:
 	if ( $verification )
-		$content .= $nl . $indent . $tab . '<input type="hidden" name="cforms_a'.$no.'" id="cforms_a'.$no.'" value="' . md5(rawurlencode(strtolower($q[1]))) . '"/>';
+		$content .= $nttt .'<input type="hidden" name="cforms_a'.$no.'" id="cforms_a'.$no.'" value="' . md5(rawurlencode(strtolower($q[1]))) . '"/>';
 
 	if ( $captcha )
-		$content .= $nl . $indent . $tab . '<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5(strtolower($_SESSION['turing_string_'.$no])) . '"/>';
+		$content .= $nttt .'<input type="hidden" name="cforms_cap'.$no.'" id="cforms_cap'.$no.'" value="' . md5(strtolower($_SESSION['turing_string_'.$no])) . '"/>';
+
+	$custom_error=substr(get_option('cforms'.$no.'_showpos'),2,1).substr(get_option('cforms'.$no.'_showpos'),3,1).$custom_error;
 
 	if ( get_option('cforms'.$no.'_tellafriend')>0 ){
-		$content .= $nl . $indent . $tab . '<input type="hidden" name="comment_post_ID" id="comment_post_ID" value="' . ( isset($_GET['pid'])? $_GET['pid'] : get_the_ID() ) . '"/>';
-		$content .= $nl . $indent . $tab . '<input type="hidden" name="cforms_pl'.$no.'" id="cforms_pl'.$no.'" value="' . ( isset($_GET['pid'])? get_permalink($_GET['pid']) : get_permalink() ) . '"/>';
+		if ( get_option('cforms'.$no.'_tellafriend')==2 ) 
+			$nono = ''; else $nono = $no;
+			
+		$content .= $nttt . '<input type="hidden" name="comment_post_ID'.$nono.'" id="comment_post_ID'.$nono.'" value="' . ( isset($_GET['pid'])? $_GET['pid'] : get_the_ID() ) . '"/>' . 
+					$nttt . '<input type="hidden" name="cforms_pl'.$no.'" id="cforms_pl'.$no.'" value="' . ( isset($_GET['pid'])? get_permalink($_GET['pid']) : get_permalink() ) . '"/>';
 	}
 	
-	$content .= $indent . $tab . $tab . '<input type="hidden" name="cf_working'.$no.'" id="cf_working'.$no.'" value="'.rawurlencode(get_option('cforms'.$no.'_working')).'"/>'. $nl .
-				$indent . $tab . $tab . '<input type="hidden" name="cf_failure'.$no.'" id="cf_failure'.$no.'" value="'.rawurlencode(get_option('cforms'.$no.'_failure')).'"/>'. $nl .
-				$indent . $tab . $tab . '<input type="hidden" name="cf_codeerr'.$no.'" id="cf_codeerr'.$no.'" value="'.rawurlencode(get_option('cforms_codeerr')).'"/>'. $nl .
-				$indent . $tab . $tab . '<input type="hidden" name="cf_customerr'.$no.'" id="cf_customerr'.$no.'" value="'.rawurlencode($custom_error).'"/>'. $nl .
-				$indent . $tab . $tab . '<input type="hidden" name="cf_popup'.$no.'"   id="cf_popup'.$no.'"   value="'.get_option('cforms'.$no.'_popup').'"/>' . $nl;
+	$content .= $nttt . '<input type="hidden" name="cf_working'.$no.'" id="cf_working'.$no.'" value="'.rawurlencode(get_option('cforms'.$no.'_working')).'"/>'.
+				$nttt . '<input type="hidden" name="cf_failure'.$no.'" id="cf_failure'.$no.'" value="'.rawurlencode(get_option('cforms'.$no.'_failure')).'"/>'.
+				$nttt . '<input type="hidden" name="cf_codeerr'.$no.'" id="cf_codeerr'.$no.'" value="'.rawurlencode(get_option('cforms_codeerr')).'"/>'.
+				$nttt . '<input type="hidden" name="cf_customerr'.$no.'" id="cf_customerr'.$no.'" value="'.rawurlencode($custom_error).'"/>'.
+				$nttt . '<input type="hidden" name="cf_popup'.$no.'" id="cf_popup'.$no.'" value="'.get_option('cforms'.$no.'_popup').'"/>';
 
-	$content .= $indent . $tab . '</fieldset>' . $nl;
+	$content .= $ntt . '</fieldset>';
 
-	$content .= $indent . $tab . '<p class="cf-sb"><input type="submit" name="sendbutton'.$no.'" id="sendbutton'.$no.'" class="sendbutton" value="' . get_option('cforms'.$no.'_submit_text') . '"'.
-										$ajaxenabled.'/></p>' . $nl;
+
+	$content .= $ntt . '<p class="cf-sb"><input type="submit" name="sendbutton'.$no.'" id="sendbutton'.$no.'" class="sendbutton" value="' . get_option('cforms'.$no.'_submit_text') . '"'.
+				$ajaxenabled.'/></p>';
 		
-	$content .= $indent . $tab . '</form>' . $nl;
+	$content .= $ntt . '</form>';
 
 	if ( get_option('cforms_datepicker')=='1' && !$dpflag ){
-		$content .= $indent . $tab . '<div id="datepicker" style="position:absolute;visibility:hidden;z-index:999;"></div><script type="text/javascript">if ( !dp ) dpinit();</script>' . $nl;
+		$content .= $ntt . '<div id="datepicker" style="position:absolute;visibility:hidden;z-index:999;"></div><script type="text/javascript">if ( !dp ) dpinit();</script>';
 		$dpflag   = true;		
 	}
 	
 	//link love? you bet ;)
-		$content .= $indent . $tab . '<p class="linklove" id="ll'. $no 	.'"><a href="http://www.deliciousdays.com/cforms-plugin"><em>cforms</em> contact form by delicious:days</a></p>' . $nl;
+		$content .= $ntt . '<p class="linklove" id="ll'. $no .'"><a href="http://www.deliciousdays.com/cforms-plugin"><em>cforms</em> contact form by delicious:days</a></p>';
 	
 
 	//either show message above or below
 	if( substr(get_option('cforms'.$no.'_showpos'),1,1)=='y' )
-		$content .= $indent . $tab . '<p id="usermessage'.$no.'b" class="info ' . $usermessage_class . '" >' . $usermessage_text . '</p>' . $nl;
+		$content .= $tt . '<div id="usermessage'.$no.'b" class="cf_info ' . $usermessage_class . '" >' . $usermessage_text . '</div>' . $nl;
 
 	return $content;
 }
@@ -1411,8 +1517,6 @@ function rc($min,$max)
 
 }
 
-function cforms_is_email($string)
-{ return eregi("^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$", $string); }
 
 // some css for positioning the form elements
 function cforms_style() {
@@ -1428,7 +1532,8 @@ function cforms_style() {
 			 "\t".'dp = new CalendarPopup(\'datepicker\');'."\n".
 			 "\t".'dp.setTodayText(\''.stripslashes(get_option('cforms_dp_today')).'\');'."\n".
 			 "\t".'dp.setMonthNames('.stripslashes(get_option('cforms_dp_months')).');'."\n".
-			 "\t".'dp.setDayHeaders('.stripslashes(get_option('cforms_dp_days')).');}'."\n".
+			 "\t".'dp.setDayHeaders('.stripslashes(get_option('cforms_dp_days')).');'."\n".
+			 "\t".'dp.setWeekStartDay('.stripslashes(get_option('cforms_dp_start')).');}'."\n".
 			 '</script>'."\n";
 	}
 	echo '<!-- End Of Script Generated By cforms -->'."\n\n";
@@ -1445,12 +1550,17 @@ function cforms_insert( $content ) {
 	
 		for ($i=1;$i<=$forms;$i++) {
 			if($i==1) {
+
 		  		if(preg_match('#<!--cforms1?-->#', $content) && check_for_taf('',$post->ID) )
-		   			$content = preg_replace('/(<p>)?<!--cforms1?-->(<\/p>)?/', cforms(''), $content);
+		   			$content = preg_replace('/(<p>)?<!--cforms1?-->(<\/p>)?/', cforms('').'$1$2', $content);
+
 			} else {
-		 		 if(preg_match('#<!--cforms'.$i.'-->#', $content) && check_for_taf($i,$post->ID) )
-					$content = preg_replace('/(<p>)?<!--cforms'.$i.'-->(<\/p>)?/', cforms('',$i), $content);
+
+		 		if(preg_match('#<!--cforms'.$i.'-->#', $content) && check_for_taf($i,$post->ID) )
+					$content = preg_replace('/(<p>)?<!--cforms'.$i.'-->(<\/p>)?/', cforms('',$i).'$1$2', $content);
+
 			}
+  			$content = str_replace('<p></p>','',$content);
 		}
 		
 	}
@@ -1468,7 +1578,8 @@ function build_fstat($fields) {
         if ( $fields['isemail'][$i] == '') $fields['isemail'][$i] = '0';
         if ( $fields['isclear'][$i] == '') $fields['isclear'][$i] = '0';
         if ( $fields['isdisabled'][$i] == '') $fields['isdisabled'][$i] = '0';
-        $cfarray[$i]=$fields['label'][$i].'$#$'.$fields['type'][$i].'$#$'.$fields['isreq'][$i].'$#$'.$fields['isemail'][$i].'$#$'.$fields['isclear'][$i].'$#$'.$fields['isdisabled'][$i];
+        if ( $fields['isreadonly'][$i] == '') $fields['isreadonly'][$i] = '0';
+        $cfarray[$i]=$fields['label'][$i].'$#$'.$fields['type'][$i].'$#$'.$fields['isreq'][$i].'$#$'.$fields['isemail'][$i].'$#$'.$fields['isclear'][$i].'$#$'.$fields['isdisabled'][$i].'$#$'.$fields['isreadonly'][$i];
     }
     return $cfarray;
 }
@@ -1578,6 +1689,9 @@ function enable_tellafriend($post_ID) {
 
 
 function widget_cforms_init() {
+
+	global $cforms_root;
+
 	if (! function_exists("register_sidebar_widget")) {
 		return;
 	}
@@ -1590,21 +1704,37 @@ function widget_cforms_init() {
 		preg_match('/^.*widgetcform([^"]*)".*$/',$before_widget,$form_no);
 
 		$no = ($form_no[1]=='0')?'':(int)($form_no[1]+1);
-		echo $before_widget . "<!--oli $no-->" . insert_cform($no) . $after_widget;
+		echo $before_widget . "<!--$no-->" . insert_cform($no) . $after_widget;
 	}
 
 	for ( $i=0;$i<get_option('cforms_formcount');$i++ ) {
 	
 		$no = ($i==0)?'':($i+1);
 		$form = substr(get_option('cforms'.$no.'_fname'),0,10).'...';
+		$url = 'url('.$cforms_root.'/images/cfii.gif) no-repeat right 1px;';
 		
 		$nodisp = ($i==0)?'default':'#'.($i+1);
-		register_sidebar_widget('cforms II ('.$nodisp.')<br />&raquo;'.$form, 'widget_cforms','widgetcform'.$i);
+		register_sidebar_widget('<span style="line-height:1.2em;padding:5px;display:block;height:31px;width:94%;position:relative; top:-1px; left:0;background:'.$url.'">cforms II ('.$nodisp.')<br />&raquo;'.$form.'</span>', 'widget_cforms','widgetcform'.$i);
 	}
 
 }
 
+// get # of submission left (max subs)
+function get_cforms_submission_left($no='') {  
+	global $wpdb;
 
+	if ( $no==0 || $no==1 ) $no='';
+	$max   = (int)get_option('cforms'.$no.'_maxentries');
+	if( $max == '' || get_option('cforms_database')=='0' )
+		return -1;
+		
+	$entries = $wpdb->get_row("SELECT count(id) as submitted FROM {$wpdb->cformssubmissions} WHERE form_id='{$no}'");
+
+	if( $max-$entries->submitted > 0)
+		return ($max-$entries->submitted);
+	else
+		return 0;
+}
 
 ### add actions
 if (function_exists('add_action')){
@@ -1624,9 +1754,9 @@ if (function_exists('add_action')){
 	$admin = dirname($loc);	
 	$admin = ( strpos($admin,'wp-admin')!==false )?true:false;
 
-	if ( $admin && basename($loc) == 'index.php' && get_option('cforms_showdashboard')=='1') {
+	if ( get_option('cforms_showdashboard')=='1' && get_option('cforms_database')=='1' ) {	
 		require_once(dirname(__FILE__) . '/lib_dashboard.php');
-		add_action('admin_footer', 'cforms_dashboard');
+		add_action( 'activity_box_end', 'cforms_dashboard', 1 );
 	}
 
 	// Set 'manage_database' Capabilities To Administrator

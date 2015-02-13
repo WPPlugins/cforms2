@@ -54,6 +54,9 @@ function download_cforms() {
 			$buffer .= 'fm:'.get_option('cforms'.$no.'_fromemail') . $br;
 			$buffer .= 'tf:'.get_option('cforms'.$no.'_tellafriend') . $br;
 			$buffer .= 'db:'.get_option('cforms'.$no.'_dashboard') . $br;
+			$buffer .= 'mx:'.get_option('cforms'.$no.'_maxentries') . $br;
+			$buffer .= 'lt:'.preg_replace ( '|\r\n|', '$n$',get_option('cforms'.$no.'_limittxt')) . $br;
+			$buffer .= 'cn:'.get_option('cforms'.$no.'_customnames') . $br;
 			
 			header("Pragma: public");
 			header("Expires: 0");

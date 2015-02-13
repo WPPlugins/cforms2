@@ -142,6 +142,15 @@
 		if ( !(strpos($importdata[34], 'db:')===false) )
 					update_option('cforms'.$no.'_dashboard',substr( trim($importdata[34]), 3) );
 
+		if ( !(strpos($importdata[35], 'mx:')===false) )
+					update_option('cforms'.$no.'_maxentries',substr( trim($importdata[35]), 3) );
+
+		if ( !(strpos($importdata[36], 'lt:')===false) )
+					update_option('cforms'.$no.'_limittxt',str_replace ('$n$', "\r\n",substr( trim($importdata[36]), 3) ));
+
+		if ( !(strpos($importdata[37], 'cn:')===false) )
+					update_option('cforms'.$no.'_customnames', substr( trim($importdata[37]), 3) );
+
 	echo '<div id="message" class="updated fade"><p>'.__('All form specific settings have been restored from the backup file.', 'cforms').'</p></div>';
 	}
 		

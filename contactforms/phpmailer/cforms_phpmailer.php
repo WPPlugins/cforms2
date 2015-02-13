@@ -6,17 +6,26 @@ function cforms_phpmailer( $no, $frommail, $field_email, $to, $vsubject, $messag
 		$mail = new PHPMailer();
 		$mail->ClearAllRecipients();
 		$mail->ClearAddresses();
-		$mail->ClearAttachments(); 
+		$mail->ClearAttachments();
 		
 		include_once ('phpmailer.lang-en.php');
         $mail->language = $PHPMAILER_LANG;
 
-		$mail->PluginDir=ABSPATH.WPINC.'/'; 
+		$mail->PluginDir = dirname(__FILE__).'/'; 
 
 		$mail->IsSMTP();                    // send via SMTP
-		$mail->Host     = $smtpsettings[1]; // SMTP servers
-		if ( $smtpsettings[2]<>''){
+		
+		$mail->Host			= $smtpsettings[1]; // SMTP servers
+
+		//$mail->SMTPDebug = true;
+
+		if ( $smtpsettings[2]<>'' && $smtpsettings[4]<>'' ){
 			$mail->SMTPAuth = true;         // turn on SMTP authentication
+
+			//secure stuff
+			$mail->SMTPSecure = $smtpsettings[4];   // sets the prefix to the servier
+			$mail->Port       = $smtpsettings[5];   // set the SMTP port 
+
 			$mail->Username = $smtpsettings[2]; // SMTP username
 			$mail->Password = $smtpsettings[3]; // SMTP password
 		}

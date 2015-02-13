@@ -70,6 +70,8 @@
 		update_option('cforms'.$i.'_success',$tempo);
 		$tempo = get_option('cforms'.($i+1).'_failure');
 		update_option('cforms'.$i.'_failure',$tempo);
+		$tempo = get_option('cforms'.($i+1).'_limittxt');
+		update_option('cforms'.$i.'_limittxt',$tempo);
 		$tempo = get_option('cforms'.($i+1).'_working');
 		update_option('cforms'.$i.'_working',$tempo);
 		$tempo = get_option('cforms'.($i+1).'_popup');
@@ -93,6 +95,8 @@
 		update_option('cforms'.$i.'_tellafriend',$tempo);
 		$tempo = get_option('cforms'.($i+1).'_dashboard');
 		update_option('cforms'.$i.'_dashboard',$tempo);
+		$tempo = get_option('cforms'.($i+1).'_maxentries');
+		update_option('cforms'.$i.'_maxentries',$tempo);
 		
 		//sorry, but WP2.2 doesn quickly enough flush the cache!
 		if ( function_exists (wp_cache_init) ) 

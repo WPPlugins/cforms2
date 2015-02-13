@@ -32,8 +32,9 @@
 			update_option("cforms{$no}_tellafriend", $data[1]);
 		}
 		else if( $data[0]=='tt' ){
-			update_option("cforms{$no}_cmsg", str_replace(' |nl| ',"\n",$data[1]) );
-			update_option("cforms{$no}_cmsg_html", str_replace(' |nl| ',"\n",$data[1]) );
+			update_option("cforms{$no}_cmsg", str_replace('|nl|',"\n",$data[1]) );
+			update_option("cforms{$no}_cmsg_html", str_replace('|nl|',"<br />\n",$data[1]) );
+			update_option("cforms{$no}_confirm", '1');
 			$taf = $data[1];
 		}
 		else if( $data[0]=='ts' ){

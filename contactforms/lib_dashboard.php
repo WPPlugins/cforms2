@@ -31,15 +31,7 @@ function cforms_dashboard() {
 		$content.= "<li>".__('No entries so far','cforms')."</li>";
 		
 	$content.= "</ul>";
-
-	print 
-	'<script language="javascript" type="text/javascript"> 
-		var ele = document.getElementById("zeitgeist");
-		if (ele) {
-			var div = document.createElement("DIV");
-			div.innerHTML = "'.$content.'";
-			ele.appendChild(div);
-	} </script>';
 	
+	echo $content;	
 }
 ?>

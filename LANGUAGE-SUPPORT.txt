@@ -10,7 +10,7 @@ cforms supports WP localization.
 
 (3) In case the translation author has included localized title images, you 
     may want to replace the original ones at plugins/contactform/images/ with
-    the one provided.
+    the onex provided.
     
 
 Note:
@@ -28,7 +28,11 @@ Authors:
 
 cforms currently supports the following languages:
 
+*) Danish             Author: Mads C. Jensen       jensen.mads@gmail.com
 *) English (default)  Author: Oliver Seidel        oliver.seidel@deliciousdays.com
+*) French             Author: Serge RAUBER         serge@kalyx.fr
 *) German             Author: Sven Wappler         wappler@wappler.eu
-*) Spanish            Author: Samuel Aguilera      samuel.aguilera@agamum.net
 *) Hungarian          Author: Ungvári Béla         life-univ@freemail.hu
+*) Japanese           Author: Hiroaki Miyashita    webmaster@wordpressgogo.com
+*) Russian            Author: Sofia Panchenko      letter@sonika.ru
+*) Spanish            Author: Samuel Aguilera      samuel.aguilera@agamum.net

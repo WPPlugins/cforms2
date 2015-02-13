@@ -1,15 +1,28 @@
 <?php
-$filedir = dirname(__FILE__); 
-$blogroot = substr($filedir,0,strpos($filedir,'wp-content/'));
+$filedir = dirname(__FILE__);
+if ( strpos($filedir,'/wp-content/') )
+	$IIS = '/';
+else
+	$IIS = '\\';
+
+$blogroot = substr($filedir,0,strpos($filedir,"wp-content{$IIS}"));
 require_once($blogroot.'wp-blog-header.php');
+
+//IIS hack
+if (!isset($_SERVER['REQUEST_URI'])){
+    if(isset($_SERVER['SCRIPT_NAME']))
+        $_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'];
+    else
+        $_SERVER['REQUEST_URI'] = $_SERVER['PHP_SELF'];
+}
 
 $wwwURI = $_SERVER['REQUEST_URI'];
 $x = strpos($wwwURI,'/wp-content/');
 $tinyURI = substr($wwwURI,0,$x) . '/wp-includes/js/tinymce';
 
-$a = substr($filedir, strpos($filedir,'/wp-content/plugins/'));
-$plugindir = substr($a , 0, strpos($a,'/js') );
-$pluginURL = get_settings('siteurl') . $plugindir;
+$a = substr($filedir, strpos($filedir,"{$IIS}wp-content{$IIS}plugins{$IIS}"));
+$plugindir = substr($a , 0, strpos($a,"{$IIS}js") );
+$pluginURL = get_settings('siteurl') . str_replace('\\','/',$plugindir);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>

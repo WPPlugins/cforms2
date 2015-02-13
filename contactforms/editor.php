@@ -12,14 +12,25 @@ function cforms_addbuttons() {
 				add_action('tinymce_before_init','cforms_button_script');
 		}
 		else {
+				add_action('marker_css','cforms_css',0);
 				// Do it in the old way with buttonsnap
-				$button_image_url = $cforms_root . '/images/buttonpic.gif';
+				$button_image_url = $cforms_root . '/images/button.gif';
 				buttonsnap_separator();
+
+				$forms = get_option('cforms_formcount');
+				for ($i=1;$i<=$forms;$i++)
+						buttonsnap_register_marker('cforms'.(($i==1)?'':$i),'cformscss');
+
 				buttonsnap_jsbutton($button_image_url, __('cforms', 'cforms'), 'cforms_buttonscript();');
 		}
 
 }
 
+// used to insert button in wordpress 2.1x editor
+function cforms_css() {
+	global $cforms_root;
+	echo ".cformscss{ background: #F0F0EE url(".$cforms_root."/images/cfii_code_ed.jpg) no-repeat top right; overflow:hidden; padding:0; width:400px; }";
+}
 // used to insert button in wordpress 2.1x editor
 function cforms_button($buttons) {
 		array_push($buttons, "separator", "cforms");
@@ -103,7 +114,8 @@ function insert_cforms_script() {
 		el.removeChild(document.getElementById("cformsins"));
 	}							
 	function insertSomething(){
-		edInsertContent(edCanvas, '<!--cforms'+document.getElementById("cfselect").value+'-->');
+		buttonsnap_settext('<!--cforms'+document.getElementById("cfselect").value+'-->');
+		//edInsertContent(edCanvas, '<!--cforms'+document.getElementById("cfselect").value+'-->');
 		closeInsert();
 	}							
 	function cforms_buttonscript() {

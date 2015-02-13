@@ -40,6 +40,7 @@
 	add_option('cforms'.$FORMCOUNT.'_submit_text', get_option('cforms'.$no.'_submit_text'));
 	add_option('cforms'.$FORMCOUNT.'_success', get_option('cforms'.$no.'_success'));
 	add_option('cforms'.$FORMCOUNT.'_failure', get_option('cforms'.$no.'_failure'));
+	add_option('cforms'.$FORMCOUNT.'_limittxt', get_option('cforms'.$no.'_limittxt'));
 	add_option('cforms'.$FORMCOUNT.'_working', get_option('cforms'.$no.'_working'));
 	add_option('cforms'.$FORMCOUNT.'_popup', get_option('cforms'.$no.'_popup'));
 	add_option('cforms'.$FORMCOUNT.'_showpos', get_option('cforms'.$no.'_showpos'));
@@ -56,6 +57,7 @@
 	add_option('cforms'.$FORMCOUNT.'_tracking', get_option('cforms'.$no.'_tracking'));
 	add_option('cforms'.$FORMCOUNT.'_tellafriend', get_option('cforms'.$no.'_tellafriend'));
 	add_option('cforms'.$FORMCOUNT.'_dashboard', get_option('cforms'.$no.'_dashboard'));
+	add_option('cforms'.$FORMCOUNT.'_maxentries', get_option('cforms'.$no.'_maxentries'));
 	
 	echo '<div id="message" class="updated fade"><p>'.__('The form has been duplicated, you\'re now working on the copy.', 'cforms').'</p></div>';
 
