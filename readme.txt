@@ -4,16 +4,19 @@ Donate link: http://www.deliciousdays.com/
 Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.2.1
-Stable tag: 5.0
+Stable tag: 5.1
 
 cforms II is a highly customizable, flexible and powerful contact form plugin, covering a variety of features from attachments to multi form management!
 
 == Description ==
 
-For a complete version history (new features, bug fixes etc.), see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1).
+For a complete version history (new features, bug fixes etc.), see [here](http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1)!
 
 = Description =
 cforms is a highly customizable, flexible and powerful contact form plugin, covering a variety of use cases and features from attachments to multi form management, you can even have multiple forms on the same page!
+
+= Note: =
+5.1 is only a small update to 5.0 and may only be of interest to you if you **1.** would like to change the **FROM:** address **2.** want to send the form **data to a 3rd party** system or **3.** experience the '**ugly HTML Outlook**' syndrome.
 
 = Plugin Features =
 * **NEW: full HTML formatting support for email messages**
@@ -22,7 +25,7 @@ cforms is a highly customizable, flexible and powerful contact form plugin, cove
 * **NEW: Alternative form action supported (please read config info!)**
 * Creates robust XHTML form code (no floats)
 * Alternative form action supported (please read config info!)
-* Full localization support (currently: English, German, Spanish, Hungarian)
+* Full localization support (currently: English, German, Spanish)
 * Built-in CSS editor & theme chooser
 * **NEW: additional predefined CSS themes**
 * File attachments (upload) **now mulitple upload fields supported**
@@ -67,7 +70,7 @@ cforms has been revised to fully support WP localization. If you'd like to contr
 * Currently, cforms includes the following language packs (besides English):
 	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
 	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
-	* **Hungarian** \* Author: [Ungv&aacute;ri B&eacute;la](http://www.deliciousdays.com/download/cformsII-v5-hu_hu.zip)
+	* **Hungarian** \* Author: [Ungv&aacute;ri B&eacute;la](http://www.deliciousdays.com/download/cformsII-v51-hu_hu.zip)
 
 == Installation ==
 

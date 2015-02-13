@@ -2,7 +2,7 @@
 /*  PLEASE NOTE:                                       */
 /*                                                     */
 /*  if you have multiple fieldsets, you need to edit   */
-/*  line 39 & 40 (search for "multiple fieldsets") &   */
+/*  line 47 (search for "multiple fieldsets") &        */
 /*  add a new TEXT-ONLY field BEFORE EACH              */
 /*  'NEW FIELDSET'!!   field name:  |fieldsetclose     */
 /*                                                     */
@@ -61,7 +61,7 @@ ol.cf-ol li	{
 
 ol.cf-ol li.textonly {
 	color: white;
-	padding:3px 0; 
+	padding:5px 0; 
 	text-align:center;
 }
 

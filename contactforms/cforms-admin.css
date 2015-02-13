@@ -182,6 +182,8 @@ input.go			{ font-size:10px; height:22px; }
 #cforms_linklove,
 #cforms_noattachments	{ width:16px; margin-top:4px; background:none; }
 
+#cforms_fromemail		{ background:#fdc4c4;}
+
 #cforms_space 			{ width:2em; margin-left:14px; padding:1px; }
 
 * html .cforms_ajax ,
@@ -238,7 +240,7 @@ BUTTONS
 .delbutton:active,
 .chgbuttonhi:active		{ background: #f4f4f4; border: 1px solid #ccc; border-left-color: #999; border-top-color: #999; }
 
-.addfieldbox			{ width:900px; margin:0 auto; text-align:right;}
+.addfieldbox			{ width:810px; margin:0 auto; text-align:right;}
 
 .addfield 				{ font-size:10px; font-weight: bold; }
 .stylebutton			{ width:158px; }
@@ -272,7 +274,7 @@ otherwise, do what you like :)
 
 .dbx-group {
 	clear:both;
-	width:900px;
+	width:810px;
 	padding:0 10px 10px 10px;
 	}
 
@@ -283,14 +285,14 @@ otherwise, do what you like :)
 #cformswarning { color:red; text-align:center; padding:0 200px; margin:30px 0;}
 
 /* table header */
-.tableheader	{margin:5px auto; padding-left:32px; width:900px;}
+.tableheader	{margin:5px auto; padding-left:32px; width:810px; overflow:hidden; }
 .field1th 		{width:25px;}
 .field2th 		{width:280px;}
 .field3th 		{width:190px;}
 .field4th,
 .field5th,
 .field6th,
-.field7th 		{width:80px;}
+.field7th 		{ padding-top:4px; line-height:18px; width:60px; font-size:9px; }
 
 .field1th,
 .field2th,
@@ -302,7 +304,7 @@ otherwise, do what you like :)
 
 /* all fields container */
  
-#cformsfieldsbox		{ margin:0 auto; width:900px; position:relative; clear:both; }
+#cformsfieldsbox		{ margin:0 auto; width:810px; position:relative; clear:both; }
 #cformsfieldsbox 		{ display:inline-block; }
 #cformsfieldsbox:after 	{ content:"."; display:block; height:0; clear:both; visibility:hidden; }
 /* Hides from IE-mac \*/
@@ -329,7 +331,7 @@ otherwise, do what you like :)
 .dbx-cforms .fieldisreq,
 .dbx-cforms .fieldisemail,
 .dbx-cforms .fieldclear,
-.dbx-cforms .fielddisabled 	{ width:80px; text-align:center; }
+.dbx-cforms .fielddisabled 	{ width:60px; text-align:center; }
 
 .dbx-cforms .inpfld 	 	{ padding:4px 3px 0 3px; width:270px; height:16px; font-size:11px; background:#f8f8f8; }
 * html .dbx-cforms .inpfld 	{ margin-top:0px; padding-top:1px; padding-bottom:1px; } /* ie render bug */

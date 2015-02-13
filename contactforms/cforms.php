@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more.
 Author: Oliver Seidel
-Version: 5.0
+Version: 5.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,40 +12,11 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-v5.0
-*) NOTE: The extra settings for form ID's (in email messages) are obsolete,
-	this feature is now available via the default variable {ID} - see Help!
-*) NOTE: The special input field "Email subject" is now obsolete, since both
-	message body and SUBJECT fully support default and custom variables
-
-*) feature: added a couple of CSS Themes
-*) feature: multiple upload fields in the same form now supported
-*) feature: 3rd party email tracking support, e.g. readnotify & didtheyreadit
-*) feature: basic widget support (make sure to double check Theme CSS!)
-*) feature: alternative form action supported (please read config info!)
-*) feature: BCC to copy additional admin(s) 
-*) feature: additional themes: blue & green
-*) feature: full [additional] HTML formatting support for email messages
-
-*) bugfix: BACKUP & RESTORE fixed (not all fields were backed-up prev.)
-*) bugfix: "spacing between labels & data" error when number < than length(field name)
-*) bugfix: more CSS corrections
-*) bugfix: the use of single & double quotes fixed in FIELDSETS
-*) bugfix: one more single quote bug remedied in form labels
-*) bugfix: DB tracking of user verification input now consistent w/ and w/o Ajax mode
-*) bugfix: critical CAPTCHA issue resolved when more than one CAPTCHA fields are 
-			displayed on the same page
-*) bugfix: a mail server error would cause a bogus redirect and on top "hide" the actual
-			error making any troubleshooting virtually impossible
-*) bugfix: critical javascript error when using more than 9 forms
-*) bugfix: regexp in non-ajax mode cause an error when using a slash '/'
-
-*) other: layout enhancements for all CSS Themes
-*) other: default variables fixed for auto confirmation message (subject & message)
-*) other: code clean up & major admin usability/accessibility improvements
-*) other: fixed leading _ in form object ID's
-*) other: now validates for XHTML 1.0 "Strict", too
-
+v5.1
+*) re-introduced feature: FROM: address can again be changed via UI, BE CAREFUL!
+*) feature: added hook for outside processing/manipulation of form data
+*) bugfix: Outlook (especially 2007) requires special HTML formatting
+*) other: bit of code clean up here and there
 */
 
 load_plugin_textdomain('cforms');
@@ -119,6 +90,7 @@ function download_cforms() {
 			$buffer .= 'hh:'.preg_replace ( '|\r\n|', '$n$',get_option('cforms'.$no.'_header_html')) . $br;
 			$buffer .= 'fd:'.get_option('cforms'.$no.'_formdata') . $br;
 			$buffer .= 'tr:'.get_option('cforms'.$no.'_tracking') . $br;
+			$buffer .= 'fm:'.get_option('cforms'.$no.'_fromemail') . $br;
 			
 			header("Pragma: public");
 			header("Expires: 0");
@@ -211,6 +183,7 @@ if (isset($_GET['activate']) && $_GET['activate'] == 'true') {
 		add_option('cforms_cmsg', __('Dear {Your Name},', 'cforms') . "\n" . __('Thank you for your note!', 'cforms') . "\n". __('We will get back to you as soon as possible.', 'cforms') . "\n\n");
 		add_option('cforms_cmsg_html',  __('<div style="color:#ccc; border-bottom:1px solid #ccc"><strong>auto confirmation message, {Date}</strong></div> ', 'cforms') . "\n<br />\n" . __('<p><strong>Dear {Your Name},</strong></p>', 'cforms') . "\n". __('<p>Thank you for your note!</p>', 'cforms') . "\n". __('<p>We will get back to you as soon as possible.</p>', 'cforms') . "\n\n");
 		add_option('cforms_email', get_bloginfo('admin_email'));
+		add_option('cforms_fromemail', '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>' );
 		add_option('cforms_bcc', '');
 
 		add_option('cforms_header', __('A new submission (form: "{Form Name}")', 'cforms') . "\r\n============================================\r\n" . __('Submitted on: {Date}', 'cforms') . "\r\n" . __('Via: {Page}', 'cforms') . "\r\n" . __('By {IP} (visitor IP)', 'cforms') . ".\r\n" . ".\r\n" );		
@@ -373,7 +346,7 @@ function cforms_submitcomment($content) {
 								$space = str_repeat("-", $n );
 								
 							$formdata .= substr("\n$space$field_stat[0]$space",0,($customspace*2)) . "\n\n";
-							$htmlformdata .= '<tr bgcolor="white"><td align="center" colspan="2" style="font-weight:bold; font-size:1.2em; border-bottom:1px solid #888; padding-top:15px;">' . $field_stat[0] . '</td></tr>';
+							$htmlformdata .= '<tr bgcolor=3Dwhite><td align=3Dcenter colspan=3D2 class=fs-td>' . $field_stat[0] . '</td></tr>';
 
 					}
 					
@@ -459,13 +432,13 @@ function cforms_submitcomment($content) {
 			// create formdata block for email
 			if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ) {
 				$formdata .= $field_name . ': '. $space . $value . "\n";
-				$htmlformdata .= '<tr><td valign="top" style="font-weight:bold; padding-right:20px;">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
+				$htmlformdata .= '<tr><td valign=3Dtop class=3Ddata-td>' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
 			}
 					
 	} // for
 
 	// assemble html formdata
-	$htmlformdata = '<table width="100%" cellpadding="2px" bgcolor="#fafafa">' . $htmlformdata . '</table>';
+	$htmlformdata = '<table width=3D"100%" cellpadding=3D2 bgcolor=3D#fafafa>' . $htmlformdata . '</table>';
 
 
 	
@@ -481,6 +454,13 @@ function cforms_submitcomment($content) {
 	} else
 			$to = $replyto;
 
+
+	//
+	// allow the user to use form data for other apps
+	//
+	$trackf['id'] = $no;
+	$trackf['data'] = $track;
+	do_action('cforms_data',$trackf);
 
 
 	//
@@ -510,11 +490,14 @@ function cforms_submitcomment($content) {
 	// email header 
 	//
 	$eol = "\n";
-	$headers = "From: \"".get_option('blogname')."\" <wordpress@" . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . ">" . $eol;
+	if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+		$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
+	
+	$headers = "From: ". $frommail . $eol;
 	$headers.= "Reply-To: " . $field_email . $eol;
 	$headers.= "Bcc: " . stripslashes(get_option('cforms'.$no.'_bcc')) . $eol;
 	$headers.= "MIME-Version: 1.0"  .$eol;
-	$headers.= "Content-Type: multipart/alternative; boundary=\"----=MIME_BOUNDRY_main_message\"";
+	$headers.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 
 	// prep message text, replace variables
 	$message = get_option('cforms'.$no.'_header');
@@ -523,7 +506,7 @@ function cforms_submitcomment($content) {
 
 	// text text
 	$fmessage = "This is a multi-part message in MIME format."  . $eol;
-	$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+	$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 	$fmessage .= "Content-Type: text/plain; charset=\"" . get_option('blog_charset') . "\"" . $eol;
 	$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;
 	$fmessage .= stripslashes($message) . $eol;
@@ -541,12 +524,18 @@ function cforms_submitcomment($content) {
 		$htmlmessage = check_default_vars($htmlmessage,$no);
 		$htmlmessage = check_cust_vars($htmlmessage,$track);
 
-		$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 		$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
 		$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;;
 
 		$fmessage .= "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">"  . $eol;
-		$fmessage .= "<HTML><BODY>"  . $eol;
+		$fmessage .= "<HTML>" . $eol;
+		$fmessage .= "<style><!--" . $eol;
+		$fmessage .= ".fs-td { font-weight:bold; font-size:1.2em; border-bottom:1px solid #888; padding-top:15px; }" . $eol;	
+		$fmessage .= ".data-td { font-weight:bold; padding-right:20px; }" . $eol;	
+		$fmessage .= "--></style>" . $eol;
+		$fmessage .= "<BODY>" . $eol;
+
 		$fmessage .= stripslashes($htmlmessage);
 
 		// need to add form data summary or is all in the header anyway?
@@ -556,8 +545,6 @@ function cforms_submitcomment($content) {
 		$fmessage .= "</BODY></HTML>"  . $eol . $eol;
 
 	}
-//	$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
-	//message ends
 
 
 	//either use configured subject or user determined
@@ -566,16 +553,19 @@ function cforms_submitcomment($content) {
 	$vsubject = check_cust_vars($vsubject,$track);
 
 		
-	if( @mail($to, stripslashes($vsubject), stripslashes($fmessage), $headers) )
+	if( ($sentadmin=@mail($to, stripslashes($vsubject), stripslashes($fmessage), $headers)) )
 	{
 		  // send copy or notification?
 	    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
 	    {
 
-					$headers2 = "From: \"".get_option('blogname')."\" <wordpress@" . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . ">" . $eol;
+					if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+						$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
+					
+					$headers2 = "From: ". $frommail . $eol;
 					$headers2.= "Reply-To: " . $replyto . $eol;
 					$headers2.= "MIME-Version: 1.0"  .$eol;
-					$headers2.= "Content-Type: multipart/alternative; boundary=\"----=MIME_BOUNDRY_main_message\"";
+					$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 
 					// actual user message
 					$cmsg = get_option('cforms'.$no.'_cmsg');					
@@ -585,7 +575,7 @@ function cforms_submitcomment($content) {
 					
 					// text text
 					$automessage = "This is a multi-part message in MIME format."  . $eol;
-					$automessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+					$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 					$automessage .= "Content-Type: text/plain; charset=\"" . get_option('blog_charset') . "\"" . $eol;
 					$automessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;
 					$automessage .= $cmsg;
@@ -598,7 +588,7 @@ function cforms_submitcomment($content) {
 						$cmsg = check_default_vars($cmsg,$no);
 						$cmsg = check_cust_vars($cmsg,$track);
 
-						$automessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+						$automessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 						$automessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
 						$automessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;;
 	
@@ -607,9 +597,6 @@ function cforms_submitcomment($content) {
 						$automessage .= $cmsg;
 						$automessage .= "</BODY></HTML>"  . $eol . $eol;
 					}
-//					$automessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
-					//message ends
-
 
 					// replace variables
 				    $subject2 = get_option('cforms'.$no.'_csubject');
@@ -625,7 +612,7 @@ function cforms_submitcomment($content) {
 					  $sent = @mail($field_email, stripslashes($subject2), stripslashes($automessage), $headers2);
 
 		  		if( !$sent )
-		  			return "Error occured while sending the auto confirmation message";
+		  			return "Error occured while sending the auto confirmation message ($sent)";
 	    } // cc
 
 		// redirect to a different page on suceess?
@@ -639,7 +626,7 @@ function cforms_submitcomment($content) {
 						'<root>'.preg_replace ( '/(.*)(\r\n|$)/', '<text>\1</text>', stripslashes(get_option('cforms'.$no.'_success'))).'</root>';
 	}
 	else
-		return "Error occured while sending the message";
+		return "Error occured while sending the message: ".$sentadmin;
 
 } //function
 
@@ -982,7 +969,7 @@ function cforms($args = '',$no = '') {
 								$space = str_repeat("-", $n );
 								
 							$formdata .= substr("\n$space$field_stat[0]$space",0,($customspace*2)) . "\n\n";
-							$htmlformdata .= '<tr bgcolor="white"><td align="center" valign="top" colspan="2" style="font-weight:bold; font-size:1.2em; border-bottom:1px solid #888; padding-top:15px;">' . $field_stat[0] . '</td></tr>';
+							$htmlformdata .= '<tr bgcolor=3Dwhite><td align=3Dcenter valign=3Dtop colspan=3D2 class=3Dfs-td>' . $field_stat[0] . '</td></tr>';
 							
 						}
 						
@@ -1107,13 +1094,21 @@ function cforms($args = '',$no = '') {
 
 			if ( $field_stat[1] <> 'verification' && $field_stat[1] <> 'captcha' ){
 					$formdata .= $field_name . $value . "\n";
-					$htmlformdata .= '<tr><td valign="top" style="font-weight:bold; padding-right:20px;">' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
+					$htmlformdata .= '<tr><td valign=3Dtop class=3Ddata-td>' . $htmlfield_name . '</td><td>' . $htmlvalue . '</td></tr>';
 			}
 
 		} //for all fields
 
 		// assemble html formdata
-		$htmlformdata = '<table width="100%" cellpadding="2px" bgcolor="#fafafa">' . $htmlformdata . '</table>';
+		$htmlformdata = '<table width=3D\'100%\' cellpadding=3D2px bgcolor=3D#fafafa>' . $htmlformdata . '</table>';
+
+		//
+		// allow the user to use form data for other apps
+		//
+		$trackf['id'] = $no;
+		$trackf['data'] = $track;
+		do_action('cforms_data',$trackf);
+
 
 		//
 		// now replace the left over {xyz} variables with the input data
@@ -1167,11 +1162,14 @@ function cforms($args = '',$no = '') {
 		// ready to send email
 		// email header for regular email
 		$eol = "\n";
-		$headers = "From: \"".get_option('blogname')."\" <wordpress@" . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . ">" . $eol;
+		if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+			$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
+		
+		$headers = "From: ". $frommail . $eol;
 		$headers.= "Reply-To: " . $field_email . $eol;
 		$headers.= "Bcc: " . stripslashes(get_option('cforms'.$no.'_bcc')) . $eol;
 		$headers.= "MIME-Version: 1.0"  .$eol;
-		$headers.= "Content-Type: multipart/mixed; boundary=\"----=MIME_BOUNDRY_main_message\"";
+		$headers.= "Content-Type: multipart/mixed; boundary=\"----MIME_BOUNDRY_main_message\"";
 	
 		// prep message text, replace variables
 		$message	= get_option('cforms'.$no.'_header');
@@ -1180,11 +1178,11 @@ function cforms($args = '',$no = '') {
 		
 		// text & html message
 		$fmessage = "This is a multi-part message in MIME format."  . $eol;
-		$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+		$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 
-		$fmessage .= "Content-Type: multipart/alternative; boundary=\"----=MIME_BOUNDRY_sub_message\"" . $eol . $eol;
+		$fmessage .= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_sub_message\"" . $eol . $eol;
 
-		$fmessage .= "------=MIME_BOUNDRY_sub_message"  . $eol;
+		$fmessage .= "------MIME_BOUNDRY_sub_message"  . $eol;
 		$fmessage .= "Content-Type: text/plain; charset=\"" . get_option('blog_charset') . "\"" . $eol;
 		$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;
 		$fmessage .= stripslashes($message) . $eol;
@@ -1193,7 +1191,6 @@ function cforms($args = '',$no = '') {
 		if(substr(get_option('cforms'.$no.'_formdata'),0,1)=='1')
 			$fmessage .= $eol . $formdata;
 
-//		$fmessage .= "------=MIME_BOUNDRY_sub_message"  . $eol;
 
 		// HTML text
 		if ( get_option('cforms'.$no.'_header_html')<>'' ) {
@@ -1204,12 +1201,19 @@ function cforms($args = '',$no = '') {
 			$htmlmessage = check_cust_vars($htmlmessage,$track);
 
 	
-			$fmessage .= "------=MIME_BOUNDRY_sub_message"  . $eol;	
+			$fmessage .= "------MIME_BOUNDRY_sub_message"  . $eol;	
 			$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
 			$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;;
 	
 			$fmessage .= "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">"  . $eol;
-			$fmessage .= "<HTML><BODY>"  . $eol;
+
+			$fmessage .= "<HTML>" . $eol;
+			$fmessage .= "<style><!--" . $eol;
+			$fmessage .= ".fs-td { font-weight:bold; font-size:1.2em; border-bottom:1px solid #888; padding-top:15px; }" . $eol;	
+			$fmessage .= ".data-td { font-weight:bold; padding-right:20px; }" . $eol;	
+			$fmessage .= "--></style>" . $eol;
+			$fmessage .= "<BODY>" . $eol;
+
 			$fmessage .= stripslashes($htmlmessage);
 	
 			// need to add form data summary or is all in the header anyway?
@@ -1235,14 +1239,14 @@ function cforms($args = '',$no = '') {
 								 "ppt"=>"application/vnd.ms-powerpoint", "ppj"=>"application/vnd.ms-project", "xls"=>"application/vnd.ms-excel",
 								 "doc"=>"application/msword");
 
-				$fmessage .= "------=MIME_BOUNDRY_sub_message--"  . $eol;
+				$fmessage .= "------MIME_BOUNDRY_sub_message--"  . $eol;
 
 				for ( $filefield=0; $filefield < count($_FILES['cf_uploadfile'.$no][name]); $filefield++) {
 	
 					if ( $filedata[$filefield] <> '' ){
 						$mime = (!$all_mime[$fileext[$filefield]])?'application/octet-stream':$all_mime[$fileext[$filefield]];
 		
-						$fmessage .= "------=MIME_BOUNDRY_main_message" . $eol;		
+						$fmessage .= "------MIME_BOUNDRY_main_message" . $eol;		
 						$fmessage .= "Content-Type: $mime;\n\tname=\"" . $file['name'][$filefield] . "\"" . $eol;
 						$fmessage .= "Content-Transfer-Encoding: base64" . $eol;
 						$fmessage .= "Content-Disposition: inline;\n\tfilename=\"" . $file['name'][$filefield] . "\"\n" . $eol;
@@ -1253,8 +1257,6 @@ function cforms($args = '',$no = '') {
 			
  		}
 
-		$fmessage .= "------=MIME_BOUNDRY_main_message--"  . $eol;
-		//message ends
 
 
 		//
@@ -1268,15 +1270,18 @@ function cforms($args = '',$no = '') {
 		$vsubject = check_cust_vars($vsubject,$track);
 
 
-		if( @mail($to, stripslashes($vsubject), $fmessage, $headers) ) {
+		if( ($sentadmin=@mail($to, stripslashes($vsubject), $fmessage, $headers)) ) {
 		
 				  // send copy or notification?
 			    if ( (get_option('cforms'.$no.'_confirm')=='1' && $field_email<>'') || $ccme )  // not if no email & already CC'ed
 			    {
-							$headers2 = "From: \"".get_option('blogname')."\" <wordpress@" . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . ">" . $eol;
+							if ( ($frommail=stripslashes(get_option('cforms'.$no.'_fromemail')))=='' )
+								$frommail = '"'.get_option('blogname').'" <wordpress@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME'])) . '>';	
+							
+							$headers2 = "From: ". $frommail . $eol;
 							$headers2.= "Reply-To: " . $replyto . $eol;
 							$headers2.= "MIME-Version: 1.0"  .$eol;
-							$headers2.= "Content-Type: multipart/alternative; boundary=\"----=MIME_BOUNDRY_main_message\"";
+							$headers2.= "Content-Type: multipart/alternative; boundary=\"----MIME_BOUNDRY_main_message\"";
 	
 		
 							// actual user message
@@ -1287,7 +1292,7 @@ function cforms($args = '',$no = '') {
 					
 							// text text
 							$fmessage = "This is a multi-part message in MIME format."  . $eol;
-							$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+							$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 							$fmessage .= "Content-Type: text/plain; charset=\"" . get_option('blog_charset') . "\"; format=flowed" . $eol;
 							$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;
 							$fmessage .= $message2;
@@ -1300,7 +1305,7 @@ function cforms($args = '',$no = '') {
 								$message2 = check_default_vars($message2,$no);
 								$message2 = check_cust_vars($message2,$track);
 		
-								$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+								$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 								$fmessage .= "Content-Type: text/html; charset=\"" . get_option('blog_charset') . "\"". $eol;
 								$fmessage .= "Content-Transfer-Encoding: quoted-printable"  . $eol . $eol;;
 			
@@ -1309,7 +1314,7 @@ function cforms($args = '',$no = '') {
 								$fmessage .= $message2;
 								$fmessage .= "</BODY></HTML>"  . $eol . $eol;
 							}
-//							$fmessage .= "------=MIME_BOUNDRY_main_message"  . $eol;
+//							$fmessage .= "------MIME_BOUNDRY_main_message"  . $eol;
 							//message ends
 							
 							
@@ -1326,7 +1331,7 @@ function cforms($args = '',$no = '') {
 	    					  $sent = @mail($field_email, stripslashes($subject2), stripslashes($fmessage), $headers2);
 	    
 				  		if( !$sent )
-				  			$usermessage_text = "Error occured while sending the auto confirmation message";
+				  			$usermessage_text = "Error occured while sending the auto confirmation message ($sent)";
 			    }
 
 			// redirect to a different page on suceess?
@@ -1340,7 +1345,7 @@ function cforms($args = '',$no = '') {
 			
 	  	} // if first email already failed
 		else
-			$usermessage_text = "Error occured while sending the message";
+			$usermessage_text = "Error occured while sending the message: ".$sentadmin;
 
 	} //if isset & valid sendbutton
 
@@ -1483,7 +1488,7 @@ function cforms($args = '',$no = '') {
 			     $field_value = $_POST['cf'.$no.'_field_' . $i];  // in this case it's an array! will do the stripping later
 			}
 			else
-			     $field_value = stripslashes(($_POST['cf'.$no.'_field_' . $i]));
+			     $field_value = stripslashes(htmlspecialchars($_POST['cf'.$no.'_field_' . $i]));
 		}
 		
 		if ( $field_value=='' && $defaultvalue<>'' ) // if not reloaded (due to err) then use default values
