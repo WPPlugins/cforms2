@@ -1,22 +1,28 @@
 === cforms ===
 Contributors: olivers
 Donate link: http://www.deliciousdays.com/
-Tags: email, secure, custom, contact, form, visitor, input, order
+Tags: ajax, email, secure, visitor, input, order, form, contact
 Requires at least: 1.6+
 Tested up to: 2.1.3
-Stable tag: 3.5
+Stable tag: 4.0
 
 cforms is a highly customizable, flexible and powerful contact form plugin, 
 covering a variety of features from attachments to multi form management.
 
 == Description ==
 
+= Please Note (May,4th) =
+If you're using multiple "**multi-select**" input fields, you 
+may want to re-download v4.0. There has been a small patch applied that fixes the
+issue with receiving the same values for all deployed *multi-select* fields.
+
 cforms is a highly customizable, flexible and powerful contact form plugin, 
 covering a variety of use cases and features from attachments to multi form 
 management, you can even have multiple forms on the same page!
 
 = Plugin Features =
-* Full localization support (currently: English, German)
+* Full localization support (currently: English, German, Spanish)
+* Built-in CSS editor & theme chooser
 * File attachments (upload)
 * Multiple forms on one or many pages / posts
 * Ajax supported form submission (w/ graceful fall-back)
@@ -26,7 +32,7 @@ management, you can even have multiple forms on the same page!
 * Backup & Restore of individual forms
 * Cloning, duplication of forms
 * Tracking of submitted data per DB (unique form submission IDs)
-* SPAM protection
+* SPAM protection (Q & A + Captcha)
 * Submission status (success/failure) optionally via Alert Box
 * Form validation & *regular expressions*
 * Configurable text elements
@@ -41,7 +47,8 @@ management, you can even have multiple forms on the same page!
 * ...and a few special ones:
 	* "CC me" check box for visitors
 	* multiple form recipient (drop down list)
-	* visitor verification
+	* visitor verification Q&A
+	* Captcha
 * Default values for single/multi-line input fields (w/ auto clear,reset)
 * Fully integrated with TinyMCE & std editor (buttons)
 * Clean separation of CSS styling and form code
@@ -51,8 +58,11 @@ management, you can even have multiple forms on the same page!
 cforms has been revised to fully support WP localization. If you'd like to contribute a language translation, please get in touch.
 If you have suggestions or would like to point out typos etc, please contact the actual author (see list below) of the respective localization.
 
-* Currently, cforms include the following language packs (besides English):
+* Currently, cforms includes the following language packs (besides English):
 	* **German** \* Author: [Sven Wappler](http://www.wordpressbox.de/plugins/cforms/)
+	* **Spanish** \* Author: [Samuel Aguilera](http://agamum.net/blog/archivo/plugin-cforms-en-espanol-formularios-para-tu-wordpress.xhtml)
+	* **Italian** \* Author: webbite.it (pending)
+	* **Hebrew** \* Author: Vahid (pending)
 
 == Installation ==
 
@@ -110,10 +120,12 @@ _**Note**: "**X**" represents the number of the form, starting with **2**, 3,4 .
     multi line field: `textarea`  
     check boxes: `checkbox`  
     drop down fields: `selectbox`  
+    multi-select boxes: `multiselect`  
     radio buttons: `radiobuttons`  
     'CC' check box: `ccbox` \*)  
     Multi-recipients field: `emailtobox` \*)  
-    Spam/Visitor verification: `verification` \*)  
+    Spam/Visitor verification (Q&A): `verification` \*)  
+    Spam/Captcha: `captcha` \*)  
     File Upload fields: `upload` \*)  
     Begin of a fieldset: `fieldsetstart`  
     End of a fieldset: `fieldsetend`  
@@ -142,7 +154,14 @@ See the "**Other Notes**" section for another example.
 
 == Frequently Asked Questions ==
 
-Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum) for a up-to-date [FAQ](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) and more help.
+= Please Note (May,4th) =
+If you're using multiple "**multi-select**" input fields, you 
+may want to re-download v4.0. There has been a small patch applied that fixes the
+issue with receiving the same values for all deployed *multi-select* fields.
+
+Please visit the [cforms plugin forum](http://www.deliciousdays.com/cforms-forum)
+for up-to-date [FAQs](http://www.deliciousdays.com/cforms-forum?forum=3&page=1) 
+and more help.
 
 == Screenshots ==
 
