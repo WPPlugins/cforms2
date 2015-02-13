@@ -117,7 +117,7 @@ if(!empty($_POST['save_css'])){
 												$dir = opendir($d);
 												while ( $dir && ($f = readdir($dir)) ) {
 												
-													if( eregi("\.css$",$f) ){
+													if( eregi("\.css$",$f) && !eregi("calendar\.css$",$f) ){
 														array_push($allCSS, $f);
 													}
 

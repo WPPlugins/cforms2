@@ -89,7 +89,8 @@ if(isset($_REQUEST['addbutton'])) {
 	add_option('cforms'.$no.'_upload_size', '1024');
 
 	add_option('cforms'.$no.'_tracking', '');
-	add_option('cforms'.$no.'_tellafriend', '0');
+	add_option('cforms'.$no.'_tellafriend', '01');
+	add_option('cforms'.$no.'_dashboard', '0');
 	
 	echo '<div id="message" class="updated fade"><p>'.__('A new form with default fields has been added.', 'cforms').'</p></div>';
 	
@@ -156,6 +157,7 @@ if(isset($_REQUEST['addbutton'])) {
 		
 	add_option('cforms'.$FORMCOUNT.'_tracking', get_option('cforms'.$no.'_tracking'));
 	add_option('cforms'.$FORMCOUNT.'_tellafriend', get_option('cforms'.$no.'_tellafriend'));
+	add_option('cforms'.$FORMCOUNT.'_dashboard', get_option('cforms'.$no.'_dashboard'));
 	
 	echo '<div id="message" class="updated fade"><p>'.__('The form has been duplicated, you\'re now working on the copy.', 'cforms').'</p></div>';
 
@@ -309,24 +311,31 @@ if(isset($_REQUEST['addbutton'])) {
 		if ( !(strpos($importdata[33], 'tf:')===false) )
 					update_option('cforms'.$no.'_tellafriend',substr( trim($importdata[33]), 3) );
 
+		if ( !(strpos($importdata[34], 'db:')===false) )
+					update_option('cforms'.$no.'_dashboard',substr( trim($importdata[34]), 3) );
+
 	echo '<div id="message" class="updated fade"><p>'.__('All form specific settings have been restored from the backup file.', 'cforms').'</p></div>';
 	}
 
 	
-} elseif(isset($_REQUEST['delbutton']) && $FORMCOUNT>1 && $_REQUEST['no']<>'1') {  // 1..4d...5..6
+} elseif(isset($_REQUEST['delbutton']) && $FORMCOUNT>1 && $_REQUEST['no']<>'1') {
 
 
-  // current form
-  $noDISP = '1'; $no='';
+	//sorry, but WP2.2 doesn quickly enough flush the cache!
+	if ( function_exists (wp_cache_close) ) 
+		wp_cache_close();
+
+	// current form
+	$noDISP = '1'; $no='';
 	if( $_REQUEST['no']<>'1' )
 		$noDISP = $no = $_REQUEST['no'];
 
-  for ( $i=(int)$noDISP; $i<$FORMCOUNT; $i++) {  //move all forms "to the left"
+  for ( $i=(int)$noDISP; $i<$FORMCOUNT; $i++) {  // move all forms "to the left"
   
     for ( $j=1; $j<=get_option('cforms'.$i.'_count_fields'); $j++)  //delete all extra fields!
       delete_option('cforms'.$i.'_count_field_'.$j);
       
-    for ( $j=1; $j<=get_option('cforms'.($i+1).'_count_fields'); $j++) { //now delete last form
+    for ( $j=1; $j<=get_option('cforms'.($i+1).'_count_fields'); $j++) {
       $tempo = get_option('cforms'.($i+1).'_count_field_'.$j);
       add_option('cforms'.$i.'_count_field_'.$j,$tempo);
     }
@@ -403,8 +412,15 @@ if(isset($_REQUEST['addbutton'])) {
 	
     $tempo = get_option('cforms'.($i+1).'_tellafriend');
 	update_option('cforms'.$i.'_tellafriend',$tempo);
- }
-  
+    $tempo = get_option('cforms'.($i+1).'_dashboard');
+	update_option('cforms'.$i.'_dashboard',$tempo);
+	
+	//sorry, but WP2.2 doesn quickly enough flush the cache!
+	if ( function_exists (wp_cache_init) ) 
+		wp_cache_init();
+
+}
+
   for ( $i=1; $i<=get_option('cforms'.$FORMCOUNT.'_count_fields'); $i++)  //now delete all fields from last form
     delete_option('cforms'.$FORMCOUNT.'_count_field_'.$i);
 
@@ -446,6 +462,7 @@ if(isset($_REQUEST['addbutton'])) {
 
   delete_option('cforms'.$FORMCOUNT.'_tracking');
   delete_option('cforms'.$FORMCOUNT.'_tellafriend');
+  delete_option('cforms'.$FORMCOUNT.'_dashboard');
 
  $FORMCOUNT=$FORMCOUNT-1;
   
@@ -485,9 +502,33 @@ if(isset($_REQUEST['addbutton'])) {
 }
 
 
-
 //default: $field_count = what's in the DB
 $field_count = get_option('cforms'.$no.'_count_fields');
+
+
+//check if T-A-F action is required
+$alldisabled=false;
+$allenabled=0;
+if( isset($_REQUEST['addTAF']) || isset($_REQUEST['removeTAF']) )
+{
+	
+	$posts = $wpdb->get_results("SELECT ID FROM $wpdb->posts");
+
+	if ( isset($_REQUEST['addTAF']) ){
+	
+		foreach($posts as $post) {
+		echo $post->ID.'-';
+			if ( add_post_meta($post->ID, 'tell-a-friend', '1', true) )
+				$allenabled++;
+		}
+		
+	} else if ( isset($_REQUEST['removeTAF']) ){
+		$wpdb->query("DELETE FROM $wpdb->postmeta WHERE meta_key = 'tell-a-friend'");
+		$alldisabled=true;
+	}	
+
+}
+
 
 // new field added (will actually be added below!)
 if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
@@ -497,13 +538,14 @@ if( isset($_REQUEST['AddField']) && isset($_REQUEST['field_count_submit']) )
 		update_option('cforms'.$no.'_count_fields', $field_count);
 }
 
+
 // set to nothing
 $usermsg='&nbsp;';
 
 // Update Settings
 if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || isset($_REQUEST['Submit4']) || 
     isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) || isset($_REQUEST['Submit7']) || isset($_REQUEST['Submit8']) || 
-	isset($_REQUEST['AddField']) || array_search("X", $_REQUEST) ) {
+	isset($_REQUEST['Submit9']) || isset($_REQUEST['AddField']) || array_search("X", $_REQUEST) ) {
 
 	$verification=false;
 	$captcha=false;
@@ -543,19 +585,19 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 					$emailtobox=true;
 				}
 						
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','yourname','youremail','friendsname','friendsemail')) ) {
+				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('textfield','datepicker','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) {
 					$required = 1;
 				}
 				
-				if(isset($_REQUEST['field_' . $i . '_emailcheck']) && in_array($type,array('textfield','yourname','youremail','friendsname','friendsemail')) ){
+				if(isset($_REQUEST['field_' . $i . '_emailcheck']) && in_array($type,array('textfield','datepicker','youremail','friendsemail','email')) ){
 					$emailcheck = 1;
 				}
 
-				if(isset($_REQUEST['field_' . $i . '_clear']) && in_array($type,array('textfield','textarea','yourname','youremail','friendsname','friendsemail')) ) {
+				if(isset($_REQUEST['field_' . $i . '_clear']) && in_array($type,array('textfield','datepicker','textarea','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) {
 					$clear = 1;
 				}
 
-				if(isset($_REQUEST['field_' . $i . '_disabled']) && in_array($type,array('textarea','textfield','checkbox','checkboxgroup','multiselectbox','selectbox','radiobuttons','upload')) ) {
+				if(isset($_REQUEST['field_' . $i . '_disabled']) && in_array($type,array('textarea','datepicker','textfield','checkbox','checkboxgroup','multiselectbox','selectbox','radiobuttons','upload')) ) {
 					$disabled = 1;
 				}
 				
@@ -607,7 +649,12 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	update_option('cforms'.$no.'_action_page',   preg_replace("/\\\+/", "\\",$_REQUEST['cforms_action_page']));
 	update_option('cforms'.$no.'_tracking',      preg_replace("/\\\+/", "\\",$_REQUEST['cforms_tracking']));
 
-	update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0') );
+	update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') );
+	
+	if ( isset($_REQUEST['cforms_commentrep']) )
+		update_option('cforms'.$no.'_tellafriend',	($_REQUEST['cforms_commentrep']?'2':'0') );
+	
+	update_option('cforms'.$no.'_dashboard',	($_REQUEST['cforms_dashboard']?'1':'0') );
 	
 	// did the order of fields change ?
 	if(isset($_REQUEST['field_order']) && $_REQUEST['field_order']<>'') {
@@ -825,7 +872,7 @@ if( strlen($fd)<=2 ) {
 						for($i = 1; $i <= $field_count; $i++) {
 
 								$allfields[$i] = get_option('cforms'.$no.'_count_field_' . $i);
-								
+
 								if ( strpos($allfields[$i],'verification') )
 										$verificationused = true;
 								if ( strpos($allfields[$i],'captcha') )
@@ -921,12 +968,26 @@ if( strlen($fd)<=2 ) {
 													<option value="fieldsetstart" <?php echo($field_type == 'fieldsetstart'?' selected="selected"':''); ?>><?php _e('New Fieldset', 'cforms'); ?></option>
 													<option value="fieldsetend" <?php echo($field_type == 'fieldsetend'?' selected="selected"':''); ?>><?php _e('End Fieldset', 'cforms'); ?></option>
 
-													<?php if ( get_option('cforms'.$no.'_tellafriend') ) : ?>
+													<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
+														<option value="datepicker" <?php echo($field_type == 'datepicker'?' selected="selected"':''); ?>><?php _e('Date Entry/Dialog', 'cforms'); ?></option>
+													<?php endif; ?>
+
+													<?php if ( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) : ?>
 														<option value=""><?php _e('-------------------------------', 'cforms'); ?></option>
 														<option value="yourname" <?php echo($field_type == 'yourname'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Name', 'cforms'); ?></option>
 														<option value="youremail" <?php echo($field_type == 'youremail'?' selected="selected"':''); ?>><?php _e('T-A-F * Your Email', 'cforms'); ?></option>
 														<option value="friendsname" <?php echo($field_type == 'friendsname'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Name', 'cforms'); ?></option>
 														<option value="friendsemail" <?php echo($field_type == 'friendsemail'?' selected="selected"':''); ?>><?php _e('T-A-F * Friend\'s Email', 'cforms'); ?></option>
+													<?php endif; ?>
+
+
+													<?php if ( get_option('cforms'.$no.'_tellafriend')=='2' ) : ?>
+														<option value=""><?php _e('-------------------------------', 'cforms'); ?></option>
+														<option value="author" <?php echo($field_type == 'author'?' selected="selected"':''); ?>><?php _e('Comment Author', 'cforms'); ?></option>
+														<option value="email" <?php echo($field_type == 'email'?' selected="selected"':''); ?>><?php _e('Author\'s Email', 'cforms'); ?></option>
+														<option value="url" <?php echo($field_type == 'url'?' selected="selected"':''); ?>><?php _e('Author\'s URL', 'cforms'); ?></option>
+														<option value="comment" <?php echo($field_type == 'comment'?' selected="selected"':''); ?>><?php _e('Author\'s Comment', 'cforms'); ?></option>
+														<option value="send2author" <?php echo($field_type == 'send2author'?' selected="selected"':''); ?>><?php _e('Select: Email/Comment', 'cforms'); ?></option>
 													<?php endif; ?>
 
 												</select>
@@ -940,15 +1001,15 @@ if( strlen($fd)<=2 ) {
 													?><input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_required" value="required"  <?php echo($field_required == '1'?' checked="checked"':''); ?> /><?php }?>
 										&nbsp;</li>
 										<li class="fieldisemail">
-											<?php if( ! in_array($field_type,array('textfield','yourname','youremail','friendsname','friendsemail')) ) echo '&nbsp;'; else { ?>
+											<?php if( ! in_array($field_type,array('textfield','youremail','friendsemail','email')) ) echo '&nbsp;'; else { ?>
 														<input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_emailcheck" value="required"  <?php echo($field_emailcheck == '1'?' checked="checked"':''); ?> /><?php }?>
 										&nbsp;</li>
 										<li class="fieldclear">
-											<?php if( ! in_array($field_type,array('textarea','textfield','yourname','youremail','friendsname','friendsemail')) ) echo '&nbsp;'; else { ?>
+											<?php if( ! in_array($field_type,array('textarea','textfield','datepicker','yourname','youremail','friendsname','friendsemail','email','author','url','comment')) ) echo '&nbsp;'; else { ?>
 														<input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_clear" value="required"  <?php echo($field_clear == '1'?' checked="checked"':''); ?> /><?php }?>
 										&nbsp;</li>
 										<li class="fielddisabled">
-											<?php if( ! in_array($field_type,array('textarea','textfield','checkbox','selectbox','multiselectbox','radiobuttons','upload')) ) echo '&nbsp;'; else { ?>
+											<?php if( ! in_array($field_type,array('textarea','textfield','datepicker','checkbox','selectbox','multiselectbox','radiobuttons','upload')) ) echo '&nbsp;'; else { ?>
 														<input class="chkfld" type="checkbox" name="field_<?php echo($i); ?>_disabled" value="required"  <?php echo($field_disabled == '1'?' checked="checked"':''); ?> /><?php }?>
 										&nbsp;</li>
 									</ul>
@@ -1092,7 +1153,14 @@ if( strlen($fd)<=2 ) {
 				<div class="optionsboxL"><label for="cforms_subject"><strong><?php _e('Subject admin email', 'cforms') ?></strong></label></div>
 				<div class="optionsboxR"><input type="text" name="cforms_subject" id="cforms_subject" value="<?php echo stripslashes(htmlspecialchars(get_option('cforms'.$no.'_subject'))); ?>" /> <?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#variables',__('<a href="[url]">Variables</a> allowed.', 'cforms')); ?></div>
 			</div>
-						
+
+			<?php if( get_option('cforms_showdashboard') == '1' ) : ?>
+				<div class="optionsbox" style="margin-top:15px;">
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_dashboard" name="cforms_dashboard" <?php if($o=get_option('cforms'.$no.'_dashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_dashboard"><strong><?php _e('Include in last 5 entries shown on the dashboard.', 'cforms') ?></strong></label></div>
+				</div>
+			<?php endif; ?>
+											
 		</fieldset>
 
 
@@ -1177,24 +1245,69 @@ if( strlen($fd)<=2 ) {
 
 		</fieldset>
 
+
 		<fieldset class="cformsoptions" id="tellafriend">
+
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit8" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#tellafriend';" /><?php _e('Tell-A-Friend Form Support', 'cforms') ?></p>
 
+			<?php 
+				if ( $allenabled <> false )
+					echo '<div id="message" class="updated fade"><p>'.$allenabled.' '. __('posts and pages processed and tell-a-friend <strong>enabled</strong>.', 'cforms'). ' </p></div>';
+				else if ( $alldisabled )
+					echo '<div id="message" class="updated fade"><p>'. __('All posts & pages processed and tell-a-friend <strong>disabled</strong>.', 'cforms'). ' </p></div>';
+			?>
+			
 			<p><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#taf',__('If enabled, this forms\' feature set will be extended to cover tell-a-friend requirements, 4 new <em>input field types</em> will be available. Please see the Help section for <a href="[url]">more details.</a>', 'cforms')); ?></p>
 
 			<div class="optionsbox">
 				<div class="optionsboxL"></label></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_tellafriend" name="cforms_tellafriend" <?php if( get_option('cforms'.$no.'_tellafriend')=='1' ) echo "checked=\"checked\""; ?>/><label for="cforms_tellafriend"><strong><?php _e('Enable Tell-A-Friend', 'cforms') ?></strong></div>
-				<?php if( get_option('cforms'.$no.'_tellafriend')=='1' ) : ?>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_tellafriend" name="cforms_tellafriend" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) echo "checked=\"checked\""; ?>/><label for="cforms_tellafriend"><strong><?php _e('Enable Tell-A-Friend', 'cforms') ?></strong></div>
+			</div>
+			
+			<?php if( substr(get_option('cforms'.$no.'_tellafriend'),0,1)=='1' ) : ?>
+			<div class="optionsbox">
+				<div class="optionsboxL"></label></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_tafdefault" name="cforms_tafdefault" <?php if( substr(get_option('cforms'.$no.'_tellafriend'),1,1)=='1' ) echo "checked=\"checked\""; ?>/><label for="cforms_tafdefault"><strong><?php _e('T-A-F enable <strong>new posts/pages</strong> by default', 'cforms') ?></strong></div>
+			</div>
+			
+			<div class="optionsbox" style="padding-top:25px;">
+				<div class="optionsboxL"><label for="migrate"><?php _e('<strong>T-A-F dis-/enable all</strong> your previous posts.', 'cforms') ?></label></div>
+				<div class="optionsboxR">
+					<input type="submit" title="<?php _e('This will add a T-A-F custom field per post/page.', 'cforms') ?>" name="addTAF" class="allbuttons" style="width:150px;" value="<?php _e('Enable', 'cforms') ?>" onclick="document.mainform.action='#tellafriend'; return confirm('<?php _e('Do you really want to enable all previous posts and pages for T-A-F?', 'cforms') ?>');"/>
+					<input type="submit" title="<?php _e('This will remove the T-A-F custom field on all posts/pages.', 'cforms') ?>" name="removeTAF" class="allbuttons" style="width:150px;" value="<?php _e('Disable', 'cforms') ?>" onclick="document.mainform.action='#tellafriend'; return confirm('<?php _e('Do you really want to disable all previous posts and pages for T-A-F?', 'cforms') ?>');"/>
+				</div>
+			</div>
+
+			<div class="optionsboxR">
+				<p class="ex">
+				<?php echo __('You will find a <strong>cforms Tell-A-Friend</strong> checkbox on your <strong>admin/edit page</strong> (typically under "Post/Author")! Check it if you want to have the form appear for the given post or page.', 'cforms');?>
+				</p>
+			</div>
+			<?php endif; ?>
+
+		</fieldset>	
+		
+
+		<fieldset class="cformsoptions" id="commentrep">
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit9" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#commentrep';" /><?php _e('WP Comment Feature', 'cforms') ?></p>
+
+			<p><?php _e('Turned on, your current form will be transformed into a more powerful comment form, allowing your readers to either <strong>comment on the post</strong> or <strong>alternatively send the post author a note</strong>!', 'cforms') ?></p>
+			<p><?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#commentrep',__('The forms\' functionality will be extended to cover and thus replace WP\'s comment feature. Check out the <strong><u>5</u></strong> new, comment specific <em>input field types</em> available. <strong>Please see the Help section</strong> for <a href="[url]">more details.</a>', 'cforms')); ?></p>
+
+			<div class="optionsbox">
+				<div class="optionsboxL"></label></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_commentrep" name="cforms_commentrep" <?php if( get_option('cforms'.$no.'_tellafriend')=='2' ) echo "checked=\"checked\""; ?>/><label for="cforms_commentrep"><strong><?php _e('Enable this form to optionally (by the user) act as a WP comment form', 'cforms') ?></strong></div>
+				<?php if( get_option('cforms'.$no.'_tellafriend')=='2' ) : ?>
 					<div class="optionsboxR">
 						<p class="ex">
-						<?php echo __('You will find a <strong>cforms Tell-A-Friend</strong> checkbox on your <strong>admin/edit page</strong> (typically under "Post/Author")! Check it if you want to have the form appear for the given post or page.', 'cforms');?>
+						<?php echo str_replace('[url]','?page='. $plugindir.'/cforms-help.php#commentrep',__('This feature and T-A-F (above) are mutually exclusive.<br />Again, see the <a href="[url]">help section</a> on proper use.', 'cforms')); ?>
 						</p>
 					</div>
 				<?php endif; ?>
 			</div>
 
 		</fieldset>	
+
 
 		<fieldset class="cformsoptions" id="readnotify">
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit4" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#autoconf';" /><?php _e('3rd Party Read-Notification Support', 'cforms') ?></p>
@@ -1210,7 +1323,6 @@ if( strlen($fd)<=2 ) {
 		
 
 		</form>
-
 
 	<?php cforms_footer(); ?>
 </div>

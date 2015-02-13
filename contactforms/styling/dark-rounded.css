@@ -11,6 +11,7 @@
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
+@import "calendar.css";
 
 .fieldsetclose {
 	background: url(../images/customform_dark_bg_bottom.jpg) no-repeat bottom left;
@@ -273,6 +274,10 @@ img.captcha-reset {
 	height:21px;
 }
 
+img.imgcalendar {
+	position:relative;
+	top:4px;
+}
 
 /*                                                    */
 /* change formatting of response msgs here            */

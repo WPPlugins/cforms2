@@ -60,7 +60,14 @@
 		add_option('cforms_action_page', 'http://');		
 		
 		add_option('cforms_tracking', '');
+		add_option('cforms_showdashboard', '1');
 		add_option('cforms_tellafriend', '0');
+		add_option('cforms_dashboard', '0');
+		add_option('cforms_datepicker', '0');
+		add_option('cforms_dp_date', 'mm/dd/yyyy');
+		add_option('cforms_dp_days', __('"S","M","T","W","T","F","S"', 'cforms'));
+		add_option('cforms_dp_months', __('"January","February","March","April","May","June","July","August","September","October","November","December"', 'cforms'));
+		add_option('cforms_dp_today', __('Today', 'cforms'));
 		
 		// updates existing tracking db
 		if ( $wpdb->get_var("show tables like '$wpdb->cformsdata'") == $wpdb->cformsdata ) {

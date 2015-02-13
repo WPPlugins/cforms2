@@ -76,19 +76,6 @@ window.onload = function()
 
 };
 
-function newcformsversion() {
-	pluginname = 'cforms';
-	allNodes = getElementsByClassName('name','*');
-	for(i = 0; i < allNodes.length; i++) {
-			var regExp=/<\S[^>]*>/g;
-	    temp = allNodes[i].innerHTML;
-	    if (temp.replace(regExp,'') == pluginname) {
-		    allNodes[i].getElementsByTagName('a')[0].parentNode.parentNode.style.background="#FE2E33";
-		    allNodes[i].getElementsByTagName('a')[0].innerHTML = 'cforms<br/><small>there is a new update available!</small>';
-	  	}
-	}
-}
-
 function getElementsByClassName(strClass, strTag, objContElm){
 	strTag = strTag || "*";
  	objContElm = objContElm || document;

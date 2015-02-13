@@ -78,6 +78,7 @@ if(!current_user_can('manage_cforms')) {
 		
 		<ul style="margin:10px 0 0 100px; list-style:square;">
 			<li><?php echo str_replace('[url]','#textonly',__('<a href="[url]">Text only</a> elements', 'cforms')); ?></li>
+			<li><?php echo str_replace('[url]','#datepicker',__('<a href="[url]">Javascript Date Picker</a> input field', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#single',__('<a href="[url]">Single-, Multi-line fields</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#select',__('<a href="[url]">Select / drop down box & radio buttons</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#multiselect',__('<a href="[url]">Multi-select box</a>', 'cforms')); ?></li>
@@ -89,6 +90,7 @@ if(!current_user_can('manage_cforms')) {
 			<li><?php echo str_replace('[url]','#captcha',__('SPAM protection: <a href="[url]">Captcha</a> input field', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#upload',__('<a href="[url]">File attachments / upload</a>', 'cforms')); ?></li>
 			<li><?php echo str_replace('[url]','#taf',__('<a href="[url]">Special <em>Tell A Friend</em> input fields</a>', 'cforms')); ?></li>
+			<li><?php echo str_replace('[url]','#commentrep',__('<a href="[url]">Special <em>WP Comment Feature</em> input fields</a>', 'cforms')); ?></li>
 		</ul>
 
 
@@ -123,9 +125,43 @@ if(!current_user_can('manage_cforms')) {
 			</tr>
 		</table>
 
-
 		<br style="clear:both;"/>
 
+		<h4 id="datepicker">
+			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
+			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
+			<?php _e('Javascript Date Picker', 'cforms'); ?>
+		</h4>
+		<img class="helpimg" src="<?php echo $cforms_root; ?>/images/example-dp.png"  alt=""/>
+		<table class="hf" cellspacing="2" border="4">
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Entry format for Field Name', 'cforms'); ?>"><?php _e('Format:', 'cforms'); ?></span></td>
+				<td class="bright"><?php _e('field name<span style="color:red; font-weight:bold;"> | </span>default value<span style="color:red; font-weight:bold;"> | </span><a href="#regexp">regular expression</a>', 'cforms'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight" style="font-size:9px;"><?php _e('Arrival Date|mm/dd/yyyy|^[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]$', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-global-settings.php#datepicker',__('The example above will set a <em>default value</em> of "mm/dd/yyyy" so users know the expected format. The <strong>regexp</strong> at the end ensures that only this format is accepted. <strong>NOTE:</strong> You also need to <a href="[url]">configure the date picker options</a> to match the date format ("MM/dd/yyyy" !)', 'cforms')); ?>
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+				<table class="dateinfo" width="100%">
+					<tr><td colspan="3"><strong><?php _e('Supported Date Formats (see "Plugin Settings" tab)', 'cforms');?><br /></strong></td></tr>
+					<tr><th><?php _e('Field', 'cforms');?></th><th><?php _e('Full Form', 'cforms');?></th><th><?php _e('Short Form', 'cforms');?></th></tr>
+					<tr><td><strong><?php _e('Year', 'cforms');?></strong></td><td><?php _e('yyyy (4 digits)', 'cforms');?></td><td><?php _e('yy (2 digits), y (2 or 4 digits)', 'cforms');?></td></tr>
+					<tr><td><strong><?php _e('Month', 'cforms');?></strong></td><td><?php _e('MMM (name or abbr.)', 'cforms');?></td><td><?php _e('MM (2 digits), M (1 or 2 digits)', 'cforms');?></td></tr>
+					<tr><td><strong><?php _e('Day of Month', 'cforms');?></strong></td><td><?php _e('dd (2 digits)', 'cforms');?></td><td><?php _e('d (1 or 2 digits)', 'cforms');?></td></tr>
+					<tr><td><strong><?php _e('Day of Week', 'cforms');?></strong></td><td><?php _e('EE (name)', 'cforms');?></td><td><?php _e('E (abbr)', 'cforms');?></td></tr>
+				</table>					
+				</td>
+			</tr>
+		</table>
+
+		<br style="clear:both;"/>
 
 		<h4 id="single">
 			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
@@ -146,7 +182,6 @@ if(!current_user_can('manage_cforms')) {
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
 					<code class="codehighlight"><?php _e('Your &lt;u&gt;Full&lt;/u&gt; Name||^[A-Za-z- \.]+$', 'cforms'); ?></code></td>
 			</tr>
-			<tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
 					<code class="codehighlight"><?php _e('&lt;acronym title="We need your email address for confirmation."&gt;Your EMail&lt;/acronym&gt;', 'cforms'); ?></code></td>
@@ -566,7 +601,7 @@ if(!current_user_can('manage_cforms')) {
 [...]
 </code>
 						</li>				
-						<li><?php echo _e('In <em>single.php &	 index.php</em> and/or <em>page.php</em> add beneath the "the_content()" call the link to the new page created above, e.g.:', 'cforms'); ?>
+						<li><?php echo _e('In <em>single.php & index.php</em> and/or <em>page.php</em> add beneath the "the_content()" call the link to the new page created above, e.g.:', 'cforms'); ?>
 
 <code class="codehighlight" style="font-size: 11px;"><br/ >
 [...]<br/ >
@@ -585,6 +620,95 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br/ >
 			</tr>
 		</table>
 
+		<br style="clear:both;"/>
+
+		<h4 id="commentrep">
+			<span class="h4ff"><?php _e('form<br />field', 'cforms'); ?></span>
+			<a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a>
+			<?php _e('WP Comment Feature input fields', 'cforms'); ?>
+		</h4>
+		<div style="float:right" align="center">
+			<img class="helpimg" style="float:none" src="<?php echo $cforms_root; ?>/images/example-crep1.png"   alt=""/><br /><br />
+			<img class="helpimg" style="float:none" src="<?php echo $cforms_root; ?>/images/example-crep2sm.png" alt=""/><br />
+			<?php _e('Example Configuration', 'cforms'); ?>
+		</div>
+		<table class="hf" cellspacing="2" border="4">
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Entry format for Field Name', 'cforms'); ?>"><?php _e('Format:<br />of all 4 fields', 'cforms'); ?></span></td>
+				<td class="bright"><?php _e('field name<span style="color:red; font-weight:bold;"> | </span>default value<span style="color:red; font-weight:bold;"> | </span><a href="#regexp">regular expression</a>', 'cforms'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Fields:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><strong><?php _e('Comment Author', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('Author\'s Email', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('Author\'s URL', 'cforms'); ?></strong></code><br />
+					<code class="codehighlight"><strong><?php _e('Author\'s comment', 'cforms'); ?></strong></code>
+				</td>
+			</tr>
+			<tr>
+				<td class="bleft"><span class="abbr" title="<?php _e('Entry format for Field Name', 'cforms'); ?>"><?php _e('Format:', 'cforms'); ?></span></td>
+				<td class="bright"><?php _e('field name<span style="color:red; font-weight:bold;"> # </span>text <em>comment</em><span style="color:red; font-weight:bold;">|</span>0<span style="color:red; font-weight:bold;"> # </span>text <em>to author</em><span style="color:red; font-weight:bold;">|</span>1<span style="color:red; font-weight:bold;">', 'cforms'); ?></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Field:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><strong><?php _e('Select: Email/Comment', 'cforms'); ?></strong></code>
+				</td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Example:', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('Send as#regular comment|0#email to post author|1', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>To get it working:</strong>', 'cforms'); ?>
+					<ol>
+						<li><?php echo str_replace(array('[url]'),array('?page='.$plugindir.'/cforms-options.php#commentrep'),__('Turn on the <a href="[url]">WP Comment feature</a> for the given form. (<em>Make sure it\'s the right one!</em>), otherwise you won\'t see the above input fields in the [<em>Field Type</em>] select box.', 'cforms')); ?></li>
+						<li><?php _e('Modify this form to include all the necessary (new) input fields, make them required or not, add regexp or even custom err messages. All up to you.', 'cforms'); ?></li>
+						<li><?php _e('Edit your WP Theme template for comments. Remove the current <strong><u>form tag</u></strong> and usually anything in-between (<code style="color:red" class="codehighlight">&lt;form action=&quot;...&lt;/form&gt;</code>). Instead replace with a PHP call to cforms: <code style="color:red" class="codehighlight">&lt;?php insert_cform(X); ?&gt;</code> with <strong>X</strong> being <u>omitted</u> if the form is your default form or starting at <strong>\'2\'</strong> (with single quotes!) for any subsequent form #.', 'cforms'); ?></li>
+						<li><?php _e('<strong>VERY IMPORTANT</strong>: the below, separately listed code snippet you\'ll have to add to your <strong>wp-comments-post.php</strong> file (WP root directory).', 'cforms'); ?></li>
+						<li><?php echo str_replace(array('[url]'),array('?page='.$plugindir.'/cforms-css.php'),__('I recommend you choose the <strong>wide_form.css</strong> theme under the <a href="[url]">Styling</a> menu. And adjust to your liking.', 'cforms')); ?></li>
+						<li><?php _e('If you intend to make certain fields "required", I further recommend you add the text "<em>required</em>" to the input field label and set this style: <code style="color:red" class="codehighlight">span.reqtxt, span.emailreqtxt {...</code> to <code style="color:red" class="codehighlight">display:none;</code> (using the CSS editor on the <em>Styling</em> page)', 'cforms'); ?></li>
+					</ol>					
+				</td>
+			</tr>
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>Note:</strong> The beauty is, using one form, you can now offer your readers to either leave a comment behind or simply send a note to the post editor while being able to fully utilize all security aspects of cforms.', 'cforms'); ?>
+				</td>
+			</tr>
+		</table>
+		<br />
+		<table class="hf" cellspacing="2" border="4">
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('Code snippet for wp-comments-post.php, to be placed right under "nocache_headers();" (line 12 or so).', 'cforms'); ?>
+					<br /><a href="<?php echo $cforms_root; ?>/codesnippet.txt"><?php _e('click here to view code for copy & paste', 'cforms'); ?></a>
+							
+<code class="codehighlight"><pre style="font-size: 11px;">
+if ( isset($_POST['send2author']) && $_POST['send2author']=='1' ) { // cforms
+
+	$keys = array_keys($_POST);
+	
+	foreach ( $keys as $key ){
+		if ( preg_match('/sendbutton(.*)/',$key,$no ) )
+			break;
+	}
+
+	$no = $no[1];
+		
+	cforms( '',$no );
+
+	$location = ( empty($_POST['redirect_to'] ) ? get_permalink($_POST['comment_post_ID']).'?email=sent' : $_POST['redirect_to'] );
+	$location = apply_filters('comment_post_redirect', $location, $comment);
+	
+	wp_redirect($location);
+	exit;
+}	
+</pre></code>							
+				</td>
+			</tr>
+		</table>
+												
 
 		<br style="clear:both;"/>
 
@@ -649,15 +773,24 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br/ >
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:<br />US zip code', 'cforms'); ?></td><td class="bright">
-					<code class="codehighlight"><?php _e('<code class="codehighlight">^\d{5}$)|(^\d{5}-\d{4}$</code>', 'cforms'); ?></code></td>
+					<code class="codehighlight"><?php _e('<code class="codehighlight">zip code||^\d{5}$)|(^\d{5}-\d{4}$</code>', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="bleft"><?php _e('Example:<br />US phone #', 'cforms'); ?></td><td class="bright">
-					<code class="codehighlight"><?php _e('<code class="codehighlight">^[\(]?(\d{0,3})[\)]?[\s]?[\-]?(\d{3})[\s]?[\-]?(\d{4})[\s]?[x]?(\d*)$</code>', 'cforms'); ?></code></td>
+					<code class="codehighlight"><?php _e('<code class="codehighlight">phone||^[\(]?(\d{0,3})[\)]?[\s]?[\-]?(\d{3})[\s]?[\-]?(\d{4})[\s]?[x]?(\d*)$</code>', 'cforms'); ?></code></td>
+			</tr>
+			<tr>
+				<td class="bleft"><?php _e('Special Example:<br />comparing two input fields', 'cforms'); ?></td><td class="bright">
+					<code class="codehighlight"><?php _e('<code class="codehighlight">please repeat email||cf2_field2</code>', 'cforms'); ?></code></td>
 			</tr>
 			<tr>
 				<td class="ball" colspan="2">
-					<?php _e('<strong>NOTE:</strong>', 'cforms'); ?>
+					<?php _e('<strong>GENERAL:</strong>', 'cforms'); ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('Ensure that the input field in question is tagged \'<strong>Is Required</strong>\'!', 'cforms'); ?>
 				</td>
 			</tr>			
 			<tr>
@@ -683,6 +816,12 @@ if ( is_tellafriend( $post-&gt;ID ) ) <br/ >
 			<tr>
 				<td class="ball" colspan="2">
 					<?php _e('More information can be found <a href="http://weblogtoolscollection.com/regex/regex.php">here</a>, a great regexp repository <a href="http://regexlib.com">here</a>.', 'cforms'); ?>
+				</td>
+			</tr>			
+			<tr>
+				<td class="ball" colspan="2">
+					<?php _e('<strong>IMPORTANT:</strong>', 'cforms'); ?><br />
+					<?php _e('<strong>If you would like to compare two input fields (e.g. email verification):</strong> simply use the regexp field (see special example above, to point to the <u>HTML element ID</u> of the field you want to compare the current one to. To find the <u>HTML element ID</u> you would have to look into the html source code of the form (e.g.', 'cforms'); ?> <code class="codehighlight">cf2_field2</code>).
 				</td>
 			</tr>			
 		</table>

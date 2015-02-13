@@ -61,6 +61,8 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 			delete_option('cforms'.$j.'_header');
 			delete_option('cforms'.$j.'_header_html');
 			delete_option('cforms'.$j.'_formdata');
+
+			delete_option('cforms'.$j.'_tellafriend');
 			
 			delete_option('cforms'.$j.'_subject');
 			delete_option('cforms'.$j.'_submit_text');
@@ -83,12 +85,18 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 		delete_option('cforms_css');
 		delete_option('cforms_labelID');
 		delete_option('cforms_linklove');
+		delete_option('cforms_showdashboard');
 
 		delete_option('cforms_sec_qa');
 		delete_option('cforms_show_quicktag');
     	delete_option('cforms_codeerr');
       	delete_option('cforms_database');
       	delete_option('cforms_smtp');
+      	delete_option('cforms_datepicker');
+      	delete_option('cforms_dp_date');
+      	delete_option('cforms_dp_days');
+      	delete_option('cforms_dp_months');
+      	delete_option('cforms_dp_today');
 		
 		delete_option('cforms_upload_err1');
 		delete_option('cforms_upload_err2');
@@ -129,13 +137,20 @@ if( isset($_REQUEST['deleteall']) ) {  // erase all cforms data
 
 
 // Update Settings
-if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || isset($_REQUEST['Submit4']) || isset($_REQUEST['Submit5']) ) {
+if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUEST['Submit3']) || 
+	isset($_REQUEST['Submit4']) || isset($_REQUEST['Submit5']) || isset($_REQUEST['Submit6']) ) {
 
 //	update_option('cforms_linklove', $_REQUEST['cforms_linklove']?'1':'0');
 	update_option('cforms_show_quicktag', $_REQUEST['cforms_show_quicktag']?'1':'0');
 	update_option('cforms_sec_qa', $_REQUEST['cforms_sec_qa'] );
 	update_option('cforms_codeerr', $_REQUEST['cforms_codeerr']);
 	update_option('cforms_database', $_REQUEST['cforms_database']?'1':'0');
+	update_option('cforms_showdashboard', $_REQUEST['cforms_showdashboard']?'1':'0');
+	update_option('cforms_datepicker', $_REQUEST['cforms_datepicker']?'1':'0');
+	update_option('cforms_dp_date', $_REQUEST['cforms_dp_date']);
+	update_option('cforms_dp_days', $_REQUEST['cforms_dp_days']);
+	update_option('cforms_dp_months', $_REQUEST['cforms_dp_months']);
+	update_option('cforms_dp_today', $_REQUEST['cforms_dp_today']);
 
 	$smtpsettings[0]=$_REQUEST['cforms_smtp_onoff']?'1':'0';
 	$smtpsettings[1]=$_REQUEST['cforms_smtp_host'];
@@ -202,6 +217,41 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 	<form id="cformsdata" name="mainform" method="post" action="">
 	 <input type="hidden" name="cforms_database_new" value="<?php if(get_option('cforms_database')=="0") echo 'true'; ?>"/>
 
+		<fieldset id="popupdate" class="cformsoptions">
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit6" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#popupdate';"/><?php _e('Popup Date Picker', 'cforms') ?></p>
+
+			<p><?php echo str_replace('[url]','?page='.$plugindir.'/cforms-help.php#datepicker',__('If you\'d like to offer a Javascript based date picker for more convenient date entry, enable this feature here. This will add a <strong>new input field</strong> for you to add to your form. See <a href="[url]">Help!</a> for more info and <strong>date formats</strong>.', 'cforms')) ?></p>
+
+			<div class="optionsbox">
+				<div class="optionsboxL"></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_datepicker" name="cforms_datepicker" <?php if(get_option('cforms_datepicker')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_datepicker"><strong><?php _e('Enable Javascript date picker', 'cforms') ?></strong></label></div>
+			</div>
+
+			<?php if ( get_option('cforms_datepicker')=='1' ) : ?>
+				<p class="ex"><?php _e('Note that turning on this feature will result in loading an additional Javascript file to support the date picker.', 'cforms') ?></p>
+			<?php endif; ?>
+			
+
+			<div class="optionsbox" style="margin-top:15px;">
+				<div class="optionsboxL"><label for="cforms_dp_date"><strong><?php _e('Date Format', 'cforms'); ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" id="cforms_dp_date" name="cforms_dp_date" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_date') )); ?>"/></div>
+			</div>
+			<div class="optionsbox" style="margin-top:15px;">
+				<div class="optionsboxL"><label for="cforms_dp_days"><strong><?php _e('Days (Columns)', 'cforms'); ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" id="cforms_dp_days" name="cforms_dp_days" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_days') )); ?>"/></div>
+			</div>
+			<div class="optionsbox" style="margin-top:15px;">
+				<div class="optionsboxL"><label for="cforms_dp_months"><strong><?php _e('Months', 'cforms'); ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" id="cforms_dp_months" name="cforms_dp_months" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_months') )); ?>"/></div>
+			</div>
+			<div class="optionsbox" style="margin-top:15px;">
+				<div class="optionsboxL"><label for="cforms_dp_today"><strong><?php _e('Today', 'cforms'); ?></strong></label></div>
+				<div class="optionsboxR"><input type="text" id="cforms_dp_today" name="cforms_dp_today" value="<?php echo stripslashes(htmlspecialchars( get_option('cforms_dp_today') )); ?>"/></div>
+			</div>
+			
+		</fieldset>
+		
+		
 		<fieldset id="smtp" class="cformsoptions">
 			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit5" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms'); ?>" onclick="javascript:document.mainform.action='#smtp';"/><?php _e('SMTP Server Settings', 'cforms') ?></p>
 
@@ -218,7 +268,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 			
 			<div class="optionsbox">
 				<div class="optionsboxL"></div>
-				<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><?php _e('Enable specific SMTP server for relaying emails.', 'cforms') ?></label></div>
+				<div class="optionsboxR"><input type="checkbox" id="cforms_smtp_onoff" name="cforms_smtp_onoff" <?php if($smtpsettings[0]=="1") echo "checked=\"checked\""; ?>/><label for="cforms_smtp_onoff"><strong><?php _e('Enable specific SMTP server for relaying emails.', 'cforms') ?></strong></label></div>
 			</div>
 
 			<div class="optionsbox" style="margin-top:15px;">
@@ -290,7 +340,7 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 
 		<fieldset id="visitorv" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit1" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#wpeditor';"/><?php _e('Visitor Verification Settings (Q&A)', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit1" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#visitorv';"/><?php _e('Visitor Verification Settings (Q&A)', 'cforms') ?></p>
 
 			<p><?php _e('Getting a lot of <strong>SPAM</strong>? Use these Q&A\'s to counteract spam and ensure it\'s a human submitting the form. To use in your form, add the corresponding input field "<code class="codehighlight">Visitor verification</code>" preferably in its own FIELDSET!', 'cforms') ?></p>
 			<p class="ex"><?php _e('<strong><u>Note:</u></strong> The below error/failure message is also used for <strong>captcha</strong> verification!', 'cforms') ?></p>
@@ -314,15 +364,20 @@ if( isset($_REQUEST['Submit1']) || isset($_REQUEST['Submit2']) || isset($_REQUES
 
 		
 		<fieldset id="tracking" class="cformsoptions">
-			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#';"/><?php _e('Database Input Tracking', 'cforms') ?></p>
+			<p class="cflegend"><a class="helptop" href="#top"><?php _e('top', 'cforms'); ?></a><input type="submit" name="Submit2" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#tracking';"/><?php _e('Database Input Tracking', 'cforms') ?></p>
 
 				<p><?php _e('If you like to track your form submissions also via the database, please enable this feature below. If required, this will create two new tables and you\'ll see a new sub tab "<strong>Tracking</strong>" under the cforms menu.', 'cforms') ?></p>
 		
 				<p><?php echo str_replace('[url]','?page=' . $plugindir . '/cforms-options.php#autoconf',__('If you\'ve enabled the <a href="[url]">auto confirmation message</a> feature or have included a <code class="codehighlight">CC: me</code> input field, you can optionally configure the subject line/message of the email to include the form tracking ID by using the variable <code class="codehighlight">{ID}</code>.', 'cforms')); ?></p>
 		
 				<div class="optionsbox">
-					<div class="optionsboxL"><label for="cforms_database"><span class="abbr" title="<?php _e('Will create two new tables in your WP database.', 'cforms') ?>"><strong><?php _e('Enable Database Tracking', 'cforms') ?></strong></span></label></div>
-					<div class="optionsboxR"><input type="checkbox" id="cforms_database" name="cforms_database" <?php if(get_option('cforms_database')=="1") echo "checked=\"checked\""; ?>/></div>
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_database" name="cforms_database" <?php if(get_option('cforms_database')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_database"><span class="abbr" title="<?php _e('Will create two new tables in your WP database.', 'cforms') ?>"><strong><?php _e('Enable Database Tracking', 'cforms') ?></strong></span></label></div>
+				</div>
+
+				<div class="optionsbox">
+					<div class="optionsboxL"></div>
+					<div class="optionsboxR"><input type="checkbox" id="cforms_showdashboard" name="cforms_showdashboard" <?php if(get_option('cforms_showdashboard')=="1") echo "checked=\"checked\""; ?>/><label for="cforms_showdashboard"><strong><?php _e('Show last form submissions on dashboard', 'cforms') ?></strong></label></div>
 				</div>
 				
 				<?php if ( $wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions ) :?>

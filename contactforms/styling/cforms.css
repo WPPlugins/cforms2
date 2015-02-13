@@ -1,6 +1,7 @@
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
+@import "calendar.css";
 
 .cform { 
 	margin:10px auto 0 auto; 
@@ -253,6 +254,10 @@ img.captcha-reset {
 	margin-left:3px;
 	width:21px;
 	height:21px;
+}
+img.imgcalendar {
+	position:relative;
+	top:4px;
 }
 
 /*                                                    */

@@ -284,8 +284,15 @@ function cforms_validate(no, upload) {
 								obj_regexp = document.getElementById(objColl[i].id+'_regexp');
 
 								if ( obj_regexp && obj_regexp.value != '' ) {
+									if ( obj_regexp.value.match(/_field_/) ){
+										if (objColl[i].value != document.getElementById(obj_regexp.value).value){
+											regexp = null;
+											}
+									}
+									else{
 										regexp = new RegExp(obj_regexp.value);
 										regexp = objColl[i].value.match(regexp);
+									}
 								}
 
 
@@ -472,6 +479,9 @@ function cforms_submitcomment(no) {
 									
 								if ( group.length > 1 )
 									params = params + prefix + group.substring(0,group.length-1);
+								else
+									params = params + prefix + "-";
+								
 								//i=i-1;
 							}
 							else
@@ -491,7 +501,7 @@ function cforms_submitcomment(no) {
 						        params = params + prefix + all_child_obj.substring(0,all_child_obj.length-1);
 								
 					 	} else
-						if ( typ == "hidden" && objColl[i].name.match(/cforms_pid/) ) {
+						if ( typ == "hidden" && objColl[i].name.match(/comment_post_ID/) ) {
 								params = params + '+++' + objColl[i].value;
 					 	
 					 	} else

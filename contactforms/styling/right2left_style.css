@@ -14,6 +14,7 @@ ol.cf-ol li.infotext { font-size:0.9em; color:#de8a0c; }
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
+@import "calendar.css";
 
 .cform {
 	direction:rtl;
@@ -273,6 +274,10 @@ img.captcha-reset {
 	margin-left:3px;
 	width:21px;
 	height:21px;
+}
+img.imgcalendar {
+	position:relative;
+	top:4px;
 }
 
 /*                                                    */
