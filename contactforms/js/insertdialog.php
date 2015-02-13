@@ -4,8 +4,8 @@ $blogroot = substr($filedir,0,strpos($filedir,'wp-content/'));
 require_once($blogroot.'wp-blog-header.php');
 
 $wwwURI = $_SERVER['REQUEST_URI'];
-$x = strpos($wwwURI,'wp-admin/');
-$tinyURI = substr($wwwURI,0,strpos($wwwURI,'wp-admin/')) . '/wp-includes/js/tinymce';
+$x = strpos($wwwURI,'/wp-content/');
+$tinyURI = substr($wwwURI,0,$x) . '/wp-includes/js/tinymce';
 
 $a = substr($filedir, strpos($filedir,'/wp-content/plugins/'));
 $plugindir = substr($a , 0, strpos($a,'/js') );
@@ -25,7 +25,7 @@ $pluginURL = get_settings('siteurl') . $plugindir;
 	$forms = get_option('cforms_formcount');	
 	for ($i=0;$i<$forms;$i++) {
 		$no = ($i==0)?'':($i+1);
-		$options .= '<option value="'.($i+1).'">'.get_option('cforms'.$no.'_fname').'</option>';
+		$options .= '<option value="'.($i+1).'">'.stripslashes(get_option('cforms'.$no.'_fname')).'</option>';
 		$fns .= '"'.get_option('cforms'.$no.'_fname').'",';
 	}
 	$fns = substr($fns,0,-1);		

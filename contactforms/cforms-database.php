@@ -145,7 +145,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 
 			if( $sub_id<>$entry->sub_id ){
 				$sub_id = $entry->sub_id;
-				echo '<div class="showform">Form: <span>'. get_option('cforms'.$entry->form_id.'_fname') . '</span> &nbsp; <em>(ID:' . $entry->sub_id . ')</em>' .
+				echo '<div class="showform">Form: <span>'. stripslashes(get_option('cforms'.$entry->form_id.'_fname')) . '</span> &nbsp; <em>(ID:' . $entry->sub_id . ')</em>' .
 						'&nbsp; <input class="allbuttons altx" type="submit" name="xbutton'.$entry->sub_id.'" title="'.__('delete this entry', 'cforms').'" value=""/></div>' . "\n";
 			}
 
@@ -214,7 +214,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 	for ($i=1; $i <= get_option('cforms_formcount'); $i++){
 		$n = ( $i==1 )?'':$i; 
 		$selected = ( isset($_POST['filter_form']) && $_POST['filter_form']==$n )?'selected="selected"':'';
-		$formselect .= '<option value="'.$n.'" '.$selected.'>'.get_option('cforms'.$n.'_fname').'</option>';
+		$formselect .= '<option value="'.$n.'" '.$selected.'>'.stripslashes(get_option('cforms'.$n.'_fname')).'</option>';
 	}
 	
 	$formselect .= '</select>';
@@ -272,7 +272,7 @@ if ( ($_POST['showid']<>'' || isset($_POST['showselected']) || isset($_POST['sql
 					<ul class="datarow <?php echo $class; ?>">
 						<li class="col0"><?php echo $entry->id; ?></li>
 						<li class="col1"><input type="checkbox" name="entries[]" id="e<?php echo $entry->id; ?>" value="<?php echo $entry->id; ?>" /></li>
-						<li class="col2" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo get_option('cforms'.$entry->form_id.'_fname'); ?></li>
+						<li class="col2" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo stripslashes(get_option('cforms'.$entry->form_id.'_fname')); ?></li>
 						<li class="col3" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->email; ?></li>
 						<li class="col4" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->sub_date; ?></li>
 						<li class="col5" onclick="checkentry('e<?php echo $entry->id; ?>')"><?php echo $entry->ip; ?></li>

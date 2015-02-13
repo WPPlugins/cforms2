@@ -2,6 +2,16 @@
 Copyright 2006-2007  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
+WHAT's NEW in cforms II - v6.1
+*) other: more forgiving to IIS servers with 'a very special set of ENV variables'
+	fixing a potential menu 'display bug'
+*) other: combined WPMU and normal WP admin JS / to also cater to 'normal' WP installs 
+	specific prototype/jQuery usage
+*) other: made cforms.js editbale to cater to specific IIS reqs (URI=...)
+*) bugfix: form name would escape single quotes
+*) bugfix: proper support for blogs with a URI prefix, e.g. /blog/wp-content/...
+*) bugfix: added user rights check for dashboard display
+
 WHAT's NEW in cforms II - v6.0
 *) new: TinyMCE: enhanced visual appearance of form placeholder in TinyMCE editor
 *) new: TinyMCE: much improved TinyMCE & std editor button/insert dialog 

@@ -157,7 +157,7 @@ for ($i=1; $i<=$FORMCOUNT; $i++){
 	$j   = ( $i > 1 )?$i:'';
 	$sel = ($noDISP==$i)?' selected="selected"':'';
 
-  $formlistbox .= '<option value="'.$i.'" '.$sel.'>'.get_option('cforms'.$j.'_fname').'</option>';
+  $formlistbox .= '<option value="'.$i.'" '.$sel.'>'.stripslashes(get_option('cforms'.$j.'_fname')).'</option>';
 }
 $formlistbox .= '</select><input type="submit" class="allbuttons go" name="go" value="'.__('Go', 'cforms').'"/>';
 
@@ -195,7 +195,7 @@ if ( get_option('cforms'.$no.'_header')=='' ) {
 	<div id="message" class="updated fade">
 		<p><strong><?php echo sprintf(__('It seems that you have recently upgraded cforms, please check the <a href="%s" %s>email header settings</a> below!', 'cforms'),'#anchoremail','onclick="setshow(2)"') ?></strong></p>
 		<p><?php _e('If you don\'t know what to insert, here\'s an example:', 'cforms') ?></p>
-		<p style="font-family:monospace; padding-left:20px; font-size:11px;"><?php echo sprintf(__('A new form submission %s Submitted on: {Date}<br/ >Via: {Page}, Visitor IP {IP}%s', 'cforms'),'("{Form Name}")<br/ >------------------------------------------------<br/ >','<br/ >.<br/ >.') ?></p>
+		<p style="font-family:monospace; padding-left:20px; font-size:11px;"><?php echo sprintf(__('A new form submission %s Submitted on: {Date}<br />Via: {Page}, Visitor IP {IP}%s', 'cforms'),'("{Form Name}")<br />------------------------------------------------<br />','<br />.<br />.') ?></p>
 	</div>
 	
 	<?php
@@ -244,7 +244,7 @@ if( strlen($fd)<=2 ) {
 					<?php
 			    	for ($i=1; $i<=$FORMCOUNT; $i++) {
 			    		$j   = ( $i > 1 )?$i:'';
-			     		echo '<input title="'.get_option('cforms'.$j.'_fname').'" class="allbuttons chgbutton'.(($i <> $noDISP)?'':'hi').'" type="submit" name="switchform" value="'.$i.'"/>';
+			     		echo '<input title="'.stripslashes(get_option('cforms'.$j.'_fname')).'" class="allbuttons chgbutton'.(($i <> $noDISP)?'':'hi').'" type="submit" name="switchform" value="'.$i.'"/>';
 		     		}
 			    	?>
 			 </div>
@@ -261,7 +261,7 @@ if( strlen($fd)<=2 ) {
 			<p class="mainoptions">
 					<input style="margin-top:0;" type="submit" name="Submit1" class="allbuttons updbutton" value="<?php _e('Update Settings &raquo;', 'cforms') ?>" onclick="javascript:document.mainform.action='#';" />
 					<label for="cforms_fname" class="bignumber"><?php _e('Form Name', 'cforms') ?></label>
-						<input id="cforms_fname" name="cforms_fname" class="cforms_fname" size="40" value="<?php echo (get_option('cforms'.$no.'_fname'));  ?>" />
+						<input id="cforms_fname" name="cforms_fname" class="cforms_fname" size="40" value="<?php echo stripslashes(get_option('cforms'.$no.'_fname'));  ?>" />
 						<input id="cforms_ajax" type="checkbox" class="cforms_ajax" name="cforms_ajax" <?php if(get_option('cforms'.$no.'_ajax')=="1") echo "checked=\"checked\""; ?>/>
 					<label for="cforms_ajax" class="bignumber"><?php _e('Ajax enabled', 'cforms') ?></label>
 			</p>

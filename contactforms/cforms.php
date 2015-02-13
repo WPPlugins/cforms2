@@ -4,7 +4,7 @@ Plugin Name: cforms II
 Plugin URI: http://www.deliciousdays.com/cforms-plugin
 Description: cforms II offers unparalleled flexibility in deploying contact forms across your blog. Features include: comprehensive SPAM protection, Ajax support, Backup & Restore, Multi-Recipients, Role Manager support, Database tracking and many more. Please see the <a href="http://www.deliciousdays.com/cforms-forum?forum=2&topic=2&page=1">VERSION HISTORY</a> for <strong>what's new</strong> and current <strong>bugfixes</strong>.
 Author: Oliver Seidel
-Version: 6.0
+Version: 6.1
 Author URI: http://www.deliciousdays.com
 */
 
@@ -12,35 +12,18 @@ Author URI: http://www.deliciousdays.com
 Copyright 2006  Oliver Seidel   (email : oliver.seidel@deliciousdays.com)
 /*
 
-WHAT's NEW in cforms II - v6.0
-*) new: TinyMCE: enhanced visual appearance of form placeholder in TinyMCE editor
-*) new: TinyMCE: much improved TinyMCE & std editor button/insert dialog 
-	(now with direct form select & fully localize-able )
-*) new: completely revamped admin UI JS core for drag&drop (fixing some IE issues)
-*) new: preset forms for "quick starts" (basic, T-A-F, WP Comment and custom err)
-*) new: if no 'required' text is given (empty), then HTML will be entirely omitted
-
-*) bugfix: CAPTCHA: finally fixed PHP/GD bug where image would not be shown
-*) bugfix: Date Picker/CSS : fixed nasty IE 6 'select box' bug
-*) bugfix: Date Picker/CSS : had a fix background color
-*) bugfix: Date Picker/CSS : wasn't working with some themes
-*) bugfix: Date Picker : wrong default setting for "date format"
-*) bugfix: fixed {Page} Variable - won't cut of last character anymore
-*) bugfix: fixed many structural HTML errors in the admin UI and other clean-up
-*) bugfix: hopefully fixed admin menu "non-shows" for good
-
-*) other: complete overhaul of the translation strings (major clean up)
-*) other: enhanced cforms uninstall/cleanup routine
-*) other: CSS adjustments for some themes; counteracting too aggressive WP themes
-	killing the cform layouts
-*) other: made several SQL calls more robust and less likely to cause SQL errors
-*) other: enhanced dashboard support
-
-*) Enhanced the "simple example" for custom forms on help page (showing a more 
-	flexible and elegant way of handling custom form field arrays!) 
+WHAT's NEW in cforms II - v6.1
+*) other: more forgiving to IIS servers with 'a very special set of ENV variables'
+	fixing a potential menu 'display bug'
+*) other: combined WPMU and normal WP admin JS / to also cater to 'normal' WP installs 
+	specific prototype/jQuery usage
+*) other: made cforms.js editbale to cater to specific IIS reqs (URI=...)
+*) bugfix: form name would escape single quotes
+*) bugfix: proper support for blogs with a URI prefix, e.g. /blog/wp-content/...
+*) bugfix: added user rights check for dashboard display
 */
 
-$localversion = '6.0';
+$localversion = '6.1';
 load_plugin_textdomain('cforms');
 
 ### http://trac.wordpress.org/ticket/3002
@@ -1631,10 +1614,17 @@ if (function_exists('add_action')){
 	add_action('plugins_loaded', 'widget_cforms_init');
 
 	### dashboard
-	$admin = dirname($_SERVER['SCRIPT_FILENAME']);
+	if ( $_SERVER['SCRIPT_FILENAME'] <> '' )
+		$loc = $_SERVER['SCRIPT_FILENAME'];
+	else if ( $_SERVER['SCRIPT_URI'] <> '' )
+		$loc = $_SERVER['SCRIPT_URI'];
+	else	
+		$loc = "/wp-admin/index.php";
+		
+	$admin = dirname($loc);	
 	$admin = ( strpos($admin,'wp-admin')!==false )?true:false;
 
-	if ( $admin && basename($_SERVER['SCRIPT_FILENAME']) == 'index.php' && get_option('cforms_showdashboard')=='1') {
+	if ( $admin && basename($loc) == 'index.php' && get_option('cforms_showdashboard')=='1') {
 		require_once(dirname(__FILE__) . '/lib_dashboard.php');
 		add_action('admin_footer', 'cforms_dashboard');
 	}
