@@ -1,50 +1,42 @@
+@import url(../cforms-common.css);
+
 /*                                                    */
 /*  main 'top-level' form elements                    */
 /*                                                    */
-@import "calendar.css";
 
-.cform { 
-	margin:10px auto 0 auto; 
-	width: 450px; 
+.cform {
+    width: 450px;
 }
 
-.cform fieldset	{ 
-	margin-top:20px; 
-	padding:4px 0 10px 0; 
-	border:0px solid #adadad; 
-	border-left-color:#ececec; 
-	border-top-color:#ececec; 
-	background:none; 
+.cform fieldset {
+    margin-top:20px;
+    padding:4px 0 10px 0;
+    border:0 solid #adadad;
+    border-left-color:#ececec;
+    border-top-color:#ececec;
+    background:none;
 }
 
-.cform .cf_hidden {
-	display:none; 
-	border:none!important;
-	background:none!important;
-	padding:0!important;
-	margin:0!important;
+.cform legend {
+    margin-left:10px;
+    padding: 0 2px;
+    font:normal 20px monospace;
+    color:#666666;
+    letter-spacing:5px;
 }
 
-.cform legend { 
-	margin-left:10px;
-	padding: 0 2px; 
-	font:normal 20px monospace; 
-	color:#666666;
-	letter-spacing:5px;
+ol.cf-ol {
+    margin:0!important;
+    padding:10px 0 0!important;
 }
-
-ol.cf-ol { 
-	margin:0pt!important;
-	padding:10px 0pt 0pt!important;
-}
-ol.cf-ol li	{
-	background:none!important; 
-	margin:0 10px!important; /*some themes may interfere otherwise*/
-	padding:0; 
-	list-style:none!important; 
-	text-align:left;
-	line-height:1.3em;
-	font:normal 12px monospace; 
+ol.cf-ol li {
+    background:none!important;
+    margin:0 10px!important;
+    padding:0;
+    list-style:none!important;
+    text-align:left;
+    line-height:1.3em;
+    font:normal 12px monospace;
 }
 
 
@@ -53,10 +45,10 @@ ol.cf-ol li	{
 /*                                                    */
 
 ol.cf-ol li.textonly {
-	letter-spacing:2px;
-	margin:6px 0pt !important;
-	padding:3px 0; 
-	text-align:center;
+    letter-spacing:2px;
+    margin:6px 0 !important;
+    padding:3px 0;
+    text-align:center;
 }
 
 
@@ -65,51 +57,48 @@ ol.cf-ol li.textonly {
 /*                                                    */
 
 .cform label {
-	width:200px; 
-	margin:0px 10px 0 0; 
-	text-align:left;
-	font-size: 10px;
-	display:block;
-	color:#888888;
-	background:none;
-	padding:2px;
-	font:normal 12px monospace; 
+    width:200px;
+    margin:0 10px 0 0;
+    text-align:left;
+    font-size: 10px;
+    display:block;
+    color:#888888;
+    background:none;
+    padding:2px;
+    font:normal 12px monospace;
 }
 
 label.cf-before {
-	display:-moz-inline-box; /*for mozilla*/
-	display:inline-block; /*for Opera & IE*/
-	margin:4px 5px 0 0; 
+    display:inline-block;
+    margin:4px 5px 0 0;
 }
 
 label.cf-before span{
-	width:200px; 
-	display:block;
+    width:200px;
+    display:block;
 }
 
-label.cf-after 	{
-	display:-moz-inline-box; /*for mozilla*/
-	display:inline-block; /*for Opera & IE*/
-	margin:4px 19px 0pt 4px;
-	text-align:left;
-	width:90px;
+label.cf-after {
+    display:inline-block;
+    margin:4px 19px 0 4px;
+    text-align:left;
+    width:90px;
 }
 
 label.cf-after span {
-	width:90px;
-	display:block;
+    width:90px;
+    display:block;
 }
 
 label.cf-group-after {
-	display:-moz-inline-box; /*for mozilla*/
-	display:inline-block; /*for Opera & IE*/
-	margin:4px 6px 0 4px;
-	width:105px;
-	text-align:left;
+    display:inline-block;
+    margin:4px 6px 0 4px;
+    width:105px;
+    text-align:left;
 }
 label.cf-group-after span {
-	width:105px;
-	display:block;
+    width:105px;
+    display:block;
 }
 
 /*                                                    */
@@ -118,52 +107,37 @@ label.cf-group-after span {
 
 .cform input,
 .cform textarea,
-.cform select { 
-	margin:0 0 8px 0;
-	border:none;
-	vertical-align:top;
-	font:normal 12px monospace;
-	letter-spacing:1px;
-}
-.cform input:hover,
-.cform textarea:hover,
-.cform select:hover	{
-	bbackground:white; 
-}
-
-.cform input:focus,
-.cform textarea:focus,
-.cform select:focus	{ 
-	bbackground:white; 
+.cform select {
+    margin:0 0 8px 0;
+    border:none;
+    vertical-align:top;
+    font:normal 12px monospace;
+    letter-spacing:1px;
 }
 
 .cform textarea,
 .cform input {
-	padding:2px 10px 12px;
-	border-top: 1px solid #f0f0f0; 
-	background:url(fancy_white_inp_bg.gif) no-repeat bottom left; 
-	width:400px; 
+    padding:2px 10px 12px;
+    border-top: 1px solid #f0f0f0;
+    background:url(fancy_white_inp_bg.png) no-repeat bottom left;
+    width:400px;
 }
 .cform select {
-	padding:4px;
-	background:white; 
-	border:1px solid #f0f0f0;
-	width:420px; /* attempt to have equal length */
-}  
+    padding:4px;
+    background:white;
+    border:1px solid #f0f0f0;
+    width:420px;
+}
 
-.cform select.cfselectmulti	{ 
-	height:6.5em; 
+.cform select.cfselectmulti {
+    height:6.5em;
 }
 
 .cform textarea {
-	font-family: monospace;
-	font-size: 0.9em;
-	height: 6em;
-	overflow:auto;
-}
-
-.cform input.cf_date {
-	width:380px;
+    font-family: monospace;
+    font-size: 0.9em;
+    height: 6em;
+    overflow:auto;
 }
 
 /*                                                    */
@@ -171,9 +145,9 @@ label.cf-group-after span {
 /*                                                    */
 
 ol.cf-ol li.cf-box-title {
-	letter-spacing:2px;
-	margin:12px 0pt 4px 10px!important;
-	color:#888888;
+    letter-spacing:2px;
+    margin:12px 0 4px 10px!important;
+    color:#888888;
 }
 
 /*                                                    */
@@ -181,12 +155,12 @@ ol.cf-ol li.cf-box-title {
 /*                                                    */
 
 input.cf-box-a,
-input.cf-box-b 	{ 
-	margin:3px 0 0 0; 
-	width:16px; 
-	height:22px;
-	border:none!important;
-	background:none!important; 
+input.cf-box-b {
+    margin:3px 0 0 0;
+    width:16px;
+    height:22px;
+    border:none!important;
+    background:none!important;
 }
 
 
@@ -195,8 +169,8 @@ input.cf-box-b 	{
 /*                                                    */
 
 ol.cf-ol li.cf-box-group {
-	padding: 0 0 12px 0; 
-} 
+    padding: 0 0 12px 0;
+}
 
 
 /*                                                    */
@@ -204,50 +178,51 @@ ol.cf-ol li.cf-box-group {
 /*                                                    */
 
 span.reqtxt,
-span.emailreqtxt { 
-	display:block; /*for mozilla*/
-	width:421px;
-	font-size:9px;
-	vertical-align:top;
-	color:#888888;
-	text-align:right;
-	margin:0;
-	height:13px;
-	line-height:13px;
-	font:normal 10px monospace; 
+span.emailreqtxt {
+    display:block;
+    width:421px;
+    font-size:9px;
+    color:#888888;
+    text-align:right;
+    margin:0;
+    height:13px;
+    line-height:13px;
+    font:normal 10px monospace;
 }
 
 .cform textarea.fldemail,
 .cform textarea.fldrequired,
 .cform input.fldemail,
 .cform input.fldrequired {
-	margin:0;
+    margin:0;
 }
 /*                                                    */
 /*   FORM submit button                               */
 /*                                                    */
 
 p.cf-sb {
-	padding: 0!important;
-	margin: 0;
-	text-align:right;
+    padding: 0!important;
+    margin: 0;
+    text-align:right;
 }
-.cform input.sendbutton	{ 
-	font-size:13px;
-	height:46px;
-	margin:5px 3px 4px 0pt;
-	padding:0px 5px 5px 5px;
-	width:144px;
-	background:url(fancy_white_submit.gif) no-repeat; 
-	border:none;
-	cursor:pointer;
+.cform input.backbutton,
+.cform input.resetbutton,
+.cform input.sendbutton {
+    font-size:13px;
+    height:46px;
+    margin:5px 3px 4px 0;
+    padding:0 5px 5px 5px;
+    width:144px;
+    background:url(fancy_white_submit.png) no-repeat;
+    border:none;
+    cursor:pointer;
 }
-.cform input.sendbutton:hover	{ 
-	background:white;
-	border:1px solid #e5e5e5;
-	height:40px;
-	padding:1px 5px 0px;
-	margin:5px 3px 10px 0pt;
+.cform input.sendbutton:hover {
+    background:white;
+    border:1px solid #e5e5e5;
+    height:40px;
+    padding:1px 5px 0;
+    margin:5px 3px 10px 0;
 }
 
 
@@ -255,31 +230,28 @@ p.cf-sb {
 /*   FORM FIELDS enhanced error display               */
 /*                                                    */
 ol.cf-ol li.cf_li_err {
-	background:#FFDFDF url(li-err-bg.png) repeat!important;
-	border-color:#DF7D7D;
-	border-style:solid;
-	border-width:0pt;
-	padding:5px 10px!important;
-	margin:5px 0!important;
+    background:#FFDFDF repeating-linear-gradient(135deg, #FCEBED, white 1%, #FCEBED 2%) !important;
+    border-color:#DF7D7D;
+    border-style:solid;
+    border-width:0;
+    padding:5px 10px!important;
+    margin:5px 0!important;
 }
 
 ol.cf-ol li ul.cf_li_text_err {
-	padding:0 0 0 10px;
-	margin:0;
-	color:#333;
-	display:inline-block;
+    padding:0 0 0 10px;
+    margin:0;
+    color:#333;
+    display:inline-block;
 }
 
 ol.cf-ol ul.cf_li_text_err li {
-	background:url(icon-alert.png) no-repeat left 1px!important;
-	list-style:none!important;
-	font-weight:bold;
-	text-indent:0;
-	margin:0 0 2px!important;
-	padding-left:15px;
-}
-ol.cf-ol ul.cf_li_text_err li:before {
-	content:'';
+    background:url(icon-alert.png) no-repeat left 1px!important;
+    list-style:none!important;
+    font-weight:bold;
+    text-indent:0;
+    margin:0 0 2px!important;
+    padding-left:15px;
 }
 
 
@@ -288,53 +260,26 @@ ol.cf-ol ul.cf_li_text_err li:before {
 /*                                                    */
 
 label.seccap {
-	margin-top: 6px;
+    margin-top: 6px;
 }
 
 label.secq{
-	display:-moz-inline-box; /*for mozilla*/
-	display:inline-block; /*for Opera & IE*/
-	width:auto;
-	padding:2px 4px 2px 2px;
+    display:inline-block;
+    width:auto;
+    padding:2px 4px 2px 2px;
 }
 label.secq span {
-	display:block!important;
-	width:auto;
+    display:block!important;
+    width:auto;
 }
 
-input.secinput {
-	vertical-align:text-bottom;
+img.captcha {
+    vertical-align:top;
+    margin-bottom:8px;
 }
 
-#cforms_captcha6,
-#cforms_captcha5,
-#cforms_captcha4,
-#cforms_captcha3,
-#cforms_captcha2,
-#cforms_captcha {
-	width:196px;
-	vertical-align:top;
-}
-
-img.captcha	{
-	vertical-align:top;
-	margin:0 0 8px 10px!important;
-	padding:0!important;
-	border:none!important;
-	float:none!important;
-}
-
-img.captcha-reset {
-	vertical-align:top;
-	background:	url(captcha_reset_silver.gif) no-repeat;
-	margin:0 0 10px 3px;
-	width:21px;
-	height:21px;
-	border:none!important;
-}
-
-img.imgcalendar {
-	border:none!important;
+.captcha-reset {
+    color:#888888;
 }
 
 /*                                                    */
@@ -342,117 +287,33 @@ img.imgcalendar {
 /*                                                    */
 
 div.cf_info {
-	color:#333;
-	display:none;
-	padding:10px 15px!important;
-	width:420px;
-	line-height:1.3em;
-	margin:10px auto;
-	font-family:monospace;
+    color:#333;
+    width:420px;
+    font-family:monospace;
 }
-div.cf_info ol {
-	margin:0;
-	padding:5px 15px 0 30px;
-}
-div.cf_info ol li {
-	padding:1px 0;
-	margin:2px 0;
-}
-div.cf_info a	{
-	color:#7C292C!important;
-	text-decoration:underline!important;
+div.cf_info a {
+    color:#7C292C!important;
+    text-decoration:underline!important;
 }
 div.success {
-	background:#F9F9F9 none repeat scroll 0%;
-	color:#AAAAAA;
-	display:block;
+    background:#F9F9F9 none repeat scroll 0%;
+    color:#AAAAAA;
+    display:block;
 }
 div.failure {
-	display:block;
-	background:#FFDFDF url(li-err-bg.png) repeat!important;
+    display:block;
+    background:#FFDFDF repeating-linear-gradient(135deg, #FCEBED, white 1%, #FCEBED 2%) !important;
 }
 div.waiting {
-	background:#F9F9F9;
-	color:#AAAAAA;
-	display:block;
+    background:#F9F9F9;
+    color:#AAAAAA;
+    display:block;
 }
+
 /*                                                    */
 /*   formatting for invalid user inputs               */
 /*                                                    */
-.cform .cf_error { 
-	color:#ad2929; 
-}
+
 div.mailerr {
-	display:block;
+    display:block;
 }
-.mailerr,
-.cform .cf_errortxt {
-	color:#ad2929; 
-}
-
-/*                                                    */
-/* disabled fields [disabled] does not work on IE!    */
-/*                                                    */
-
-[disabled] {
-	color:#dddddd;
-	border-color:#dddddd!important;
-	background:none!important;
-}
-.disabled {
-	border-color:#dddddd!important;
-}
-
-/*                                                    */
-/* upload box styling                                 */
-/*                                                    */
-
-.cform input.cf_upload  {
-	width:220px;
-	background: #f9f9f9;
-	border:1px solid #888888;
-	height:24px;
-	margin-left:2px;
-}
-
-/*                                                    */
-/*  Other: link love                                  */
-/*                                                    */
-.linklove {
-	width:410px;
-	margin:0 auto 10px!important;
-	padding:0!important;	
-	text-align:center!important;
-}
-.linklove a,
-.linklove a:visited {
-	font-size: 0.8em;
-	font-family: Tahoma;
-	color:#aaaaaa!important;
-}
-
-  
-/*                                                    */
-/*  Other: browser hacks                              */
-/*                                                    */
-* html .cform legend { 
-	position:absolute; 
-	top: -10px; 
-	left: 10px; 
-	margin-left:0;
-}
-* html .cform fieldset {
-	position: relative;
-	margin-top:15px;
-	padding-top:25px; 
-}
-* html ol.cf-ol 	{
-	display:inline-block; /*for IE6!!*/
-}
-* html img.captcha	{
-	margin-top:1px!important;
-}
-*+html img.captcha	{
-	margin-top:1px!important;
-}
-

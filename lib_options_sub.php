@@ -1,188 +1,228 @@
 <?php
+/*
+ * Copyright (c) 2006-2012 Oliver Seidel (email : oliver.seidel @ deliciousdays.com)
+ * Copyright (c) 2014-2017 Bastian Germann
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
 
-	### set to nothing
-	$usermsg='';
+function cforms2_option_submission($no, &$cformsSettings) {
+    $field_count = $cformsSettings['form' . $no]['cforms' . $no . '_count_fields'];
 
-	$verification=false;
-	$captcha=false;
-	$ccbox=false;
-	$emailtobox=false;
-	$WPc=false;
-	$taf=false;
+    // set to nothing
+    $usermsg = '';
 
-	for($i = 1; $i <= $field_count; $i++) {
+    $ccbox = false;
+    $emailtobox = false;
+    $uploadfield = false;
 
-	  if ($_REQUEST['field_' . $i . '_name']<>''){    // Newly "AddField" does not exist yet!
+    for ($i = 1; $i <= $field_count; $i++) {
 
-				$allgood=true;
-				$name = str_replace('$#$', '$', $_REQUEST['field_' . $i . '_name']);
-				$type = $_REQUEST['field_' . $i . '_type'];
-				$required = 0;
-				$emailcheck = 0;
-				$clear = 0;
-				$disabled = 0;
-				$readonly = 0;
+        if (!empty($_POST['field_' . $i . '_name'])) {
+            $allgood = true;
+            $name = str_replace('$#$', '$', $_POST['field_' . $i . '_name']);
+            $type = $_POST['field_' . $i . '_type'];
+            $required = 0;
+            $emailcheck = 0;
+            $clear = 0;
+            $disabled = 0;
+            $readonly = 0;
 
-				if( in_array($type, array('cauthor','email','url','comment','send2author')) && !(substr($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'],0,1)=='2') ){
-					$allgood = $WPc?false:true;
-					$usermsg .= '<span class="exMsg">'.__('WP comment form fields only supported when <em>WP comment feature</em> turned on!', 'cforms').'</span>';
-					$WPc=true;
-				}
-				if( in_array($type, array('yourname','youremail','friendsname','friendsemail')) && !(substr($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'],0,1)=='1') ){
-					$allgood = $taf?false:true;
-					$usermsg .= '<span class="exMsg">'.__('TAF fields only supported when <em>TAF feature</em> turned on!', 'cforms').'</span>';
-					$taf=true;
-				}
+            if (!$uploadfield)
+                $uploadfield = ($type == 'upload');
 
-				if( $type=='verification' ){
-					$allgood = $verification?false:true;
-					$usermsg .= $verification?'<span class="exMsg">'.__('Only one <em>Visitor verification</em> field is permitted!', 'cforms').'</span>':'';
-					$verification=true;
-				}
-				if( $type=='captcha' ){
-					$allgood = $captcha?false:true;
-					$usermsg .= $captcha?'<span class="exMsg">'.__('Only one <em>captcha</em> field is permitted!', 'cforms').'</span>':'';
-					$captcha=true;
-				}
-				if( $type=='ccbox' ){
-					$allgood = $ccbox?false:true;
-					$usermsg .= $ccbox?'<span class="exMsg">'.__('Only one <em>CC:</em> field is permitted!', 'cforms').'</span>':'';
-					$ccbox=true;
-				}
-				if( $type=='emailtobox' ){
-					$allgood = $emailtobox?false:true;
-					$usermsg .= $emailtobox?'<span class="exMsg">'.__('Only one <em>Multiple Recipients</em> field is permitted!'.'</span>', 'cforms'):'';
-					$emailtobox=true;
-				}
+            if ($type == 'ccbox') {
+                $allgood = $ccbox ? false : true;
+                $usermsg .= $ccbox ? '<span class="exMsg">' . __('Only one <em>CC:</em> field is permitted!', 'cforms2') . '</span>' : '';
+                $ccbox = true;
+            }
+            if ($type == 'emailtobox') {
+                $allgood = $emailtobox ? false : true;
+                $usermsg .= $emailtobox ? '<span class="exMsg">' . __('Only one <em>Multiple Recipients</em> field is permitted!', 'cforms2') . '</span>' : '';
+                $emailtobox = true;
+            }
 
-				if(isset($_REQUEST['field_' . $i . '_required']) && in_array($type,array('pwfield','textfield','datepicker','textarea','checkbox','multiselectbox','selectbox','emailtobox','upload','yourname','youremail','friendsname','friendsemail','email','cauthor','url','comment')) ) {
-					$required = 1;
-				}
+            if (isset($_POST['field_' . $i . '_required']) && ((strpos($type, 'tml5') !== false) || in_array($type, array('pwfield', 'textfield', 'textarea', 'checkbox', 'multiselectbox', 'selectbox', 'emailtobox', 'upload', 'radiobuttons')))) {
+                $required = 1;
+            }
 
-				if(isset($_REQUEST['field_' . $i . '_emailcheck']) && in_array($type,array('textfield','datepicker','youremail','friendsemail','email')) ){
-					$emailcheck = 1;
-				}
+            if (isset($_POST['field_' . $i . '_emailcheck']) && in_array($type, array('html5email', 'textfield'))) {
+                $emailcheck = 1;
+            }
 
-				if(isset($_REQUEST['field_' . $i . '_clear']) && in_array($type,array('pwfield','textfield','datepicker','textarea','yourname','youremail','friendsname','friendsemail','email','cauthor','url','comment')) ) {
-					$clear = 1;
-				}
+            if (isset($_POST['field_' . $i . '_clear']) && ((strpos($type, 'tml5') !== false) || in_array($type, array('pwfield', 'textfield', 'textarea')))) {
+                $clear = 1;
+            }
 
-				if(isset($_REQUEST['field_' . $i . '_disabled']) && in_array($type,array('pwfield','textarea','datepicker','textfield','checkbox','checkboxgroup','multiselectbox','selectbox','radiobuttons','upload')) ) {
-					$disabled = 1;
-				}
+            if (isset($_POST['field_' . $i . '_disabled']) && ((strpos($type, 'tml5') !== false) || in_array($type, array('pwfield', 'textarea', 'textfield', 'checkbox', 'checkboxgroup', 'multiselectbox', 'selectbox', 'radiobuttons', 'upload')))) {
+                $disabled = 1;
+            }
 
-				if(isset($_REQUEST['field_' . $i . '_readonly']) && in_array($type,array('pwfield','textarea','datepicker','textfield','checkbox','checkboxgroup','multiselectbox','selectbox','radiobuttons','upload')) ) {
-					$readonly = 1;
-				}
+            if (isset($_POST['field_' . $i . '_readonly']) && ((strpos($type, 'tml5') !== false) || in_array($type, array('pwfield', 'textarea', 'textfield', 'checkbox', 'checkboxgroup', 'multiselectbox', 'selectbox', 'radiobuttons', 'upload')))) {
+                $readonly = 1;
+            }
 
-				if ($allgood)
-						$cformsSettings['form'.$no]['cforms'.$no.'_count_field_' . $i] = $name . '$#$' . $type . '$#$' . $required. '$#$'. $emailcheck . '$#$'. $clear . '$#$'. $disabled . '$#$'. $readonly;
+            $all_fields[$i - 1] = $name . '$#$' . $type . '$#$' . $required . '$#$' . $emailcheck . '$#$' . $clear . '$#$' . $disabled . '$#$' . $readonly;
 
-				$all_fields[$i-1]=$name . '$#$' . $type . '$#$' . $required. '$#$' . $emailcheck . '$#$'. $clear . '$#$' . $disabled . '$#$' . $readonly;
-
-		}
-	}
+            if ($allgood)
+                $cformsSettings['form' . $no]['cforms' . $no . '_count_field_' . $i] = $all_fields[$i - 1];
+        }
+    }
 
 
-	### update new settings container
-	$cformsSettings['form'.$no]['cforms'.$no.'_rss'] = $_REQUEST['cforms_rss']?true:false;
-	$cformsSettings['form'.$no]['cforms'.$no.'_rss_count'] = $_REQUEST['cforms_rsscount'];
+    // update new settings container
+    $cformsSettings['form' . $no]['cforms' . $no . '_fname'] = preg_replace(array('/\\\+/', '/\//', '/"/'), array('\\', '-', '\''), $_POST['cforms_fname']);
+    $cformsSettings['form' . $no]['cforms' . $no . '_upload_ext'] = cforms2_get_from_request('cforms_upload_ext');
+    $cformsSettings['form' . $no]['cforms' . $no . '_upload_size'] = cforms2_get_from_request('cforms_upload_size');
+    $cformsSettings['form' . $no]['cforms' . $no . '_noattachments'] = cforms2_get_boolean_from_request('cforms_noattachments');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_dontclear'] = $_REQUEST['cforms_dontclear']?true:false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_submit_text'] = cforms2_get_from_request('cforms_submit_text');
+    $cformsSettings['form' . $no]['cforms' . $no . '_working'] = cforms2_get_from_request('cforms_working');
+    $cformsSettings['form' . $no]['cforms' . $no . '_required'] = cforms2_get_from_request('cforms_required');
+    $cformsSettings['form' . $no]['cforms' . $no . '_emailrequired'] = cforms2_get_from_request('cforms_emailrequired');
+    $cformsSettings['form' . $no]['cforms' . $no . '_success'] = cforms2_get_from_request('cforms_success');
+    $cformsSettings['form' . $no]['cforms' . $no . '_failure'] = cforms2_get_from_request('cforms_failure');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_upload_dir'] =  $_REQUEST['cforms_upload_dir'].'$#$'.$_REQUEST['cforms_upload_dir_url'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_upload_ext'] =  $_REQUEST['cforms_upload_ext'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_upload_size'] = $_REQUEST['cforms_upload_size'];
+    $cformsSettings['form' . $no]['cforms' . $no . '_showpos'] = (cforms2_get_from_request('cforms_showposa') ? 'y' : 'n') . (cforms2_get_from_request('cforms_showposb') ? 'y' : 'n') .
+            'y' . (cforms2_get_from_request('cforms_errorINS') ? 'y' : 'n');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_confirm'] =    $_REQUEST['cforms_confirm']?'1':'0';
-	$cformsSettings['form'.$no]['cforms'.$no.'_ajax'] =       $_REQUEST['cforms_ajax']?'1':'0';
-	$cformsSettings['form'.$no]['cforms'.$no.'_popup'] =     ($_REQUEST['cforms_popup1']?'y':'n').($_REQUEST['cforms_popup2']?'y':'n') ;
+    $cformsSettings['form' . $no]['cforms' . $no . '_formaction'] = cforms2_get_from_request('cforms_formaction') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_dontclear'] = cforms2_get_from_request('cforms_dontclear') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_customnames'] = cforms2_get_from_request('cforms_customnames') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_hide'] = cforms2_get_from_request('cforms_hide') ? true : false;
 
-/*	if ( $_REQUEST['cforms_redirect']=='2' ){
-		$tmp = substr(get_option('cforms'.$no.'_showpos'),2;
-		$cformsSettings['form'.$no]['cforms'.$no.'_showpos'] = 'yn'.$tmp ;
-	}
-	else
-*/
-	$cformsSettings['form'.$no]['cforms'.$no.'_showpos'] =   ($_REQUEST['cforms_showposa']?'y':'n').($_REQUEST['cforms_showposb']?'y':'n').($_REQUEST['cforms_errorLI']?'y':'n').($_REQUEST['cforms_errorINS']?'y':'n').($_REQUEST['cforms_jump']?'y':'n') ;
+    $startdate = cforms2_get_from_request('cforms_startdate');
+    $starttime = cforms2_get_from_request('cforms_starttime');
+    $enddate = cforms2_get_from_request('cforms_enddate');
+    $endtime = cforms2_get_from_request('cforms_endtime');
+    $timezone = new \DateTimeZone(wp_timezone_string());
+    if (!empty($startdate)) {
+        $dt = DateTime::createFromFormat('Y-m-d', $startdate, $timezone);
+        if ($dt !== false)
+            $startdate = $dt->format('d/m/Y');
+    }
+    if (!empty($enddate)) {
+        $dt = DateTime::createFromFormat('Y-m-d', $enddate, $timezone);
+        if ($dt !== false)
+            $enddate = $dt->format('d/m/Y');
+    }
+    if (!empty($startdate) && empty($starttime))
+        $starttime = '00:00';
+    if (!empty($starttime) && empty($startdate))
+        $startdate = current_time('d/m/Y');
+    if (!empty($enddate) && empty($endtime))
+        $endtime = '00:00';
+    if (!empty($endtime) && empty($enddate))
+        $enddate = current_time('d/m/Y');
+    $cformsSettings['form' . $no]['cforms' . $no . '_startdate'] = preg_replace("/\\\+/", "\\", $startdate) . ' ' .
+            preg_replace("/\\\+/", "\\", $starttime);
+    $cformsSettings['form' . $no]['cforms' . $no . '_enddate'] = preg_replace("/\\\+/", "\\", $enddate) . ' ' .
+            preg_replace("/\\\+/", "\\", $endtime);
+    $cformsSettings['form' . $no]['cforms' . $no . '_limittxt'] = cforms2_get_from_request('cforms_limittxt');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_fname'] =    preg_replace(array('/\\\+/','/\//','/"/'), array('\\','-','\''), $_REQUEST['cforms_fname']) ;
-	$cformsSettings['form'.$no]['cforms'.$no.'_csubject'] = preg_replace("/\\\+/", "\\",$_REQUEST['cforms_csubject']).'$#$'.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_ccsubject']) ;
-	$cformsSettings['form'.$no]['cforms'.$no.'_cmsg'] =     preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg']);
-	$cformsSettings['form'.$no]['cforms'.$no.'_cmsg_html'] =preg_replace("/\\\+/", "\\",$_REQUEST['cforms_cmsg_html']);
+    $cformsSettings['form' . $no]['cforms' . $no . '_redirect'] = cforms2_get_from_request('cforms_redirect') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_redirect_page'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_redirect_page'));
+    $cformsSettings['form' . $no]['cforms' . $no . '_action'] = cforms2_get_from_request('cforms_action') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_action_page'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_action_page'));
 
-  	$cformsSettings['form'.$no]['cforms'.$no.'_required'] =      $_REQUEST['cforms_required'];
-  	$cformsSettings['form'.$no]['cforms'.$no.'_emailrequired'] = $_REQUEST['cforms_emailrequired'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_success'] =       $_REQUEST['cforms_success'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_failure'] =       $_REQUEST['cforms_failure'];
-	if( $_REQUEST['cforms_maxentries']<>'' && isset($_REQUEST['cforms_limittxt']) )
-		$cformsSettings['form'.$no]['cforms'.$no.'_limittxt'] =      $_REQUEST['cforms_limittxt'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_working'] =       $_REQUEST['cforms_working'];
+    $cformsSettings['form' . $no]['cforms' . $no . '_emailoff'] = cforms2_get_boolean_from_request('cforms_emailoff');
+    $cformsSettings['form' . $no]['cforms' . $no . '_emptyoff'] = cforms2_get_boolean_from_request('cforms_emptyoff');
+    $cformsSettings['form' . $no]['cforms' . $no . '_fromemail'] = cforms2_get_from_request('cforms_fromemail');
+    $cformsSettings['form' . $no]['cforms' . $no . '_email'] = cforms2_get_from_request('cforms_email');
+    $cformsSettings['form' . $no]['cforms' . $no . '_bcc'] = cforms2_get_from_request('cforms_bcc');
+    $cformsSettings['form' . $no]['cforms' . $no . '_subject'] = cforms2_get_from_request('cforms_subject');
+    $cformsSettings['form' . $no]['cforms' . $no . '_header'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_header'));
+    $cformsSettings['form' . $no]['cforms' . $no . '_header_html'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_header_html'));
+    $cformsSettings['form' . $no]['cforms' . $no . '_formdata'] = cforms2_get_boolean_from_request('cforms_formdata_txt') . cforms2_get_boolean_from_request('cforms_formdata_html') . cforms2_get_boolean_from_request('cforms_admin_html') . cforms2_get_boolean_from_request('cforms_user_html');
+    $cformsSettings['form' . $no]['cforms' . $no . '_space'] = cforms2_get_from_request('cforms_space');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_submit_text'] =   $_REQUEST['cforms_submit_text'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_email'] =         $_REQUEST['cforms_email'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_fromemail'] =     $_REQUEST['cforms_fromemail'];
+    // quickly get old vals
+    $t = explode('$#$', $cformsSettings['form' . $no]['cforms' . $no . '_csubject']);
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_bcc'] =           $_REQUEST['cforms_bcc'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_subject'] =       $_REQUEST['cforms_subject'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_header'] =      preg_replace("/\\\+/", "\\",$_REQUEST['cforms_header']);
-	$cformsSettings['form'.$no]['cforms'.$no.'_header_html'] = preg_replace("/\\\+/", "\\",$_REQUEST['cforms_header_html']);
+    if (isset($_POST['cforms_confirm']) && $_POST['cforms_confirm'] && $cformsSettings['form' . $no]['cforms' . $no . '_confirm'] == 1) {
+        $t[0] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_csubject'));
+        $cformsSettings['form' . $no]['cforms' . $no . '_cmsg'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_cmsg'));
+        $cformsSettings['form' . $no]['cforms' . $no . '_cmsg_html'] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_cmsg_html'));
+    }
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_formdata'] =     ($_REQUEST['cforms_formdata_txt']?'1':'0').($_REQUEST['cforms_formdata_html']?'1':'0').($_REQUEST['cforms_admin_html']?'1':'0').($_REQUEST['cforms_user_html']?'1':'0') ;
+    $cformsSettings['form' . $no]['cforms' . $no . '_confirm'] = cforms2_get_boolean_from_request('cforms_confirm');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_space'] =         $_REQUEST['cforms_space'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_noattachments'] = $_REQUEST['cforms_noattachments']?'1':'0';
+    if (cforms2_get_from_request('cforms_ccsubject') != '')
+        $t[1] = preg_replace("/\\\+/", "\\", cforms2_get_from_request('cforms_ccsubject'));
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_redirect'] =      $_REQUEST['cforms_redirect'];
-	$cformsSettings['form'.$no]['cforms'.$no.'_redirect_page'] = preg_replace("/\\\+/", "\\",$_REQUEST['cforms_redirect_page']);
-	$cformsSettings['form'.$no]['cforms'.$no.'_action'] =        $_REQUEST['cforms_action']?'1':'0';
-	$cformsSettings['form'.$no]['cforms'.$no.'_action_page'] =   preg_replace("/\\\+/", "\\",$_REQUEST['cforms_action_page']);
-	$cformsSettings['form'.$no]['cforms'.$no.'_tracking'] =      preg_replace("/\\\+/", "\\",$_REQUEST['cforms_tracking']);
+    $cformsSettings['form' . $no]['cforms' . $no . '_csubject'] = $t[0] . '$#$' . $t[1];
 
-	if ( isset($_REQUEST['cforms_taftrick']) && ($cformsSettings['form'.$no]['cforms'.$no.'_tellafriend']==0 || $cformsSettings['form'.$no]['cforms'.$no.'_tellafriend']==3) )
-		$cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'] = '3';
-	else
-		$cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'] =	($_REQUEST['cforms_tellafriend']?'1':'0').($_REQUEST['cforms_tafdefault']?'1':'0') ;
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_form'] = cforms2_get_from_request('cforms_mp_form') ? true : false;
+    if ($cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_form'] && cforms2_get_from_request('cforms_mp_next') == '')
+        $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_next'] = -1;
+    else
+        $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_next'] = cforms2_get_from_request('cforms_mp_next');
 
-	if ( isset($_REQUEST['cforms_commentrep']) )
-		$cformsSettings['form'.$no]['cforms'.$no.'_tellafriend'] =	($_REQUEST['cforms_commentrep']?'2':'0').($_REQUEST['cforms_commentXnote']?'1':'0') ;
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_first'] = cforms2_get_from_request('cforms_mp_first') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_reset'] = cforms2_get_from_request('cforms_mp_reset') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_resettext'] = cforms2_get_from_request('cforms_mp_resettext');
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_back'] = cforms2_get_from_request('cforms_mp_back') ? true : false;
+    $cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_backtext'] = cforms2_get_from_request('cforms_mp_backtext');
+    if (cforms2_get_from_request('cforms_mp_form')) {
+        $cformsSettings['form' . $no]['cforms' . $no . '_ajax'] = '0';
+        $cformsSettings['form' . $no]['cforms' . $no . '_dontclear'] = false; // NOTE that it can't be set with MP!
+    } else
+        $cformsSettings['form' . $no]['cforms' . $no . '_ajax'] = cforms2_get_boolean_from_request('cforms_ajax');
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_dashboard'] =	($_REQUEST['cforms_dashboard']?'1':'0') ;
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_maxentries'] =	($_REQUEST['cforms_maxentries']==''?'':(int)$_REQUEST['cforms_maxentries']) ;
-	$cformsSettings['form'.$no]['cforms'.$no.'_customnames'] =	($_REQUEST['cforms_customnames']?'1':'0') ;
+    // up to version 14.12 this option string had two characters, which is reflected in its usage
+    $cformsSettings['form' . $no]['cforms' . $no . '_tellafriend'] = '0';
+
+    if (isset($_POST['cforms_extravar']))
+        $cformsSettings['form' . $no]['cforms' . $no . '_tellafriend'] = '3';
 
 
-	if ($_REQUEST['cforms_startdate']<>'' && $_REQUEST['cforms_starttime']=='') $_REQUEST['cforms_starttime'] = '00:00';
-	if ($_REQUEST['cforms_starttime']<>'' && $_REQUEST['cforms_startdate']=='') $_REQUEST['cforms_startdate'] = date('d/m/Y');
-	if ($_REQUEST['cforms_enddate']<>'' && $_REQUEST['cforms_endtime']=='') $_REQUEST['cforms_endtime'] = '00:00';
-	if ($_REQUEST['cforms_endtime']<>'' && $_REQUEST['cforms_enddate']=='') $_REQUEST['cforms_enddate'] = date('d/m/Y');
+    // reorder fields if order changed
+    if (isset($_POST['field_order']) && !empty($_POST['field_order'])) {
+        $j = 0;
 
-	$cformsSettings['form'.$no]['cforms'.$no.'_startdate'] = preg_replace("/\\\+/", "\\",$_REQUEST['cforms_startdate']).' '.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_starttime']);
-    $cformsSettings['form'.$no]['cforms'.$no.'_enddate'] =  preg_replace("/\\\+/", "\\",$_REQUEST['cforms_enddate']).' '.preg_replace("/\\\+/", "\\",$_REQUEST['cforms_endtime']);
+        preg_match_all('/allfields\[\]=f([^&]+)&?/', $_POST['field_order'], $order);
+        $order = $order[1];
+        $tempcount = isset($_POST['AddField']) ? ($field_count - $_POST['AddFieldNo']) : ($field_count);
+        while ($j < $tempcount) {
+            $new_f = $order[$j] - 1;
+            if ($j != $new_f)
+                $cformsSettings['form' . $no]['cforms' . $no . '_count_field_' . ($j + 1)] = $all_fields[$new_f];
+            $j++;
+        }
+    }
 
-	// did the order of fields change ?
-	if(isset($_REQUEST['field_order']) && $_REQUEST['field_order']<>'') {
-		$j=0;
+    // new field added (will actually be added below!)
+    if (isset($_POST['AddField']) && isset($_POST['field_count_submit'])) {
 
-		$result = preg_match_all('/allfields\[\]=f([^&]+)&?/',$_REQUEST['field_order'],$order);
-		$order  = $order[1];
-//		print_r($order);
+        $field_count = (int) $_POST['field_count_submit'] + (int) $_POST['AddFieldNo'];
+        $cformsSettings['form' . $no]['cforms' . $no . '_count_fields'] = $field_count;
 
-		//echo $temp[1]."<br>";  // debug
-		$tempcount = isset($_REQUEST['AddField'])?($field_count-$_POST['AddFieldNo']):($field_count);
-		while($j < $tempcount)
-		{
-				$new_f = $order[$j]-1;
-				if ( $j <> $new_f )
-						$cformsSettings['form'.$no]['cforms'.$no.'_count_field_'.($j+1)] = $all_fields[$new_f];
-		$j++;
-		}
+        $_POST['AddFieldPos'] = ($_POST['AddFieldPos'] == "0") ? 1 : (int) $_POST['AddFieldPos'];
 
-	} //if order changed
+        // need to insert empty fields in between?
+        if (!empty($_POST['AddFieldPos']) && $_POST['AddFieldPos'] < $_POST['field_count_submit']) {
+            for ($i = $_POST['field_count_submit']; $i >= $_POST['AddFieldPos']; $i--) {
+                $cformsSettings['form' . $no]['cforms' . $no . '_count_field_' . (int) ($i + $_POST['AddFieldNo'])] = $cformsSettings['form' . $no]['cforms' . $no . '_count_field_' . (int) ($i)];
+            }
 
-    update_option('cforms_settings',$cformsSettings);
+            for ($i = $_POST['AddFieldPos']; $i < ($_POST['AddFieldPos'] + $_POST['AddFieldNo']); $i++) {
+                $cformsSettings['form' . $no]['cforms' . $no . '_count_field_' . (int) ($i)] = '';
+            }
+        }
+    }
+    update_option('cforms_settings', $cformsSettings);
+    echo '<div id="message" class="updated fade"><p>' . __('Form settings updated.', 'cforms2') . '</p>' . $usermsg . '</div>';
 
-	echo '<div id="message" class="updated fade"><p>'.__('Form settings updated.', 'cforms').'</p>'.$usermsg.'</div>';
-
-?>
+}

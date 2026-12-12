@@ -1,261 +1,404 @@
 <?php
-$buffer='';
-function download_cforms() {
+/*
+ * Copyright (c) 2006-2012 Oliver Seidel (email : oliver.seidel @ deliciousdays.com)
+ * Copyright (c) 2014-2017 Bastian Germann
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
 
-	global $buffer, $wpdb, $cformsSettings;
-	$br="\n";
+function cforms2_settings_corrupted() {
+    $tmp = plugin_dir_path(__FILE__) . 'cforms-corrupted.php';
 
-	if( isset($_REQUEST['savecformsdata']) || isset($_REQUEST['saveallcformsdata']) ) {
+    add_menu_page(__('cformsII', 'cforms2'), __('cformsII', 'cforms2'), 'manage_cforms', $tmp, '', plugin_dir_url(__FILE__) . 'images/cformsicon.png');
+    add_submenu_page($tmp, __('Corrupted Settings', 'cforms2'), __('Corrupted Settings', 'cforms2'), 'manage_cforms', $tmp);
 
-		if( isset($_REQUEST['savecformsdata']) ){
-	        $noDISP = '1'; $no='';
-	        if( $_REQUEST['noSub']<>'1' )
-	            $noDISP = $no = $_REQUEST['noSub'];
-
-	    	$buffer .= SaveArray($cformsSettings['form'.$no]).$br;
-			$filename = 'form-settings.txt';
-		}else{
-	    	$buffer .= SaveArray($cformsSettings).$br;
-			$filename = 'all-cforms-settings.txt';
-		}
-
-		header("Pragma: public");
-		header("Expires: 0");
-		header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-		header("Content-Type: application/force-download");
-		header("Content-Type: application/octet-stream");
-		header("Content-Type: application/download");
-		header("Content-Disposition: attachment; filename=\"$filename\"");
-		header("Content-Transfer-Encoding: binary");
-		header("Content-Length: " .(string)(strlen($buffer)) );
-		print $buffer;
-		exit();
-
-	} ### saving form settings
+    add_action('admin_enqueue_scripts', 'cforms2_enqueue_style_admin');
 
 }
 
-### Save the array
-function SaveArray($vArray)
-{
-	global $buffer;
-    // Every array starts with chr(1)+"{"
-    $buffer .=  "\0{";
+function cforms2_start_session() {
+    if (function_exists('session_id')) {
+        $session_id = session_id();
+        if (empty($session_id)) {
+            session_cache_limiter(cforms2_session_cache_limiter());
+            session_start();
+        }
+    }
 
-    // Go through the given array
-    reset($vArray);
-    while (true)
-    {
-        $Current = current($vArray);
-        $MyKey = addslashes(strval( key($vArray) ));
-        if (is_array($Current)) {
-            $buffer .= $MyKey."\0";
-            SaveArray($Current);
-            $buffer .= "\0";
+}
+
+/**
+ * Returns the session cache limiter to use for the current request.
+ *
+ * Only responses that can carry multi-part (MP) form state need to be
+ * uncacheable: such forms embed per-visitor state from the session (current
+ * step, values entered in earlier steps, pending uploads), so storing the
+ * response in a browser or shared cache could serve a stale or even another
+ * visitor's step. All other responses should be cached normally, so no cache
+ * limiting is applied to them at all.
+ *
+ * @return string '' to disable cache limiting, 'nocache' to keep the
+ *                response uncacheable.
+ */
+function cforms2_session_cache_limiter() {
+    return cforms2_handles_multipart_request() ? 'nocache' : '';
+}
+
+/**
+ * Whether the current request may deliver multi-part form state.
+ *
+ * @return bool
+ */
+function cforms2_handles_multipart_request() {
+    // A submitted form step stores/updates multi-part state.
+    foreach (array_keys($_POST) as $key) {
+        if (preg_match('/^(sendbutton|backbutton|resetbutton)\d*$/', $key)) {
+            return true;
+        }
+    }
+
+    // The AJAX submit endpoint may store multi-part state as well.
+    if (defined('DOING_AJAX') && DOING_AJAX
+            && isset($_POST['action']) && $_POST['action'] === 'submitcform') {
+        return true;
+    }
+
+    // Rendering: a page that embeds a form of a multi-part series.
+    return cforms2_page_embeds_multipart_form();
+}
+
+/**
+ * Whether the current page embeds a form that belongs to a multi-part series.
+ *
+ * @return bool
+ */
+function cforms2_page_embeds_multipart_form() {
+    global $wp_query;
+    $cformsSettings = get_option('cforms_settings');
+
+    $numbers = array();
+
+    foreach ((array) $wp_query->posts as $post) {
+        $numbers = array_merge($numbers, cforms2_shortcode_forms($post->post_content));
+    }
+
+    // Sidebar widgets can embed forms as well.
+    $widgets = get_option('widget_cforms');
+    if (is_array($widgets)) {
+        foreach ($widgets as $instance) {
+            if (is_array($instance) && isset($instance['form']) && is_numeric($instance['form'])) {
+                $numbers[] = $instance['form'] == '1' ? '' : $instance['form'];
+            }
+        }
+    }
+
+    foreach (array_unique($numbers) as $no) {
+        if (!empty($cformsSettings['form' . $no]['cforms' . $no . '_mp']['mp_form'])) {
+            return true;
+        }
+    }
+
+    return false;
+
+}
+
+/**
+ * Collects the form numbers referenced by [cforms] shortcodes in $content,
+ * mirroring the lookup performed by cforms2_shortcode().
+ *
+ * @param string $content Post content.
+ * @return array Form numbers ('' for the default form).
+ */
+function cforms2_shortcode_forms($content) {
+    $forms = array();
+    if (!preg_match_all('/\[cforms\b([^\]]*)\](?:([^\[\]]*)\[\/cforms\])?/i', $content, $matches)) {
+        return $forms;
+    }
+
+    foreach ($matches[1] as $i => $attrText) {
+        $atts = shortcode_parse_atts($attrText);
+        if ($atts) {
+            $callform = array_pop($atts);
         } else {
-            $Current = addslashes($Current);
-            $buffer .= "$MyKey\0$Current\0";
+            $callform = trim($matches[2][$i]);
         }
-
-        ++$i;
-        while (!next($vArray))
-            if (++$i > count($vArray)) break;
-
-        if ($i > count($vArray)) break;
+        if ($callform == '') {
+            continue;
+        }
+        $forms[] = cforms2_check_form_name($callform);
     }
-    $buffer .= "\0}";
-}
 
-
-### Add cforms menu to admin
-function cforms_menu() {
-	global $wpdb, $submenu;
-
-	$cformsSettings = get_option('cforms_settings');
-
-	$tablesup = ($wpdb->get_var("show tables like '$wpdb->cformssubmissions'") == $wpdb->cformssubmissions)?true:false;
-
-	if (function_exists('add_menu_page')) {
-		add_menu_page(__('cformsII', 'cforms'), __('cformsII', 'cforms'), 'manage_cforms', $cformsSettings['global']['plugindir'].'/cforms-options.php');
-	}
-	elseif (function_exists('add_management_page')) {
-		add_management_page(__('cformsII', 'cforms'), __('cformsII', 'cforms'), 'manage_cforms', $cformsSettings['global']['plugindir'].'/cforms-options.php');
-	}
-
-	if (function_exists('add_submenu_page')) {
-		add_submenu_page($cformsSettings['global']['plugindir'].'/cforms-options.php', __('Global Settings', 'cforms'), __('Global Settings', 'cforms'), 'manage_cforms', $cformsSettings['global']['plugindir'].'/cforms-global-settings.php');
-		if ( ($tablesup || isset($_REQUEST['cforms_database'])) && !isset($_REQUEST['deletetables']) )
-			add_submenu_page($cformsSettings['global']['plugindir'].'/cforms-options.php', __('Tracking', 'cforms'), __('Tracking', 'cforms'), 'track_cforms', $cformsSettings['global']['plugindir'].'/cforms-database.php');
-		add_submenu_page($cformsSettings['global']['plugindir'].'/cforms-options.php', __('Styling', 'cforms'), __('Styling', 'cforms'), 'manage_cforms', $cformsSettings['global']['plugindir'].'/cforms-css.php');
-		add_submenu_page($cformsSettings['global']['plugindir'].'/cforms-options.php', __('Help!', 'cforms'), __('Help!', 'cforms'), 'manage_cforms', $cformsSettings['global']['plugindir'].'/cforms-help.php');
-	}
-}
-
-function cforms_init() {
-	global $wpdb;
-
-	$plugindir   = basename(dirname(__FILE__));
-	$sep = strpos(dirname(__FILE__), '\\') !==false ? '\\' : '/';
-
-	$role = get_role('administrator');
-	if(!$role->has_cap('manage_cforms')) {
-		$role->add_cap('manage_cforms');
-	}
-	if(!$role->has_cap('track_cforms')) {
-		$role->add_cap('track_cforms');
-	}
-
-	### alter tracking tables if needed
-	$tables = $wpdb->get_col("SHOW TABLES FROM `" . DB_NAME . "` LIKE '$wpdb->cformssubmissions'",0);
-
-	if( $tables[0]==$wpdb->cformssubmissions ) {
-		$columns = $wpdb->get_results("SHOW COLUMNS FROM {$wpdb->cformssubmissions}");
-		if ( $columns[2]->Field == 'date' )
-			$result = $wpdb->query("ALTER TABLE `{$wpdb->cformssubmissions}` CHANGE `date` `sub_date` TIMESTAMP");
-	}
-
-	### try to adjust cforms.js automatically
-	$jsContent = $jsContentNew = '';
-	if ( $fhandle = fopen(dirname(__FILE__).'/js/cforms.js', "r") ) {
-		$jsContent = fread($fhandle, filesize(dirname(__FILE__).'/js/cforms.js'));
-	    fclose($fhandle);
-
-		$URIprefix = get_option('siteurl');
-		$pathToAjax = $URIprefix . '/wp-content/plugins/cforms/lib_ajax.php';
-
-        if ( defined('WP_CONTENT_URL') )
-			$pathToAjax = $URIprefix.'/'.WP_CONTENT_URL.'/plugins/'.$plugindir. '/lib_ajax.php';
-
-        if ( defined('WP_PLUGIN_URL') )
-			$pathToAjax = $URIprefix.'/'.WP_PLUGIN_URL.'/'.$plugindir. '/lib_ajax.php';
-
-        if ( defined('PLUGINDIR') )
-			$pathToAjax = $URIprefix.'/'.PLUGINDIR.'/'.$plugindir. '/lib_ajax.php';
-
-       	$jsContentNew = str_replace('\'/wp-content/plugins/cforms/lib_ajax.php\'',"'{$pathToAjax}'",$jsContent);
-	}
-	if ( $jsContentNew<>'' && $jsContentNew<>$jsContent && ($fhandle = fopen(dirname(__FILE__).$sep.'js'.$sep.'cforms.js', "w")) ) {
-	    fwrite($fhandle, $jsContentNew);
-	    fclose($fhandle);
-	}
-
-	### save ABSPATH for ajax routines
-	if ( defined('ABSPATH') && ($fhandle = fopen(dirname(__FILE__).$sep.'abspath.php', "w")) ) {
-	    fwrite($fhandle, "<?php \$abspath = '". ABSPATH ."'; ?>\n");
-	    fclose($fhandle);
-	}
+    return $forms;
 
 }
 
-### check for abspath.php
-function abspath_check() {
-	global $cformsSettings;
-	if ( !file_exists( dirname(__FILE__).$cformsSettings['global']['cforms_IIS'].'abspath.php' ) ){
-    	echo '<div class="updated fade"><p>'.
-        	__('It appears that cforms was not able to create <strong>abspath.php</strong> in your cforms plugin folder. Please check file/folder permissions (plugins/cforms), then <strong>re-activate</strong> cforms.', 'cforms').
-            '</p><p>'.
-            __('If the problem persists, please create a file (using your preferred text editor) manually with the following content:', 'cforms').
-            '<p><code>&lt;?php $abspath = \''.ABSPATH.'\'; ?&gt;</code></p>'.
-            '<p>'.__('Save the file as abspath.php and ftp to your cforms folder.', 'cforms').'</p></div>';
-        }
+function cforms2_field() {
+    check_admin_referer('cforms2_field');
+    cforms2_check_access_priv();
+
+    $type = isset($_POST['type']) ? $_POST['type'] : '';
+    $fields = cforms2_get_fieldtypes();
+    if (array_key_exists($type, $fields))
+        echo $fields[$type]->render_settings();
+
+    die();
+
 }
 
-### some css for arranging the table fields in wp-admin
-function cforms_options_page_style() {
-	$cformsSettings = get_option('cforms_settings');
-	echo	'<link rel="stylesheet" type="text/css" href="' . $cformsSettings['global']['cforms_root'] . '/cforms-admin.css" />' . "\n" .
-			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/jquery.js"></script>' . "\n" .
-			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/interface.js"></script>' . "\n".
-			'<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/cformsadmin.js"></script>' . "\n";
+function cforms2_fieldtypes_register() {
+    Cforms2\Fieldtypes\Fieldtype::register();
+}
 
-	### global settings
-	$request_uri = get_request_uri();
-	if ( strpos($request_uri,'cforms-options')!==false ){
-		echo '<script type="text/javascript" src="' . $cformsSettings['global']['cforms_root'] . '/js/cformsadmincal.js"></script>' .
-			 '<link rel="stylesheet" type="text/css" href="' . $cformsSettings['global']['cforms_root'] . '/styling/calendar.css" />' . "\n";
+function cforms2_delete_db_and_deactivate() {
+    if (!isset($_POST['cfdeleteall']) || !check_admin_referer("cformsglobal"))
+        return;
 
-        echo '<script type="text/javascript">'."\n".
-             "\t".'Date.dayNames = ['.stripslashes($cformsSettings['global']['cforms_dp_days']).'];'."\n".
-             "\t".'Date.abbrDayNames = ['.stripslashes($cformsSettings['global']['cforms_dp_days']).'];'."\n".
-             "\t".'Date.monthNames = ['.stripslashes($cformsSettings['global']['cforms_dp_months']).'];'."\n".
-             "\t".'Date.abbrMonthNames = ['.stripslashes($cformsSettings['global']['cforms_dp_months']).'];'."\n".
-             "\t".'Date.firstDayOfWeek = 0;'."\n".
-             "\t".''."\n".
-             "\t".'Date.fullYearStart = "20";'."\n".
-             "\t".'cforms.dpText = { TEXT_PREV_YEAR:"'.stripslashes($nav[0]).'",'. ### Previous year
-             'TEXT_PREV_MONTH:"'.stripslashes($nav[1]).'",'.
-             'TEXT_NEXT_YEAR:"'.stripslashes($nav[2]).'",'.
-             'TEXT_NEXT_MONTH:"'.stripslashes($nav[3]).'",'.
-             'TEXT_CLOSE:"'.stripslashes($nav[4]).'",'.
-             'TEXT_CHOOSE_DATE:"'.stripslashes($nav[5]).'",'.
-             'ROOT:"'.$cformsSettings['global']['cforms_root'].'"};'."\n";
-?>
-	cforms(function() {
+    if (is_user_logged_in() && current_user_can('manage_options')) {
+        define('WP_UNINSTALL_PLUGIN', true);
+        require plugin_dir_path(__FILE__) . 'uninstall.php';
 
-    cforms(".cf_timebutt1").clockpick({military:true, layout:'horizontal', starthour : 0,endhour : 23,showminutes : true, valuefield : 'cforms_starttime' });
-    cforms(".cf_timebutt2").clockpick({military:true, layout:'horizontal', starthour : 0,endhour : 23,showminutes : true, valuefield : 'cforms_endtime' });
-
-	Date.format = "dd/mm/yyyy";
-	cforms(".cf_date").datePicker( );
-
-	cforms('#cforms_startdate').bind(
-	    'dpClosed',
-	    function(e, selectedDates)
-	    {
-	        var d = selectedDates[0];
-	        if (d) {
-	            d = new Date(d);
-	            cforms('#cforms_enddate').dpSetStartDate(d.asString());
-	        }
-	    }
-	);
-	cforms('#cforms_enddate').bind(
-	    'dpClosed',
-	    function(e, selectedDates)
-	    {
-	        var d = selectedDates[0];
-	        if (d) {
-	            d = new Date(d);
-	            cforms('#cforms_startdate').dpSetEndDate(d.asString());
-	        }
-	    }
-	);
-
-	});
-
-<?php
-	echo  "\n".'</script>'."\n";
+        // deactivate cforms plugin
+        $curPlugs = get_option('active_plugins');
+        array_splice($curPlugs, array_search('cforms2', $curPlugs), 1); // Array-function!
+        update_option('active_plugins', $curPlugs);
+        header('Location: plugins.php?deactivate=true');
+        die();
     }
 
 }
 
-### footer unbder all options pages
-function cforms_footer() {
-	global $localversion;
-?>	<p style="padding-top:50px; font-size:11px; text-align:center;">
-		<em>
-			<?php echo sprintf(__('For more information and support, visit the %s support forum %s. ', 'cforms'),'<strong>cforms</strong> <a href="http://www.deliciousdays.com/cforms-forum/" title="cforms support forum">','</a>') ?>
-			<?php _e('Translation provided by Oliver Seidel, for updates <a href="http://deliciousdays.com/cforms-plugin">check here.</a>', 'cforms') ?>
-		</em>
-	</p>
+/** check user access */
+function cforms2_check_access_priv() {
+    if (!current_user_can('manage_cforms')) {
+        $err = '<h2>' . __('cforms error', 'cforms2') . '</h2><div class="updated fade" id="message"><p>' . __('You do not have the proper privileges to access this page.', 'cforms2') . '</p></div></div>';
+        die($err);
+    }
 
-	<p align="center">Version v<?php echo $localversion; ?></p>
-<?php
 }
 
-### if all data has been erased quit
-function check_erased() {
-	global $cformsSettings;
-    if ( $cformsSettings['global']['cforms_formcount'] == '' ){
-		?>
-	    <div class="wrap">
-	    <h2><?php _e('All cforms data has been erased!', 'cforms') ?></h2>
-	    <p class="ex"><?php _e('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms') ?></p>
-	    <p class="ex"><?php _e('In case disabling/enabling doesn\'t seem to properly set the plugin defaults, try login out and back in and <strong>don\'t select the checkbox for activation</strong> on the plugin page.', 'cforms') ?></p>
-	    </div>
-		<?php
-	    return true;
-	}
-	return false;
+/** some css for positioning the form elements */
+function cforms2_enqueue_scripts() {
+    global $wp_query;
+
+    $cformsSettings = get_option('cforms_settings');
+
+    // add content actions and filters
+    $page_obj = $wp_query->get_queried_object();
+
+    $exclude = ($cformsSettings['global']['cforms_inexclude']['ex'] == '1');
+    $onPages = str_replace(' ', '', stripslashes(htmlspecialchars($cformsSettings['global']['cforms_inexclude']['ids'])));
+    $onPagesA = explode(',', $onPages);
+
+    if ($onPages == '' || ($page_obj instanceof WP_POST && in_array($page_obj->ID, $onPagesA) && !$exclude) || ($page_obj instanceof WP_POST && !in_array($page_obj->ID, $onPagesA) && $exclude)) {
+
+        if ($cformsSettings['global']['cforms_css']) {
+            wp_register_style('cforms2', plugin_dir_url(__FILE__) . 'styling/' . $cformsSettings['global']['cforms_css'], array(), CFORMS2_VERSION);
+            wp_enqueue_style('cforms2');
+        }
+
+        wp_register_script('cforms2', plugin_dir_url(__FILE__) . 'js/cforms.js', array(), CFORMS2_VERSION);
+        wp_localize_script('cforms2', 'cforms2_ajax', array(
+            'url' => admin_url('admin-ajax.php'),
+            'nonces' => array(
+                'submitcform' => wp_create_nonce('submitcform')
+            )
+        ));
+        wp_enqueue_script('cforms2');
+    }
+
 }
-?>
+
+/** add cforms menu */
+function cforms2_menu() {
+    $p = plugin_dir_path(plugin_basename(__FILE__));
+    $o = $p . 'cforms-options.php';
+
+    add_menu_page(__('cformsII', 'cforms2'), __('cformsII', 'cforms2'), 'manage_cforms', $o, '', plugin_dir_url(__FILE__) . 'images/cformsicon.png');
+
+    add_submenu_page($o, __('Form Settings', 'cforms2'), __('Form Settings', 'cforms2'), 'manage_cforms', $o);
+    add_submenu_page($o, __('Global Settings', 'cforms2'), __('Global Settings', 'cforms2'), 'manage_cforms', $p . 'cforms-global-settings.php');
+    add_submenu_page($o, __('Help!', 'cforms2'), __('Help!', 'cforms2'), 'manage_cforms', $p . 'cforms-help.php');
+
+}
+
+/** get current page */
+function cforms2_get_request_uri() {
+    $request_uri = $_SERVER['REQUEST_URI'];
+    if (!isset($_SERVER['REQUEST_URI']) || (strpos($_SERVER['SERVER_SOFTWARE'], 'IIS') !== false && strpos($_SERVER['REQUEST_URI'], 'wp-admin') === false)) {
+        if (isset($_SERVER['SCRIPT_NAME']))
+            $request_uri = $_SERVER['SCRIPT_NAME'];
+        else
+            $request_uri = $_SERVER['PHP_SELF'];
+    }
+    return $request_uri;
+
+}
+
+function cforms2_enqueue_style_admin() {
+    wp_register_style('cforms-admin', plugin_dir_url(__FILE__) . 'cforms-admin.css', false, CFORMS2_VERSION);
+    wp_enqueue_style('cforms-admin');
+
+}
+
+function cforms2_admin_enqueue_scripts() {
+    wp_enqueue_style('wp-jquery-ui-dialog');
+
+    $r = plugin_dir_url(__FILE__);
+
+    wp_register_script('cforms-admin', $r . 'js/cforms.admin.js', array(
+        'jquery', 'jquery-ui-button', 'jquery-ui-dialog', 'jquery-ui-draggable', 'jquery-ui-sortable'
+            ), CFORMS2_VERSION);
+    wp_localize_script('cforms-admin', 'cforms2_nonces', array(
+        'cforms2_field' => wp_create_nonce('cforms2_field')
+    ));
+    wp_localize_script('cforms-admin', 'cforms2_i18n', array(
+        'OK' => __('OK', 'cforms2'),
+        'Cancel' => __('Cancel', 'cforms2')
+    ));
+    wp_enqueue_script('cforms-admin');
+
+    cforms2_enqueue_style_admin();
+
+}
+
+/** plugin uninstalled? */
+function cforms2_check_erased() {
+    if (count(Cforms2\FormSettings::forms()) === 0) {
+        echo '<div class="wrap"><h2>'
+        . __('All cforms data has been erased!', 'cforms2')
+        . '</h2>'
+        . '<p class="ex">' . __('Please go to your <strong>Plugins</strong> tab and either disable the plugin, or toggle its status (disable/enable) to revive cforms!', 'cforms2') . '</p>'
+        . '<p class="ex">' . __('In case disabling/enabling doesn\'t seem to properly set the plugin defaults, try login out and back in and <strong>don\'t select the checkbox for activation</strong> on the plugin page.', 'cforms2') . '</p>'
+        . '</div>';
+        return true;
+    }
+    return false;
+
+}
+
+/** add menu items to admin bar */
+function cforms2_add_admin_bar_root($admin_bar, $id, $ti) {
+    $arr = array('id' => $id,
+        'title' => $ti,
+        'href' => false
+    );
+    $admin_bar->add_node($arr);
+
+}
+
+function cforms2_add_admin_bar_item($admin_bar, $id, $ti, $hi, $p = 'cforms-bar') {
+    $arr = array('parent' => $p,
+        'id' => $id,
+        'title' => $ti,
+        'href' => '#',
+        'meta' => array('title' => $hi)
+    );
+
+    $admin_bar->add_node($arr);
+
+}
+
+function cforms2_add_items_global($admin_bar) {
+
+    cforms2_add_admin_bar_root($admin_bar, 'cforms-bar', 'cforms Admin');
+
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-showinfo', __('Produce debug output', 'cforms2'), __('Outputs -for debug purposes- all cforms settings', 'cforms2'));
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-deleteall', __('Uninstalling / removing cforms', 'cforms2'), __('Be careful here...', 'cforms2'));
+
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-SubmitOptions', __('Save & update form settings', 'cforms2'), '', 'root-default');
+
+}
+
+function cforms2_add_items_options($admin_bar) {
+
+    cforms2_add_admin_bar_root($admin_bar, 'cforms-bar', 'cforms Admin');
+
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-addbutton', __('Add new form', 'cforms2'), __('Adds a new form with default values', 'cforms2'));
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-dupbutton', __('Duplicate current form', 'cforms2'), __('Clones the current form', 'cforms2'));
+    if (count(Cforms2\FormSettings::forms()) > 1)
+        cforms2_add_admin_bar_item($admin_bar, 'cforms-delbutton', __('Delete current form (!)', 'cforms2'), __('Clicking this button WILL delete this form', 'cforms2'));
+
+    cforms2_add_admin_bar_item($admin_bar, 'cforms-SubmitOptions', __('Save & update form settings', 'cforms2'), '', 'root-default');
+
+}
+
+function cforms2_get_boolean_from_request($index) {
+    if (isset($_POST[$index]) && $_POST[$index])
+        return '1';
+    else
+        return '0';
+
+}
+
+function cforms2_get_from_request($index) {
+    if (isset($_POST[$index]) && $_POST[$index])
+        return $_POST[$index];
+    else
+        return '';
+
+}
+
+function cforms2_get_pluggable_captchas() {
+    static $captchas = array();
+    if (empty($captchas))
+    // This filter is meant to add one element to the associative array per cforms2_captcha
+    // implementation consisting of a unique identifier as key and object as value.
+    // known identifiers are:
+    //   cforms2_question_and_answer
+    //   verification
+    //   captcha
+        $captchas = apply_filters('cforms2_add_captcha', $captchas);
+    return $captchas;
+
+}
+
+function cforms2_get_fieldtypes() {
+    static $fields = array();
+    if (empty($fields)) {
+        // This filter is meant to add one element to the associative array per Fieldtype
+        // implementation consisting of a unique identifier as key and object as value.
+        $fields = apply_filters('cforms2_add_fieldtype', $fields);
+    }
+    return $fields;
+
+}
+
+function cforms2_check_pluggable_captchas_authn_users($field_type) {
+    $captchas = cforms2_get_pluggable_captchas();
+    return array_key_exists($field_type, $captchas) && is_user_logged_in() && !$captchas[$field_type]->check_authn_users();
+
+}
+
+function cforms2_admin_date_format() {
+    return __('dd', 'cforms2') . '/' . __('mm', 'cforms2') . '/' . __('yyyy', 'cforms2');
+
+}
+
+function cforms2_wp_mail_failed($wp_mail_failed_error) {
+    $err_data = "\nError data: " . print_r($wp_mail_failed_error->get_error_data('wp_mail_failed'), 1);
+    trigger_error($wp_mail_failed_error->get_error_message('wp_mail_failed') . $err_data, E_USER_WARNING);
+
+}
+
+function cforms2_insert_modal() {
+    echo '<div id="cf_editbox" title="' . __('Input Field Settings', 'cforms2') . '">'
+    . '<div class="cf_ed_main"><div id="cf_target"></div></div></div>';
+
+}
+
+/** strip stuff */
+function cforms2_prep($v, $d) {
+    return empty($v) ? $d : stripslashes(htmlspecialchars($v));
+
+}
